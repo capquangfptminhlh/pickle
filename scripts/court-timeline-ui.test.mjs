@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {test,before,after} from "node:test";
 import {createServer} from "node:http";
-import {readFile} from "node:fs/promises";
+import {readFile,mkdir,writeFile} from "node:fs/promises";
 import {resolve,extname} from "node:path";
 import {chromium} from "playwright";
 const root=resolve(".");
@@ -341,3 +341,89 @@ test("reassignment declined by server keeps original court and shows error",asyn
   assert.deepEqual(errors,[]);
  }finally{await context.close()}
 });
+
+
+// Synthetic data only: these screenshots provide reproducible viewport/role
+// regression evidence, not real-device QA or external product design parity.
+for(const width of [320,375,390,768,1280]){
+ for(const organizer of [false,true]){
+  const role=organizer?"operator":"spectator";
+  test("six-court responsive "+role+" viewport "+width+"px prevents clipping and role leakage",async()=>{
+   const fixture=structuredClone(data);
+   fixture.courts=Array.from({length:6},(_,i)=>({
+    id:"c"+(i+1),tournamentId:"t",name:"Sân "+(i+1),active:true,sortOrder:i+1
+   }));
+   fixture.matches[0].courtId="c1";
+   fixture.matches.push({
+    id:"scheduled-responsive",divisionId:"d",courtId:"c2",status:"wait",
+    courtState:"scheduled",a:"a",b:"b",version:4,
+    scheduledAt:"2030-01-01T02:00:00.000Z",hasHistory:false
+   });
+   const {page,context,errors}=await makePage(organizer,fixture,width);
+   const artifactDir="ui-artifacts/court-timeline";
+   try{
+    await mkdir(artifactDir,{recursive:true});
+    assert.equal(await page.locator("#courtTimeline .court-column").count(),6);
+    assert.equal(await page.locator("#timelineUnplacedCount").textContent(),"1");
+    assert.equal(await page.locator("#timelineAssigned").textContent(),"2");
+    assert.equal(await page.locator("#timelineLive").textContent(),"1");
+    assert.equal(await page.locator("#timelineReload").isVisible(),true);
+    assert.equal(await page.locator("#tournamentTimelineSelect").isVisible(),true);
+    assert.equal(await page.locator("[data-view]").count(),3);
+    assert.equal(await page.locator("#courtTimeline .match[data-match-id='m1'] .assign-match").count(),0);
+    if(organizer){
+     assert.equal(await page.locator(".court-column[data-drop-court]").count(),6);
+     assert.equal(await page.locator("[data-drag-match='scheduled-responsive']").count(),1);
+     assert.equal(await page.locator("button[data-assign-match='m2']").count(),1);
+     assert.equal(await page.locator("button[data-assign-match='scheduled-responsive']").count(),1);
+     assert.equal(await page.locator("#dragHelp").isVisible(),true);
+    }else{
+     assert.equal(await page.locator("[data-drop-court]").count(),0);
+     assert.equal(await page.locator("[data-drag-match]").count(),0);
+     assert.equal(await page.locator("button[data-assign-match]").count(),0);
+     assert.equal(await page.locator("#dragHelp").isHidden(),true);
+    }
+    const layout=await page.evaluate(()=>{
+     const el=document.documentElement;
+     return {
+      viewport:innerWidth,scrollWidth:el.scrollWidth,
+      controls:["#timelineReload","#tournamentTimelineSelect",'.filters button[data-view="all"]'].map(selector=>{
+       const rect=document.querySelector(selector).getBoundingClientRect();
+       return {selector,left:rect.left,right:rect.right,height:rect.height,width:rect.width};
+      })
+     };
+    });
+    const name=role+"-"+width;
+    await page.screenshot({path:artifactDir+"/"+name+".png",fullPage:true,animations:"disabled"});
+    await writeFile(artifactDir+"/"+name+".json",
+      JSON.stringify({role,width,...layout,fixture:"synthetic-six-court",browser:"Chromium Playwright"},null,2));
+    assert.ok(layout.scrollWidth<=layout.viewport+2,
+     "horizontal document overflow for "+name+": "+layout.scrollWidth+" > "+layout.viewport);
+    for(const c of layout.controls){
+     assert.ok(c.left>=-2&&c.right<=width+2,
+      name+": "+c.selector+" clipped ("+c.left+","+c.right+")");
+     assert.ok(c.height>=44,name+": "+c.selector+" tap target under 44px");
+    }
+    if(organizer){
+     await page.locator("button[data-assign-match='m2']").click();
+     await page.locator("#assignDialog").waitFor({state:"visible"});
+     const modal=await page.locator("#assignDialog").boundingBox();
+     assert.ok(modal&&modal.x>=-2&&modal.x+modal.width<=width+2,
+      name+": assignment dialog clipped");
+     for(const id of ["assignCancel","assignSave"]){
+      const bb=await page.locator("#"+id).boundingBox();
+      assert.ok(bb&&bb.height>=44,name+": "+id+" touch target under 44px");
+     }
+     if([320,390,768].includes(width)){
+      await page.screenshot({path:artifactDir+"/"+name+"-confirm.png",
+       fullPage:true,animations:"disabled"});
+     }
+     await page.locator("#assignCancel").click();
+     assert.deepEqual(await page.evaluate(()=>window.__assignments),[],
+      "visual QA must never persist tournament changes");
+    }
+    assert.deepEqual(errors,[]);
+   }finally{await context.close()}
+  });
+ }
+}
