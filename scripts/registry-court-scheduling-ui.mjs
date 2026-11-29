@@ -13,7 +13,7 @@ const server=createServer(async(req,res)=>{
     const path=new URL(req.url,'http://localhost').pathname;
     if(['/socket.io/socket.io.js','/assets/pwa.js'].includes(path)){res.end('');return}
     const full=resolve(root,'.'+path);if(!full.startsWith(root)){res.writeHead(403).end();return}
-    res.setHeader('Content-Type',({'.js':'application/javascript','.html':'text/html','.css':'text/css'})[extname(full)]||'application/octet-stream');res.end(await readFile(full));
+    res.setHeader('Content-Type',({'.js':'application/javascript','.mjs':'application/javascript','.html':'text/html','.css':'text/css'})[extname(full)]||'application/octet-stream');res.end(await readFile(full));
   }catch{res.writeHead(404).end()}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
