@@ -102,6 +102,14 @@ jobs:
         run: node --test scripts/court-timeline.test.mjs
       - name: Multi-court timeline browser operations and role isolation
         run: node --test scripts/court-timeline-ui.test.mjs
+      - name: Upload synthetic six-court role and viewport QA screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: timeline-six-court-visual-matrix
+          path: ui-artifacts/court-timeline/
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Stage scoring and live-score safety regression
         run: node --test cloudflare/tests/stage-scoring.test.mjs cloudflare/tests/open-play.test.mjs
       - name: Global animation browser tests
