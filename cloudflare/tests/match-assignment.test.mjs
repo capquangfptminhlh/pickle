@@ -75,3 +75,50 @@ test("a concurrent score update rejects stale assignment without replacing metad
     assert.equal(f.db.prepare("SELECT COUNT(*) n FROM audit_logs WHERE entity_id='own-match'").get().n,0);
   }finally{f.db.close()}
 });
+
+test("create, match edit and reassignment responses preserve scheduledAt and match versions",async()=>{
+  const f=await fixture();try{
+    const firstAt="2030-01-01T09:00:00.000Z";
+    const editedAt="2030-01-01T10:00:00.000Z";
+    const movedAt="2030-01-01T11:00:00.000Z";
+    const created=await f.api("/api/divisions/own-division/matches",
+      {teamAId:"a",teamBId:"b",courtId:"court",scheduledAt:firstAt},"POST");
+    assert.equal(created.status,201,JSON.stringify(created.data));
+    assert.equal(created.data.scheduledAt,firstAt);
+    assert.equal(created.data.startedAt,null);
+    assert.equal(created.data.completedAt,null);
+    assert.equal(created.data.version,1);
+
+    const edited=await f.api("/api/matches/own-match",
+      {scheduledAt:editedAt,expectedVersion:1},"PATCH");
+    assert.equal(edited.status,200,JSON.stringify(edited.data));
+    assert.equal(edited.data.scheduledAt,editedAt);
+    assert.equal(edited.data.courtId,"court");
+    assert.equal(edited.data.version,2);
+
+    const assigned=await f.api("/api/matches/own-match/assignment",
+      {scheduledAt:movedAt,expectedVersion:2},"PATCH");
+    assert.equal(assigned.status,200,JSON.stringify(assigned.data));
+    assert.equal(assigned.data.scheduledAt,movedAt);
+    assert.equal(assigned.data.version,3);
+
+    const inState=await f.api("/api/admin/state",undefined,"GET");
+    assert.equal(inState.status,200);
+    assert.equal(inState.data.matches.find(m=>m.id==="own-match").scheduledAt,movedAt);
+    assert.equal(f.db.prepare("SELECT scheduled_at FROM matches WHERE id='own-match'").get().scheduled_at,movedAt);
+  }finally{f.db.close()}
+});
+
+test("match mutation responses preserve actual start and completion timestamps",async()=>{
+  const f=await fixture();try{
+    const startedAt="2030-02-02T12:00:00.000Z";
+    const completedAt="2030-02-02T12:30:00.000Z";
+    f.db.prepare("UPDATE matches SET started_at=?,completed_at=?,status='completed' WHERE id='own-match'")
+      .run(startedAt,completedAt);
+    const result=await f.api("/api/matches/own-match",{stage:"Kết thúc"},"PATCH");
+    assert.equal(result.status,200,JSON.stringify(result.data));
+    assert.equal(result.data.startedAt,startedAt);
+    assert.equal(result.data.completedAt,completedAt);
+    assert.equal(result.data.scheduledAt,null);
+  }finally{f.db.close()}
+});

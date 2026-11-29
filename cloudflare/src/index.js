@@ -99,7 +99,8 @@ async function matchJson(env,id){
   return {
     id:m.id,divisionId:m.division_id,stage:m.stage,a:m.team_a_id||"TBD",b:m.team_b_id||"TBD",
     matchRules:{bestOf:m.best_of,pointsToWin:m.points_to_win,winByTwo:Boolean(m.win_by_two)},
-    courtId:m.court_id||null,refereeId:m.referee_user_id||null,status:["scheduled","ready"].includes(m.status)?"wait":m.status==="completed"?"done":m.status,
+    courtId:m.court_id||null,refereeId:m.referee_user_id||null,scheduledAt:m.scheduled_at||null,startedAt:m.started_at||null,completedAt:m.completed_at||null,
+    status:["scheduled","ready"].includes(m.status)?"wait":m.status==="completed"?"done":m.status,
     current:[Number(m.current_score_a||0),Number(m.current_score_b||0)],
     sets:sets.map(s=>[Number(s.score_a||0),Number(s.score_b||0)]),
     winner:m.winner_team_id||null,version:Number(m.version||1),bracketSlot:m.bracket_slot||null,
