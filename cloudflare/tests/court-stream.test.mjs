@@ -1,7 +1,8 @@
 // Court camera links: permissions, validation, public exposure and page CSP.
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker,{CAMERA_PAGE_CSP} from "../src/index.js";
+import worker from "../src/index.js";
+import {CAMERA_PAGE_CSP} from "../src/camera-csp.js";
 import {accountFixture} from "./helpers/accounts-fixture.mjs";
 
 const YT="dQw4w9WgXcQ";

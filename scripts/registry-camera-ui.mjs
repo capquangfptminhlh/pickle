@@ -15,7 +15,8 @@ import {fileURLToPath} from "node:url";
 import {resolve,extname,join} from "node:path";
 import {tmpdir} from "node:os";
 import {chromium} from "playwright";
-import worker,{CAMERA_PAGE_CSP} from "../cloudflare/src/index.js";
+import worker from "../cloudflare/src/index.js";
+import {CAMERA_PAGE_CSP} from "../cloudflare/src/camera-csp.js";
 import {accountFixture} from "../cloudflare/tests/helpers/accounts-fixture.mjs";
 
 const root=fileURLToPath(new URL("../",import.meta.url));

@@ -8,6 +8,7 @@ import {handleOpenPlay} from "./open-play.js";
 import {handleScoring} from "./scoring.js";
 import {handleStaleOperations} from "./stale-operations.js";
 import {normalizeStreamUrl} from "../../shared/stream-url.js";
+import {CAMERA_PAGE_CSP} from "./camera-csp.js";
 import {handleRelayDraw} from "./relay-draw.js";
 import {parseRelayOrder} from "../../shared/relay-draw.js";
 import {drawResetSnapshot,resetGroupDraw,guardedDivisionBatch,knockoutResetSnapshot,resetKnockout} from "./draw-reset.js";
@@ -121,7 +122,7 @@ async function matchHasHistory(env,m){
 // Organizers type schedule times in a zone-less datetime-local field. Workers
 // parse such strings as UTC while browsers parse them as local time, so store
 // one explicit instant: zone-less values are Vietnam time (UTC+7).
-export function normalizeScheduledAt(value){
+function normalizeScheduledAt(value){
   if(value===undefined)return undefined;
   if(value===null||value==="")return null;
   const s=String(value).trim();
@@ -171,7 +172,8 @@ async function emitUpdate(env,tournamentId,matchId=null){
   }catch(error){console.error("REALTIME_EMIT_FAILED",error)}
 }
 async function saveR2Upload(request,env,folder,maxBytes,allowed,ownerUserId=null){
-  const form=await request.formData();
+  // A JSON or empty body is a client error, not a crash.
+  let form;try{form=await request.formData()}catch{throw httpError("FILE_REQUIRED",400)}
   const file=[...form.values()].find(v=>typeof v==="object"&&v&&typeof v.arrayBuffer==="function");
   if(!file)throw httpError("FILE_REQUIRED",400);
   if(Number(file.size||0)>maxBytes)throw httpError("FILE_TOO_LARGE",413);
@@ -261,7 +263,8 @@ async function handleApi(request,env,ctx){
     return env.ROOMS.get(env.ROOMS.idFromName(room)).fetch(request);
   }
   if(path.startsWith("/api/media/")&&method==="GET"){
-    const key=decodeURIComponent(path.slice("/api/media/".length));
+    let key;try{key=decodeURIComponent(path.slice("/api/media/".length))}catch{return fail("NOT_FOUND",request,env,404)}
+    if(!key)return fail("NOT_FOUND",request,env,404);
     if(key.startsWith('gallery/'))return fail('NOT_FOUND',request,env,404);
     const privateReceipt=key.startsWith("receipts/");
     let user=null,linked=[];
@@ -555,7 +558,12 @@ async function handleApi(request,env,ctx){
     await emitUpdate(env,tid);return ok(after,request,env);
   }
   if(p&&method==="DELETE"){
-    const user=await userRequired(request,env),tid=await assertCourt(env,user,p.id);await env.DB.prepare("DELETE FROM courts WHERE id=?").bind(p.id).run();await emitUpdate(env,tid);return ok({ok:true},request,env);
+    const user=await userRequired(request,env),tid=await assertCourt(env,user,p.id);
+    // Deleting would SET NULL the court of a match being played or called to it
+    // (FK) and silently drop it from the court board. Finish or move it first.
+    const busy=await one(env,"SELECT id FROM matches WHERE court_id=? AND (status='live' OR court_state IN ('called','on_deck','warming_up','live')) LIMIT 1",p.id);
+    if(busy)return fail("COURT_IN_USE",request,env,409,{matchId:busy.id});
+    await env.DB.prepare("DELETE FROM courts WHERE id=?").bind(p.id).run();await emitUpdate(env,tid);return ok({ok:true},request,env);
   }
 
   p=route(path,"/api/divisions/:id/draw-balanced-teams");
@@ -1145,16 +1153,8 @@ async function handleApi(request,env,ctx){
   return fail("NOT_FOUND",request,env,404);
 }
 
-// Pages that can embed a court camera get a Content-Security-Policy that only
-// adds what the three supported stream kinds need: YouTube (nocookie) and the
-// Facebook video plugin as frames, and HTTPS HLS playlists/segments for
-// hls.js (connect-src/media-src https:, MSE blob:). script-src stays 'self'.
-export const CAMERA_PAGE_CSP=[
-  "default-src 'self'","script-src 'self'","script-src-attr 'none'","object-src 'none'","base-uri 'self'","form-action 'self'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com","font-src 'self' data: https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https:","connect-src 'self' ws: wss: https:","media-src 'self' blob: https:",
-  "frame-src https://www.youtube-nocookie.com https://www.facebook.com","worker-src 'self'","manifest-src 'self'"
-].join("; ");
+// CAMERA_PAGE_CSP lives in camera-csp.js: the Worker entry module may only
+// export handlers (workerd refuses a string export at startup).
 // Admin is excluded on purpose: it previews receipts in blob: frames.
 const CAMERA_PAGES=new Set(["/match","/court-board","/tournament"]);
 function withCameraCsp(url,res){

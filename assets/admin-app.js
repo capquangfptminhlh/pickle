@@ -1432,7 +1432,7 @@ function openCourtCountModal(tournamentId,{onSaved}={}){
       dlg.close();await refresh();
       if(onSaved)await onSaved(tid);
       toast("Đã cấu hình "+count+" sân và tự xếp lại lịch chưa bắt đầu.");
-    }catch(e){toast("Không thể cập nhật số sân: "+e.message)}finally{save.disabled=false}
+    }catch(e){await refresh().catch(()=>{});toast(e.message==="COURT_IN_USE"?"Không thể bớt sân: có sân đang có trận đang đá hoặc đã gọi vào sân. Kết thúc hoặc chuyển trận sang sân khác trước.":"Không thể cập nhật số sân: "+e.message)}finally{save.disabled=false}
   };
 }
 function openTournamentModal(){
