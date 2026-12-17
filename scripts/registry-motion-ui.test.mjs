@@ -182,17 +182,22 @@ for(const motion of ["no-preference","reduce"]){
 
 test("fallback route exit navigates to a controlled local target within 220ms",async()=>{
   await withPage({fallback:true},async page=>{
-    await page.route("**/__motion-target",route=>route.fulfill({contentType:"text/html",body:"<!doctype html><title>Motion target</title>"}));
+    // Measure inside the browser, from the click reaching the page to the target
+    // document running, so Playwright's own round-trips under CPU load are not
+    // counted against the route-exit budget.
+    await page.route("**/__motion-target",route=>route.fulfill({contentType:"text/html",body:"<!doctype html><title>Motion target</title><script>window.__arrivedAt=Date.now()</script>"}));
     await page.evaluate(()=>{
       const link=document.createElement("a");
       link.id="motion-target-link";
       link.href="/__motion-target";
       link.textContent="Motion target";
       document.body.appendChild(link);
+      window.addEventListener("click",event=>{if(event.target===link)sessionStorage.setItem("__clickedAt",String(Date.now()))},{capture:true});
     });
-    const started=Date.now();
     await Promise.all([page.waitForURL(/\/__motion-target$/),page.locator("#motion-target-link").click()]);
-    assert.ok(Date.now()-started<=220,"route exit respects the hard navigation maximum");
+    const elapsed=await page.evaluate(()=>window.__arrivedAt-Number(sessionStorage.getItem("__clickedAt")));
+    assert.ok(Number.isFinite(elapsed)&&elapsed>=0,"click and arrival were both recorded: "+elapsed);
+    assert.ok(elapsed<=220,"route exit respects the hard navigation maximum: "+elapsed+"ms");
   });
 });
 

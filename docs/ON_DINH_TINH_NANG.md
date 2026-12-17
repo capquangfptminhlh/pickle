@@ -42,5 +42,8 @@ và đạt trên code mới** (đã kiểm bằng cách tạm bỏ phần sửa 
 
 - `scripts/court-timeline-ui.test.mjs`: chặn đường dẫn dùng `root+"/"` → 403 trên Windows; đổi sang `path.sep`.
 - `scripts/registry-legacy-ui.mjs`: bỏ `waitForTimeout(50)`, chờ lần đọc cũ thật sự xong.
-- Chạy song song nhiều bộ test trình duyệt trên máy yếu làm vài test đo thời gian (220ms) trượt; `verify-local.mjs`
-  chạy nhóm trình duyệt với số luồng giới hạn (`--jobs`), không nới điều kiện test.
+- `scripts/registry-motion-ui.test.mjs` › "fallback route exit navigates … within 220ms": test đo cả thời gian
+  Playwright bấm/chờ (đạt khi máy rảnh, trượt 2,3s khi `verify-local` chạy song song 3 luồng). Nay đo **trong trình duyệt**
+  từ lúc sự kiện click tới lúc trang đích chạy script; giữ nguyên mốc 220ms.
+- `service-worker.js`: chuỗi `pickleup-v86-source` là mốc cố định để bước build thay bằng hash
+  (`registry-motion-runtime.test.mjs` khoá), không được tăng tay.
