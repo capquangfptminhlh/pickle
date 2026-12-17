@@ -4,6 +4,11 @@
   const apiUrl=url=>/^https?:\/\//i.test(url)?url:(API_BASE?API_BASE+url:url);
   const token=()=>localStorage.getItem(TOKEN_KEY)||"";
   const authHeaders=extra=>{const t=token();return {...(t?{Authorization:"Bearer "+t}:{}),...(extra||{})}};
+  function spectatorView(state){
+    for(const m of state?.matches||[])if(m&&m.stale&&m.status==="live"){m.status="paused";m.courtState="paused"}
+    for(const t of state?.tournaments||[])if(t&&t.pastEvent&&!["completed","cancelled"].includes(t.status))t.status="past";
+    return state;
+  }
   async function request(url, options={}){
     const headers=authHeaders({"Content-Type":"application/json",...(options.headers||{})});
     const res=await fetch(apiUrl(url),{credentials:API_BASE?"omit":"include",...options,headers});
@@ -69,7 +74,11 @@
     changePassword:(currentPassword,newPassword)=>request("/api/auth/change-password",{method:"POST",body:JSON.stringify({currentPassword,newPassword})}),
     me:()=>request("/api/auth/me"),
     session:()=>request("/api/auth/session"),
-    publicState:()=>request("/api/public/state"),
+    // Spectator view: a "live" match untouched for 6+ hours (server flag
+    // m.stale) is shown as paused, never as LIVE, and a tournament whose day has
+    // passed without being closed (t.pastEvent) is shown as "Đã diễn ra".
+    spectatorView,
+    publicState:async()=>spectatorView(await request("/api/public/state")),
     optionalAdminState:async()=>{
       const opts={headers:authHeaders({"Content-Type":"application/json"}),credentials:API_BASE?"omit":"include",cache:"no-store"};
       const sessionRes=await fetch(apiUrl("/api/auth/session"),opts);
@@ -217,6 +226,9 @@
     createTournament:payload=>request("/api/tournaments",{method:"POST",body:JSON.stringify(payload)}),
     updateTournament:(id,payload)=>request(`/api/tournaments/${id}`,{method:"PATCH",body:JSON.stringify(payload)}),
     deleteTournament:id=>request(`/api/tournaments/${id}`,{method:"DELETE"}),
+    finishTournament:(id,payload={})=>request(`/api/tournaments/${encodeURIComponent(id)}/finish`,{method:"POST",body:JSON.stringify(payload)}),
+    staleMatches:(tournamentId="")=>request("/api/admin/stale-matches"+(tournamentId?`?tournamentId=${encodeURIComponent(tournamentId)}`:"")),
+    resolveStaleMatch:(id,payload)=>request(`/api/matches/${encodeURIComponent(id)}/stale-resolution`,{method:"POST",body:JSON.stringify(payload)}),
     updateDivisionFull:(id,payload)=>request(`/api/divisions/${id}/full`,{method:"PATCH",body:JSON.stringify(payload)}),
     deleteDivision:id=>request(`/api/divisions/${id}`,{method:"DELETE"}),
     deleteCourt:id=>request(`/api/courts/${id}`,{method:"DELETE"}),

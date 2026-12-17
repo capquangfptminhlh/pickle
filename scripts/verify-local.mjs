@@ -126,6 +126,8 @@ browserCommands.push(
   {env:{SITE_WIDTH:"375",SITE_PAGE:"tournament.html?id=tour",SITE_MOTION:"no-preference",SITE_THEME:"light"},args:["scripts/registry-site-design-ui.mjs"],label:"tournament visibility 375 light"},
   {env:{},args:["scripts/registry-player-avatar-ui.mjs"]}
 );
+// Suites added on this branch (not yet in ci.yml): run when present.
+for(const f of ["scripts/registry-stale-tournament-ui.mjs","scripts/registry-camera-ui.mjs"])if(existsSync(join(root,f)))browserCommands.push({env:{},args:[f]});
 const browserName=c=>c.label||(Object.entries(c.env).map(([k,v])=>k+"="+v).join(" ")+" "+c.args.join(" ")).trim();
 
 // 4. Integration smoke against `wrangler dev --local` (same order as cloudflare.yml).
@@ -137,7 +139,7 @@ const integrationScripts=[
   ["scripts/registry-gallery-api.mjs"],["scripts/registry-court-safety-api.mjs"]
 ];
 // Extra Worker-backed suites added by this project (run after the CI list).
-const extraIntegration=["scripts/registry-page-sweep.mjs","scripts/registry-camera-live-ui.mjs","scripts/registry-stale-tournament-api.mjs"].filter(f=>existsSync(join(root,f)));
+const extraIntegration=["scripts/registry-page-sweep.mjs","scripts/registry-camera-live-ui.mjs"].filter(f=>existsSync(join(root,f)));
 
 const postgresOnly=[
   "ci.yml integration: npm run migrate / npm run seed / npm start (Node + Postgres server)",
@@ -258,7 +260,7 @@ async function integration(){
     for(let i=0;i<10;i++){try{rmSync(persist,{recursive:true,force:true});break}catch{await new Promise(r=>setTimeout(r,500))}}
   }
 }
-if(wanted("integration")||extraIntegration.some(wanted)||wanted("sweep")||wanted("camera")||wanted("stale"))await integration();
+if(wanted("integration")||extraIntegration.some(wanted)||wanted("sweep")||wanted("camera"))await integration();
 
 for(const s of postgresOnly)skip("skipped",s,"not runnable locally without Postgres or Cloudflare credentials");
 

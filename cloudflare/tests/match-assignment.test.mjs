@@ -140,7 +140,7 @@ test("zone-less datetime-local schedule is stored as Vietnam time, invalid times
     for(const bad of ["ngày mai","2030-13-45T99:00","<script>"]){
       const r=await f.api("/api/matches/own-match/assignment",{scheduledAt:bad,expectedVersion:3},"PATCH");
       assert.equal(r.status,400,bad);
-      assert.equal(r.data.error,"INVALID_SCHEDULED_AT");
+      assert.equal(r.data.error,"INVALID_SCHEDULE_TIME");
     }
     assert.equal(f.db.prepare("SELECT scheduled_at FROM matches WHERE id='own-match'").get().scheduled_at,"2030-01-01T12:00:00.000Z");
   }finally{f.db.close()}

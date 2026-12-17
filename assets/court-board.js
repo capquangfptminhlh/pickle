@@ -16,7 +16,7 @@
   const stage=m=>(m?.bracketSlot?"Serie "+(m.bracketSeries==="B"||String(m.bracketSlot).startsWith("B-")?"B":"A")+" · ":"")+(m?.stage||"Trận đấu");
   const division=m=>state.divisions.find(d=>d.id===m.divisionId);
   const queueRank=m=>m.status==="live"?0:m.courtState==="warming_up"?1:m.courtState==="on_deck"?2:m.courtState==="called"?3:m.status==="wait"?4:5;
-  const qMeta=s=>({live:["ĐANG ĐẤU","live"],warming_up:["KHỞI ĐỘNG","warming_up"],on_deck:["ON DECK","on_deck"],called:["ĐANG GỌI VĐV","called"],scheduled:["CHỜ","scheduled"],done:["HOÀN TẤT","done"]}[s]||["CHỜ","scheduled"]);
+  const qMeta=s=>({live:["ĐANG ĐẤU","live"],warming_up:["KHỞI ĐỘNG","warming_up"],on_deck:["ON DECK","on_deck"],called:["ĐANG GỌI VĐV","called"],scheduled:["CHỜ","scheduled"],done:["HOÀN TẤT","done"],paused:["TẠM DỪNG","scheduled"]}[s]||["CHỜ","scheduled"]);
   const matchLineup=(m,id)=>window.PickleTeamLineup?.match(id,division(m),Number(m.current?.[0]||0),Number(m.current?.[1]||0),state,m);
   const matchTeam=(m,id)=>m.winner||["done","completed","walkover","cancelled"].includes(m.status)?team(id):(matchLineup(m,id)?.label||team(id));
   const matchRoster=(m,id)=>{const lineup=matchLineup(m,id);return lineup?.relay&&lineup.text?'<small class="tv-team-roster">Đội: '+esc(lineup.text)+'</small>':''};
@@ -138,7 +138,7 @@
 
   async function loadState(){
     const internal=await API.optionalAdminState().catch(()=>null);
-    if(internal?.tournaments?.length)return {state:internal,internal:true};
+    if(internal?.tournaments?.length)return {state:API.spectatorView(internal),internal:true};
     return {state:await API.publicState(),internal:false};
   }
   async function refresh(){

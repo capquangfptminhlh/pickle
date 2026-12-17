@@ -6,6 +6,7 @@ import {handleOperations} from "./operations.js";
 import {handleTournamentPhotos} from "./tournament-photos.js";
 import {handleOpenPlay} from "./open-play.js";
 import {handleScoring} from "./scoring.js";
+import {handleStaleOperations} from "./stale-operations.js";
 import {handleRelayDraw} from "./relay-draw.js";
 import {parseRelayOrder} from "../../shared/relay-draw.js";
 import {drawResetSnapshot,resetGroupDraw,guardedDivisionBatch,knockoutResetSnapshot,resetKnockout} from "./draw-reset.js";
@@ -125,7 +126,7 @@ export function normalizeScheduledAt(value){
   const s=String(value).trim();
   const local=s.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})(:\d{2}(?:\.\d{1,3})?)?$/);
   const t=Date.parse(local?local[1]+(local[2]||":00")+"+07:00":s);
-  if(!/^\d{4}-\d{2}-\d{2}T/.test(s)||!Number.isFinite(t))throw httpError("INVALID_SCHEDULED_AT");
+  if(!/^\d{4}-\d{2}-\d{2}T/.test(s)||!Number.isFinite(t))throw httpError("INVALID_SCHEDULE_TIME");
   return new Date(t).toISOString();
 }
 async function validateMatchAssignment(env,user,divisionId,tournamentId,b,m=null){
@@ -242,6 +243,8 @@ async function handleApi(request,env,ctx){
   if(relayDraw)return relayDraw;
   const score=await handleScoring(request,env,ctx);
   if(score)return score;
+  const stale=await handleStaleOperations(request,env,ctx);
+  if(stale)return stale;
   const openPlay=await handleOpenPlay(request,env);
   if(openPlay)return openPlay;
   const extra=await handleOperations(request,env);

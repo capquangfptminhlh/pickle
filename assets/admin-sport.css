@@ -501,3 +501,15 @@ body.admin-sport .organizer-step.is-done .organizer-step-no {background:var(--ac
     overflow-y:auto!important;
   }
 }
+
+/* Trận treo: live matches without a score event for 6 hours. */
+.stale-matches-panel { margin-bottom:18px; }
+.stale-match-list { display:grid; gap:10px; }
+.stale-match { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; padding:12px 14px; border:1px solid var(--line); border-left:4px solid #f59e0b; border-radius:12px; background:var(--surface-2); }
+.stale-match > div:first-child { display:grid; gap:2px; min-width:0; flex:1 1 260px; }
+.stale-match small, .stale-idle { color:var(--muted); font-size:13px; }
+.stale-match b { overflow-wrap:anywhere; }
+.stale-score { display:inline-block; margin:0 6px; padding:0 8px; border-radius:8px; background:var(--surface); font-variant-numeric:tabular-nums; }
+.stale-idle { color:#fbbf24; }
+.stale-sets { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.stale-dialog-hint { color:var(--muted); font-size:14px; }
