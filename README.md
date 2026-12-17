@@ -37,6 +37,8 @@ Self-hosted tournament operations platform for pickleball. No Supabase dependenc
 - auditable manual player rating adjustment
 - password rotation
 - audit log
+- "Kết thúc giải" (finish a tournament, confirmed and audited) and "Trận treo" (live matches with no score event for 6 hours: enter the result or cancel with a reason, both audited); public pages show "Đã diễn ra" for past, unfinished tournaments and ignore stale matches in LIVE counters
+- per-court live camera link (see below)
 
 ## Architecture
 - Node.js 22 + Express 5
@@ -90,13 +92,52 @@ source commit recorded in `.website-os.yml`. Resolve the manifest's standards an
 enforcement tools in that central repository, rather than relative to this local
 snapshot. Restoring this file does not certify the project's launch completeness.
 
+## Camera sân trực tiếp (live court camera)
+- Each court can carry one livestream link (D1 migration `cloudflare/migrations/0027_court_stream_url.sql`,
+  column `courts.stream_url`). Admin → **Sân thi đấu** → "Link camera / livestream": validated while typing,
+  "Xem thử" preview, save/clear is audited (`UPDATE_COURT_STREAM`). Same permission as editing the court.
+- Accepted (https only): YouTube (`watch?v=`, `/live/`, `youtu.be/`, `/embed/` → embedded via
+  `youtube-nocookie.com/embed/<id>`), Facebook video/live (official video plugin), HLS `.m3u8`
+  (played with the vendored `assets/vendor/hls-1.7.5.light.min.js`, Apache-2.0; Safari plays natively).
+  Everything else is refused with a Vietnamese message. One validator (`shared/stream-url.js`) is used by the
+  Worker (on write and again on read) and the browser; embed URLs are rebuilt from validated parts.
+- Shown on `match.html` (video above the live score), the TV court board (per-court toggle) and the tournament
+  page ("Xem trực tiếp" next to a court with a camera). The referee page is unchanged. Public state only carries
+  links of public tournaments.
+- `/match`, `/court-board`, `/tournament` get a narrow Content-Security-Policy (`frame-src` YouTube-nocookie and
+  Facebook only, `media-src`/`connect-src https:` for HLS); `script-src` stays `'self'`.
+- Operator guide (Vietnamese, non-technical): [`docs/CAMERA_LIVE.md`](docs/CAMERA_LIVE.md).
+
+## Local verification (Windows/macOS/Linux)
+Runs everything CI runs, without Postgres or a Cloudflare account:
+
+```powershell
+npm ci --ignore-scripts; Push-Location cloudflare; npm ci --ignore-scripts; Pop-Location
+npx playwright install chromium
+node scripts/verify-local.mjs            # everything; exit code 0 only if every part passes
+node scripts/verify-local.mjs --list     # show the plan
+node scripts/verify-local.mjs --only camera --jobs 2
+```
+
+It runs `node --check` on every JS file, `cloudflare` `npm test`, every `node --test scripts/*.test.mjs`, every
+browser suite of `ci.yml`/`cloudflare.yml` (including the `SITE_THEME`/`SITE_WIDTH`/… variants), the page sweep
+(`scripts/registry-page-sweep.mjs`: public + admin/referee pages at 375/390/1440, light/dark), the HLS camera test
+(needs ffmpeg: `FFMPEG_PATH` or `C:\ffmpeg\ffmpeg-8.1.1-essentials_build\bin\ffmpeg.exe`), and the integration
+smoke: a temporary `.dev.vars` with the CI test values, `wrangler d1 migrations apply --local`, `wrangler dev --local`,
+the `registry-*-api.mjs`, `smoke.mjs` and `permissions-v2.mjs` scripts, then wrangler is stopped and `.dev.vars`
+removed. The legacy Node/PostgreSQL server checks are reported as skipped. Logs: `ui-artifacts/verify-local/`.
+
+Feature review results: [`docs/ON_DINH_TINH_NANG.md`](docs/ON_DINH_TINH_NANG.md). Clean-up of the October
+tournaments left open on production: [`docs/DON_DU_LIEU_GIAI_THANG_10.md`](docs/DON_DU_LIEU_GIAI_THANG_10.md).
+
 ## Dependency maintenance
 Use `npm ci --ignore-scripts` at the root and in `cloudflare/` to install the
 committed dependency trees. CI audits development tools as well as production
 dependencies with `npm audit --audit-level=high`.
 
-Cloudflare overrides Sharp to `0.35.5` because Wrangler
-`4.148.0` still resolves the affected `0.35.4` version (GHSA-wq5f-xc86-pv6w).
+Cloudflare overrides Sharp to `0.35.5` because older Wrangler releases resolved the
+affected `0.35.4` version (GHSA-wq5f-xc86-pv6w). Wrangler is pinned to `4.175.0`
+(earlier 4.x pulled a `ws` affected by GHSA-37g9-w4hg-h9qr through miniflare).
 Remove the override when Wrangler's dependency tree includes a patched version,
 then repeat the audit, Worker build and local runtime tests.
 
