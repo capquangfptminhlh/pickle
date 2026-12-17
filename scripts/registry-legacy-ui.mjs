@@ -40,7 +40,7 @@ try{for(const viewport of [{width:1280,height:900},{width:390,height:844}]){
     await page.goto(`http://127.0.0.1:${server.address().port}/legacy-migrate.html`);
     assert.equal(await page.locator("#migrateBtn").isDisabled(),true);
     const file=page.locator("#backupFile");assert.equal(await file.count(),1,"JSON restore must work without the retired Pages origin");
-    await file.setInputFiles({name:"too-large.json",mimeType:"application/json",buffer:Buffer.alloc(20*1024*1024+1)});
+    await file.setInputFiles({name:"too-large.json",mimeType:"application/json",buffer:Buffer.alloc(20*1024*1024+1)},{timeout:60000}); // 20 MB over CDP is slow on a loaded Windows runner
     await page.locator("#legacyStatus").filter({hasText:/vượt quá 20 MB/}).waitFor();
     assert.equal(await page.locator("#migrateBtn").isDisabled(),true);assert.equal(requests.length,0);
     await file.setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from("{bad")});
@@ -52,8 +52,8 @@ try{for(const viewport of [{width:1280,height:900},{width:390,height:844}]){
       await file.setInputFiles({name:"backup.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(backup))});
       await page.locator("#legacyStatus").filter({hasText:"backup.json"}).waitFor();
       assert.equal(await page.locator("#backup-injected").count(),0,"backup collection fields must never inject HTML into the page");
-      await page.evaluate(()=>{window.releaseBackupRead();delete window.releaseBackupRead});
-      await page.waitForTimeout(50);
+      // Wait until the stale read has actually settled and its handlers have run, instead of sleeping.
+      await page.evaluate(async()=>{const settled=window.releaseBackupRead();delete window.releaseBackupRead;await settled.catch(()=>{});await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)))});
       assert.ok((await page.locator("#legacyStatus").innerText()).includes("backup.json"),"an older file read must not replace the latest selected backup");
       assert.equal(await page.locator("#migrateBtn").isEnabled(),true);
     }

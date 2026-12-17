@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {test,before,after} from "node:test";
 import {createServer} from "node:http";
 import {readFile,mkdir,writeFile} from "node:fs/promises";
-import {resolve,extname} from "node:path";
+import {resolve,extname,sep} from "node:path";
 import {chromium} from "playwright";
 const root=resolve(".");
 let browser,server,base;
@@ -19,7 +19,7 @@ before(async()=>{
   try{
    const path=new URL(req.url,"http://localhost").pathname;
    const file=resolve(root,"."+path);
-   if(!file.startsWith(root+"/")){res.writeHead(403).end();return}
+   if(!file.startsWith(root+sep)){res.writeHead(403).end();return}
    res.setHeader("Content-Type",({".html":"text/html",".js":"text/javascript",".mjs":"text/javascript",".css":"text/css"})[extname(file)]||"application/octet-stream");
    res.end(await readFile(file));
   }catch{res.writeHead(404).end()}

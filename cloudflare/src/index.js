@@ -116,7 +116,20 @@ async function matchHasHistory(env,m){
   return Boolean(m.started_at||["live","completed","walkover"].includes(m.status)||m.winner_team_id||m.current_score_a||m.current_score_b||
     await one(env,"SELECT id FROM score_events WHERE match_id=? LIMIT 1",m.id)||await one(env,"SELECT id FROM match_sets WHERE match_id=? LIMIT 1",m.id));
 }
+// Organizers type schedule times in a zone-less datetime-local field. Workers
+// parse such strings as UTC while browsers parse them as local time, so store
+// one explicit instant: zone-less values are Vietnam time (UTC+7).
+export function normalizeScheduledAt(value){
+  if(value===undefined)return undefined;
+  if(value===null||value==="")return null;
+  const s=String(value).trim();
+  const local=s.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})(:\d{2}(?:\.\d{1,3})?)?$/);
+  const t=Date.parse(local?local[1]+(local[2]||":00")+"+07:00":s);
+  if(!/^\d{4}-\d{2}-\d{2}T/.test(s)||!Number.isFinite(t))throw httpError("INVALID_SCHEDULED_AT");
+  return new Date(t).toISOString();
+}
 async function validateMatchAssignment(env,user,divisionId,tournamentId,b,m=null){
+  if(b.scheduledAt!==undefined)b.scheduledAt=normalizeScheduledAt(b.scheduledAt);
   const a=b.teamAId===undefined?m?.team_a_id:b.teamAId,bb=b.teamBId===undefined?m?.team_b_id:b.teamBId;
   const changed=m&&(a!==m.team_a_id||bb!==m.team_b_id);
   if(changed&&await matchHasHistory(env,m))throw httpError("MATCH_ROSTER_LOCKED",409);

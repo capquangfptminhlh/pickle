@@ -1194,7 +1194,7 @@ async function openMatchModal(){
     const teamAId=$("#mTeamA").value,teamBId=$("#mTeamB").value;
     if(!teamAId||!teamBId)return toast("Cần chọn đủ hai đội.");
     if(teamAId===teamBId)return toast("Hai bên thi đấu phải là hai đội khác nhau.");
-    try{await API.createMatch($("#mDivision").value,{teamAId,teamBId,courtId:$("#mCourt").value||null,refereeUserId:$("#mRef").value||null,stage:$("#mStage").value||"Vòng bảng",scheduledAt:$("#mTime").value||null});$("#genericDialog").close();await refresh();toast("Đã tạo trận.")}catch(e){toast(scoreError(e))}
+    try{await API.createMatch($("#mDivision").value,{teamAId,teamBId,courtId:$("#mCourt").value||null,refereeUserId:$("#mRef").value||null,stage:$("#mStage").value||"Vòng bảng",scheduledAt:$("#mTime").value?$("#mTime").value+":00+07:00":null});$("#genericDialog").close();await refresh();toast("Đã tạo trận.")}catch(e){toast(scoreError(e))}
   };
 }
 async function openMatchDetail(id){
@@ -1229,14 +1229,15 @@ async function openMatchDetail(id){
     if(btn.disabled)return;
     const courtId=$("#detailCourt").value||null;
     const refereeUserId=$("#detailRef").value||null;
-    const scheduledAt=$("#detailTime").value||"";
+    // datetime-local has no zone: the organizer types Vietnam time (UTC+7).
+    const scheduledLocal=$("#detailTime").value||"",scheduledAt=scheduledLocal?scheduledLocal+":00+07:00":"";
     const oldStart=m.scheduledAt?Date.parse(m.scheduledAt):null;
     const newStart=scheduledAt?Date.parse(scheduledAt):oldStart;
     const moveCourtOrTime=courtId!==(m.courtId||null)||
       (scheduledAt!==""&&(oldStart===null||!Number.isFinite(oldStart)||newStart!==oldStart));
     if(moveCourtOrTime){
       const courtName=$("#detailCourt").selectedOptions[0]?.textContent||"Chưa gán";
-      const timeName=scheduledAt?scheduledAt.replace("T"," "):(m.time||"Chưa xếp giờ");
+      const timeName=scheduledLocal?scheduledLocal.replace("T"," "):(m.time||"Chưa xếp giờ");
       if(!confirm("Xác nhận đổi lịch trận này?\\nSân: "+courtName+"\\nGiờ: "+timeName+"\\nHệ thống sẽ kiểm tra trùng sân và VĐV trước khi lưu."))return;
     }
     btn.disabled=true;
