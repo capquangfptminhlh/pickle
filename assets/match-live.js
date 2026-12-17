@@ -16,7 +16,7 @@
   function render(){
     const m=state?.matches?.find(x=>x.id===id);
     $("#matchLoading").hidden=true;
-    if(!m){$("#matchNotFound").hidden=false;$("#matchCard").hidden=true;return}
+    if(!m){$("#matchNotFound").hidden=false;$("#matchCard").hidden=true;$("#matchCamera")?.removeAttribute("data-camera-src");return}
     $("#matchNotFound").hidden=true;$("#matchCard").hidden=false;
     const d=state.divisions.find(x=>x.id===m.divisionId),t=state.tournaments.find(x=>x.id===d?.tournamentId),c=state.courts.find(x=>x.id===m.courtId);
     const q=m.status==="live"?"live":m.status==="done"?"done":m.courtState||"scheduled",meta=qMeta(q);
@@ -27,6 +27,11 @@
     $("#matchCourt").textContent=c?.name||(m.court&&m.court!=="—"?"Sân "+m.court:"Chưa gán sân");
     $("#matchTime").textContent=m.time||"Chưa chốt giờ";
     const locked=Boolean(m.winner)||["done","completed","walkover","cancelled"].includes(m.status);
+    const camera=$("#matchCamera"),cameraUrl=locked?"":(c?.streamUrl||"");
+    if(camera&&camera.getAttribute("data-camera-src")!==cameraUrl){
+      if(cameraUrl){camera.setAttribute("data-camera-title",c?.name||"Camera sân");camera.setAttribute("data-camera-src",cameraUrl)}
+      else{camera.removeAttribute("data-camera-src");camera.hidden=true;camera.replaceChildren()}
+    }
     const lineupA=window.PickleTeamLineup?.match(m.a,d,m.current?.[0],m.current?.[1],state,m),lineupB=window.PickleTeamLineup?.match(m.b,d,m.current?.[0],m.current?.[1],state,m);
     $("#matchTeamA").textContent=locked?team(m.a):(lineupA?.label||team(m.a));$("#matchTeamB").textContent=locked?team(m.b):(lineupB?.label||team(m.b));
     const specialResult=Boolean(m.winner&&m.resultReason),finalScore=m.winner&&!specialResult&&m.sets?.length?m.sets[m.sets.length-1]:null;

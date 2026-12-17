@@ -811,10 +811,50 @@ function bracket(){
   const resetActions=canManage()?state.divisions.filter(d=>state.matches.some(m=>m.divisionId===d.id&&m.bracketSlot)).map(d=>`<div class="panel-head"><div><b>${escHtml(state.tournaments.find(t=>t.id===d.tournamentId)?.name||"")} • ${escHtml(d.name)}</b><p>Chỉ đặt lại lịch và sơ đồ vòng loại trực tiếp Serie A/B. Giữ nguyên kết quả vòng bảng.</p></div><button type="button" class="btn danger" data-reset-knockout="${escHtml(d.id)}">Đặt lại vòng loại trực tiếp</button></div>`).join(""):"";
   return `<div class="panel"><div class="panel-head"><div><h2>Bracket thi đấu</h2><p>Tự tạo từ BXH hoặc seed, hỗ trợ BYE và nhánh thua</p></div>${canManage()?'<button class="btn primary" data-action="autoBracket">Tạo / sinh bracket</button>':""}</div>${resetActions}${html}<div class="admin-champion"><span>CHAMPION</span><strong>${champ}</strong></div></div>`;
 }
+function courtStreamField(c){
+  const id=escHtml(c.id);
+  return `<div class="court-stream-field"><label for="courtStream-${id}"><b>Link camera / livestream</b></label>
+    <input id="courtStream-${id}" type="url" inputmode="url" autocomplete="off" spellcheck="false" maxlength="2048" data-court-stream="${id}" value="${escHtml(c.streamUrl||"")}" placeholder="https://youtube.com/live/… · facebook.com/…/videos/… · …/index.m3u8">
+    <p class="court-stream-hint" data-court-stream-hint="${id}" aria-live="polite">${c.streamUrl?"Đang gắn camera cho sân này.":"Chưa gắn camera. Dán link YouTube, Facebook video hoặc HLS (.m3u8)."}</p>
+    <div class="court-stream-row"><button type="button" class="mini" data-court-stream-preview="${id}">Xem thử</button><button type="button" class="mini" data-court-stream-save="${id}">Lưu link</button>${c.streamUrl?`<button type="button" class="mini danger-mini" data-court-stream-clear="${id}">Gỡ camera</button>`:""}</div>
+    <div class="court-stream-preview" data-court-stream-box="${id}" hidden></div></div>`;
+}
+function bindCourtStreams(){
+  const inputs=[...document.querySelectorAll("[data-court-stream]")];if(!inputs.length)return;
+  const check=input=>{
+    const hint=document.querySelector(`[data-court-stream-hint="${CSS.escape(input.dataset.courtStream)}"]`);
+    const normalize=window.PickleCamera?.normalize;if(!normalize||!hint)return null;
+    const r=normalize(input.value);
+    hint.classList.toggle("is-error",!r.ok);hint.classList.toggle("is-ok",Boolean(r.ok&&r.kind));
+    hint.textContent=!r.ok?r.message:!r.kind?"Để trống = sân không có camera.":({youtube:"✓ Link YouTube hợp lệ",facebook:"✓ Link video Facebook hợp lệ",hls:"✓ Luồng HLS hợp lệ"})[r.kind];
+    input.setAttribute("aria-invalid",String(!r.ok));
+    return r;
+  };
+  const ready=()=>inputs.forEach(input=>{input.oninput=()=>check(input);if(input.value)check(input)});
+  if(window.PickleCamera)ready();else window.addEventListener("pickle-camera-ready",ready,{once:true});
+  const save=async(id,value)=>{
+    const court=state.courts.find(c=>c.id===id);
+    try{await API.updateCourt(id,{streamUrl:value});await refresh();toast(value?`Đã lưu link camera cho ${court?.name||"sân"}.`:`Đã gỡ camera của ${court?.name||"sân"}.`)}
+    catch(e){toast(e.data?.detail?.message||({FORBIDDEN:"Bạn không có quyền sửa sân này."})[e.message]||("Không lưu được link camera: "+e.message))}
+  };
+  document.querySelectorAll("[data-court-stream-save]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.courtStreamSave,input=document.querySelector(`[data-court-stream="${CSS.escape(id)}"]`),r=check(input);
+    if(r&&!r.ok){input.focus();return toast(r.message)}
+    save(id,input.value.trim());
+  });
+  document.querySelectorAll("[data-court-stream-clear]").forEach(b=>b.onclick=()=>{if(confirm("Gỡ link camera của sân này?"))save(b.dataset.courtStreamClear,"")});
+  document.querySelectorAll("[data-court-stream-preview]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.courtStreamPreview,input=document.querySelector(`[data-court-stream="${CSS.escape(id)}"]`),box=document.querySelector(`[data-court-stream-box="${CSS.escape(id)}"]`);
+    const r=check(input);
+    if(!box.hidden){box.__player?.destroy();box.hidden=true;b.textContent="Xem thử";return}
+    if(!r?.ok||!r.kind){input.focus();return toast(r?.message||"Chưa có link để xem thử.")}
+    box.hidden=false;box.__player=window.PickleCamera.mountPlayer(box,input.value,{title:"Xem thử camera"});b.textContent="Tắt xem thử";
+  });
+}
 function courts(){
   setHeader("Sân thi đấu","Theo dõi và cấu hình sân theo giải");
   const activeCourts=state.courts.filter(c=>c.active!==false);
-  const cards=activeCourts.map(c=>{const live=state.matches.find(m=>m.courtId===c.id&&m.status==="live"),waiting=state.matches.filter(m=>m.courtId===c.id&&m.status==="wait").sort((a,b)=>({warming_up:0,on_deck:1,called:2,scheduled:3}[a.courtState||"scheduled"]??4)-({warming_up:0,on_deck:1,called:2,scheduled:3}[b.courtState||"scheduled"]??4)||String(a.scheduledAt||"").localeCompare(String(b.scheduledAt||""))),active=live||waiting.find(m=>(m.courtState||"scheduled")!=="scheduled"),next=waiting.find(m=>m.id!==active?.id),meta=courtStateMeta(live?"live":active?.courtState||"scheduled");return `<div class="panel" data-court-card="${c.id}"><div class="panel-head"><h2>${c.name}</h2>${active?`<span class="court-state-chip ${meta[1]}">${meta[0]}</span>`:'<span class="badge done">TRỐNG</span>'}</div><p style="font-size:13px"><b>Hiện tại:</b> ${active?teamName(active.a)+" vs "+teamName(active.b):"Không có trận"}</p><p style="font-size:12px;color:#73847b"><b>Tiếp theo:</b> ${next?next.time+" • "+teamName(next.a)+" vs "+teamName(next.b):"Chưa xếp"}</p></div>`});
+  const cards=activeCourts.map(c=>{const live=state.matches.find(m=>m.courtId===c.id&&m.status==="live"),waiting=state.matches.filter(m=>m.courtId===c.id&&m.status==="wait").sort((a,b)=>({warming_up:0,on_deck:1,called:2,scheduled:3}[a.courtState||"scheduled"]??4)-({warming_up:0,on_deck:1,called:2,scheduled:3}[b.courtState||"scheduled"]??4)||String(a.scheduledAt||"").localeCompare(String(b.scheduledAt||""))),active=live||waiting.find(m=>(m.courtState||"scheduled")!=="scheduled"),next=waiting.find(m=>m.id!==active?.id),meta=courtStateMeta(live?"live":active?.courtState||"scheduled");return `<div class="panel" data-court-card="${escHtml(c.id)}"><div class="panel-head"><h2>${escHtml(c.name)}</h2>${active?`<span class="court-state-chip ${meta[1]}">${meta[0]}</span>`:'<span class="badge done">TRỐNG</span>'}</div><p style="font-size:13px"><b>Hiện tại:</b> ${active?teamName(active.a)+" vs "+teamName(active.b):"Không có trận"}</p><p style="font-size:12px;color:#73847b"><b>Tiếp theo:</b> ${next?next.time+" • "+teamName(next.a)+" vs "+teamName(next.b):"Chưa xếp"}</p>${canManage()?courtStreamField(c):""}</div>`});
   return `<div class="panel-head"><div><h2>Danh sách sân</h2><p>${activeCourts.length} sân hoạt động • mặc định 6 sân / giải</p><a class="mini" href="/court-timeline.html" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:none;margin-top:8px">Xem timeline & hàng chờ chưa phân sân →</a></div>${canManage()?'<div class="actions"><button class="btn secondary" data-action="courtCount">Cấu hình số sân</button><button class="btn primary" data-action="newCourt">Thêm sân</button></div>':""}</div><div class="page-grid">${cards.join("")||'<div class="panel empty">Chưa khai báo sân.</div>'}</div>`;
 }
 async function refereesPage(){
@@ -943,6 +983,7 @@ function bindDynamic(){
   document.querySelectorAll("[data-tournament-bracket]").forEach(b=>b.onclick=async e=>{e.stopPropagation();await openTournamentDetail(b.dataset.tournamentBracket);setTimeout(()=>document.querySelector(".tournament-bracket-preview")?.scrollIntoView({behavior:"smooth",block:"center"}),60)});
   document.querySelectorAll("[data-open-public-live]").forEach(b=>b.onclick=e=>{e.stopPropagation();ensurePublicAndOpen(b.dataset.openPublicLive,"live")});
   document.querySelectorAll("[data-open-tv-board]").forEach(b=>b.onclick=e=>{e.stopPropagation();ensurePublicAndOpen(b.dataset.openTvBoard,"board")});
+  bindCourtStreams();
   document.querySelectorAll("[data-finish-tournament]").forEach(b=>b.onclick=e=>{e.stopPropagation();finishTournament(b.dataset.finishTournament)});
   if($("#staleMatchList"))loadStaleMatches();
   document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=e=>{e.stopPropagation();switchAdminPage(b.dataset.goto)});

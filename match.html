@@ -9,6 +9,7 @@
   <link rel="icon" href="assets/app-icon-v2.svg" type="image/svg+xml">
   <script src="assets/theme.js?v=1"></script>
 <link rel="stylesheet" href="assets/match-live.css?v=1">
+<link rel="stylesheet" href="assets/court-camera.css?v=1">
 <link rel="stylesheet" href="assets/site-sport.css?v=10">
 <link rel="stylesheet" href="assets/site-light.css?v=1">
 <link rel="stylesheet" href="assets/theme.css?v=2">
@@ -29,6 +30,8 @@
   <main id="matchApp" class="match-shell" tabindex="-1">
     <section id="matchLoading" class="match-empty"><div>🏓</div><strong>Đang tải trận đấu...</strong></section>
     <section id="matchNotFound" class="match-empty" hidden><div>🔒</div><strong>Không tìm thấy trận</strong><span>Trận chưa được công khai hoặc đã bị hủy. Hỏi BTC nếu bạn vừa quét QR tại sân.</span><a href="/">Về trang giải đấu</a></section>
+    <!-- Court camera above the score; match-live.js only sets data-camera-src so score updates never restart the video. -->
+    <section id="matchCamera" class="match-camera" aria-label="Camera sân" hidden></section>
     <section id="matchCard" class="live-match-card" hidden>
       <div class="match-meta-row">
         <div><small id="matchTournament">GIẢI ĐẤU</small><strong id="matchStage">—</strong></div>
@@ -50,7 +53,8 @@
   <script src="assets/api.js?v=57"></script>
   <script src="assets/match-format.js?v=8"></script>
   <script src="assets/team-lineup.js?v=8"></script>
-  <script src="assets/match-live.js?v=6"></script>
+  <script src="assets/match-live.js?v=7"></script>
+  <script type="module" src="assets/court-camera.js?v=1"></script>
   <script src="assets/ui-motion.js?v=36"></script>
 </body>
 </html>

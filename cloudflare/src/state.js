@@ -3,6 +3,7 @@ import {bool} from "./util.js";
 import {parseRelayOrder} from "../../shared/relay-draw.js";
 import {isGroupStageMatch,rankGroupStandings} from "../../shared/standings.js";
 import {isStaleLive,lastActivityMs} from "./stale.js";
+import {normalizeStreamUrl} from "../../shared/stream-url.js";
 
 async function rows(env,sql,...args){
   const r=await env.DB.prepare(sql).bind(...args).all();
@@ -185,7 +186,11 @@ export async function loadState(env,{publicOnly=false}={}){
       minimumRestMinutes:Number(d.minimum_rest_minutes??15),matchSlotMinutes:Number(d.match_slot_minutes??20),
       relaySegmentPoints:Number(d.relay_segment_points||0),relayTeamSize:Number(d.relay_team_size||0),finalPointOnServe:bool(d.final_point_on_serve),thirdPlaceMatch:bool(d.third_place_match),seriesBEnabled:bool(d.series_b_enabled),seriesBThirdPlaceMatch:bool(d.series_b_third_place_match),active:bool(d.active)
     })),
-    courts:courtsRaw.map(c=>({id:c.id,tournamentId:c.tournament_id,name:c.name,sortOrder:Number(c.sort_order||0),active:bool(c.active)})),
+    courts:courtsRaw.map(c=>{
+      // Re-validate on read: a value that no longer passes the validator is never published.
+      const stream=c.stream_url?normalizeStreamUrl(c.stream_url):null;
+      return {id:c.id,tournamentId:c.tournament_id,name:c.name,sortOrder:Number(c.sort_order||0),active:bool(c.active),streamUrl:stream?.ok?stream.url:null,streamKind:stream?.ok?stream.kind:null};
+    }),
     teams,players,teamPlayers,teamLineupSources,matches,audit
   };
 }

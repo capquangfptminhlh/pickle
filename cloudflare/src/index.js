@@ -7,6 +7,7 @@ import {handleTournamentPhotos} from "./tournament-photos.js";
 import {handleOpenPlay} from "./open-play.js";
 import {handleScoring} from "./scoring.js";
 import {handleStaleOperations} from "./stale-operations.js";
+import {normalizeStreamUrl} from "../../shared/stream-url.js";
 import {handleRelayDraw} from "./relay-draw.js";
 import {parseRelayOrder} from "../../shared/relay-draw.js";
 import {drawResetSnapshot,resetGroupDraw,guardedDivisionBatch,knockoutResetSnapshot,resetKnockout} from "./draw-reset.js";
@@ -537,14 +538,21 @@ async function handleApi(request,env,ctx){
   p=route(path,"/api/tournaments/:id/courts");
   if(p&&method==="POST"){
     const user=await userRequired(request,env);await assertTournament(env,user,p.id);const b=await bodyJson(request),name=String(b.name||"").trim();if(!name)return fail("NAME_REQUIRED",request,env,400);
-    const id=uid();await env.DB.prepare("INSERT INTO courts(id,tournament_id,name,sort_order,active,updated_at) VALUES(?,?,?,?,1,?)").bind(id,p.id,name,Number(b.sortOrder||0),nowIso()).run();
+    const stream=normalizeStreamUrl(b.streamUrl);if(!stream.ok)return fail("INVALID_STREAM_URL",request,env,400,{reason:stream.code,message:stream.message});
+    const id=uid();await env.DB.prepare("INSERT INTO courts(id,tournament_id,name,sort_order,active,stream_url,updated_at) VALUES(?,?,?,?,1,?,?)").bind(id,p.id,name,Number(b.sortOrder||0),stream.url,nowIso()).run();
     const row=await one(env,"SELECT * FROM courts WHERE id=?",id);await emitUpdate(env,p.id);return ok(row,request,env,201);
   }
   p=route(path,"/api/courts/:id");
   if(p&&method==="PATCH"){
     const user=await userRequired(request,env),tid=await assertCourt(env,user,p.id),before=await one(env,"SELECT * FROM courts WHERE id=?",p.id),b=await bodyJson(request);
-    await env.DB.prepare("UPDATE courts SET name=?,sort_order=?,active=?,updated_at=? WHERE id=?").bind(String(b.name??before.name),Number(b.sortOrder??before.sort_order),b.active===undefined?before.active:(asBool(b.active)?1:0),nowIso(),p.id).run();
-    const after=await one(env,"SELECT * FROM courts WHERE id=?",p.id);await emitUpdate(env,tid);return ok(after,request,env);
+    // Camera link: undefined keeps the current one, ""/null clears it, anything
+    // else must pass the shared validator (https YouTube / Facebook / HLS only).
+    let streamUrl=before.stream_url??null;
+    if(b.streamUrl!==undefined){const stream=normalizeStreamUrl(b.streamUrl);if(!stream.ok)return fail("INVALID_STREAM_URL",request,env,400,{reason:stream.code,message:stream.message});streamUrl=stream.url}
+    await env.DB.prepare("UPDATE courts SET name=?,sort_order=?,active=?,stream_url=?,updated_at=? WHERE id=?").bind(String(b.name??before.name),Number(b.sortOrder??before.sort_order),b.active===undefined?before.active:(asBool(b.active)?1:0),streamUrl,nowIso(),p.id).run();
+    const after=await one(env,"SELECT * FROM courts WHERE id=?",p.id);
+    if((before.stream_url??null)!==streamUrl)await createAudit(env,user,"court",p.id,"UPDATE_COURT_STREAM",{streamUrl:before.stream_url??null},{streamUrl});
+    await emitUpdate(env,tid);return ok(after,request,env);
   }
   if(p&&method==="DELETE"){
     const user=await userRequired(request,env),tid=await assertCourt(env,user,p.id);await env.DB.prepare("DELETE FROM courts WHERE id=?").bind(p.id).run();await emitUpdate(env,tid);return ok({ok:true},request,env);
@@ -1137,6 +1145,25 @@ async function handleApi(request,env,ctx){
   return fail("NOT_FOUND",request,env,404);
 }
 
+// Pages that can embed a court camera get a Content-Security-Policy that only
+// adds what the three supported stream kinds need: YouTube (nocookie) and the
+// Facebook video plugin as frames, and HTTPS HLS playlists/segments for
+// hls.js (connect-src/media-src https:, MSE blob:). script-src stays 'self'.
+export const CAMERA_PAGE_CSP=[
+  "default-src 'self'","script-src 'self'","script-src-attr 'none'","object-src 'none'","base-uri 'self'","form-action 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com","font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:","connect-src 'self' ws: wss: https:","media-src 'self' blob: https:",
+  "frame-src https://www.youtube-nocookie.com https://www.facebook.com","worker-src 'self'","manifest-src 'self'"
+].join("; ");
+// Admin is excluded on purpose: it previews receipts in blob: frames.
+const CAMERA_PAGES=new Set(["/match","/court-board","/tournament"]);
+function withCameraCsp(url,res){
+  const page=url.pathname.replace(/\.html$/,"").replace(/\/index$/,"/")||"/";
+  if(!CAMERA_PAGES.has(page)||!String(res.headers.get("Content-Type")||"").includes("text/html"))return res;
+  const out=new Response(res.body,res);
+  out.headers.set("Content-Security-Policy",CAMERA_PAGE_CSP);
+  return out;
+}
 export default {
   async fetch(request,env,ctx){
     try{
@@ -1153,9 +1180,9 @@ export default {
           else if(url.pathname.endsWith("/index.html"))clean.pathname=url.pathname.slice(0,-10)||"/";
           else clean.pathname=url.pathname.slice(0,-5);
           const res=await env.ASSETS.fetch(new Request(clean.toString(),request));
-          if(res.status===200||res.status===304)return res;
+          if(res.status===200||res.status===304)return withCameraCsp(url,res);
         }
-        return env.ASSETS.fetch(request);
+        return withCameraCsp(url,await env.ASSETS.fetch(request));
       }
       return await handleApi(request,env,ctx);
     }catch(e){
