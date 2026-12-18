@@ -138,6 +138,8 @@ try{
     // No external network: third-party requests are answered locally so the sweep is deterministic.
     await context.route(u=>!sameOrigin(u.href),route=>route.fulfill({status:204,body:""}));
     const page=await context.newPage();page.setDefaultTimeout(15000);
+    // Load speed is not a sweep criterion; a busy machine (wrangler + Chromium + other work) can take >15 s to serve a page.
+    page.setDefaultNavigationTimeout(45000);
     const errs=[],bad=[];
     // Track same-origin requests in flight (the realtime WebSocket never "finishes",
     // so Playwright's networkidle would always burn its full timeout).
@@ -162,7 +164,7 @@ try{
     };
     try{
       await page.goto(base+p.path,{waitUntil:"domcontentloaded"});
-      await page.locator(p.ready).first().waitFor({state:"attached"});
+      await page.locator(p.ready).first().waitFor({state:"attached",timeout:30000});
       await settle();
       await check();
       for(const sub of p.adminPages||[]){
