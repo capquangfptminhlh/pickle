@@ -40,10 +40,15 @@ try{
       const response=await worker.fetch(new Request(r.url(),{method:r.method(),headers:r.headers(),...(r.postData()?{body:r.postData()}:{})}),f.env);
       await route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:await response.text()});
     });
+    // Entrance/page-transition animations and the drawer close outlast the 4s action timeout on a
+    // loaded machine; the click then sees a moving target. Wait for that condition, not a sleep.
+    const settled=()=>page.waitForFunction(()=>!document.documentElement.dataset.navDirection&&!document.querySelector('#sidebar.open')
+      &&document.getAnimations().every(a=>a.playState!=='running'||a.effect?.getTiming?.().iterations===Infinity),null,{timeout:15000});
     const center=async()=>{
       await page.goto(base+'/admin.html');
-      if(width<=760)await page.locator('#mobileMenu').click();
+      if(width<=760){await page.locator('#mobileMenu').waitFor();await settled();await page.locator('#mobileMenu').click()}
       await page.locator('[data-page="tournaments"]').click();
+      await page.locator('.tour-card[data-open-tournament="own"]').waitFor();await settled();
       await page.locator('.tour-card[data-open-tournament="own"]').click();
       await page.locator('[data-center-draw]').waitFor();
     };
@@ -53,6 +58,7 @@ try{
     try{
       await check('dashboard-entry',async()=>{
         await page.goto(base+'/admin.html');
+        await page.locator('button[data-open-tournament="own"]').waitFor();await settled();
         await page.locator('button[data-open-tournament="own"]').click();
         await page.locator('[data-center-draw]').waitFor();
         assert.match(await page.locator('#genericTitle').innerText(),/Giải của tôi/);
