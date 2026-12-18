@@ -128,7 +128,7 @@ try{
       assert.match(await card.innerText(),/Set 1: 27–0/,'Bracket shows the point result, not only 1–0 game wins');
     }
     assert.equal(await page.locator('#tourBracket [data-score-match]').count(),0);
-    await page.locator('#tourBracket [data-bracket-series="B"]').scrollIntoViewIfNeeded();await page.screenshot({path:resolve(out,`champions-${width}.png`)});
+    await page.evaluate(()=>document.querySelector('#tourBracket [data-bracket-series="B"]').scrollIntoView({block:'nearest'}));await page.screenshot({path:resolve(out,`champions-${width}.png`)});
     await page.goto(base+'/match.html?id='+evidence.champions.B.match);await page.locator('#matchCard').waitFor();
     assert.equal(await page.locator('#matchScoreA').innerText(),'27');assert.equal(await page.locator('#matchScoreB').innerText(),'0');
     assert.equal(await page.locator('#matchTeamA').innerText(),evidence.champions.B.name);assert.match(await page.locator('#matchStage').innerText(),/Serie B/);

@@ -139,6 +139,14 @@ try{
     await context.route(u=>!sameOrigin(u.href),route=>route.fulfill({status:204,body:""}));
     const page=await context.newPage();page.setDefaultTimeout(15000);
     const errs=[],bad=[];
+    // Track same-origin requests in flight (the realtime WebSocket never "finishes",
+    // so Playwright's networkidle would always burn its full timeout).
+    const inflight=new Set();let quietSince=Date.now();
+    page.on("request",r=>{if(sameOrigin(r.url())&&!["websocket","eventsource"].includes(r.resourceType()))inflight.add(r)});
+    const settled=r=>{if(inflight.delete(r)&&!inflight.size)quietSince=Date.now()};
+    page.on("requestfinished",settled);page.on("requestfailed",settled);
+    const settle=async()=>{const until=Date.now()+10000;while(Date.now()<until&&(inflight.size||Date.now()-quietSince<500))await new Promise(r=>setTimeout(r,50));if(inflight.size&&process.env.SWEEP_DEBUG)console.log("still in flight",[...inflight].map(r=>r.resourceType()+" "+r.url().slice(base.length)).join(", "))};
+    const t0=Date.now();
     page.on("pageerror",e=>errs.push(e.message));
     page.on("response",r=>{if(sameOrigin(r.url())&&r.status()>=400)bad.push(r.status()+" "+r.request().method()+" "+r.url().slice(base.length))});
     page.on("requestfailed",r=>{const f=r.failure()?.errorText||"";if(sameOrigin(r.url())&&!/ERR_ABORTED/.test(f))bad.push("failed "+r.url().slice(base.length)+" "+f)});
@@ -155,15 +163,15 @@ try{
     try{
       await page.goto(base+p.path,{waitUntil:"domcontentloaded"});
       await page.locator(p.ready).first().waitFor({state:"attached"});
-      await page.waitForLoadState("networkidle",{timeout:10000}).catch(()=>{});
+      await settle();
       await check();
       for(const sub of p.adminPages||[]){
         const btn=page.locator(`#nav [data-page="${sub}"]`);
         if(!await btn.count()){problems.push(label+": thiếu mục quản trị "+sub);continue}
-        if(mobile&&!await btn.isVisible()){await page.locator("#menuBtn,.menu-btn,[aria-controls=sidebar]").first().click().catch(()=>{})}
+        if(mobile&&!await btn.isVisible()){const menu=page.locator("#mobileMenu");if(await menu.isVisible())await menu.click()}
         await btn.evaluate(b=>b.click());
         await page.waitForFunction(id=>document.querySelector(`#nav [data-page="${id}"]`)?.classList.contains("active"),sub);
-        await page.waitForLoadState("networkidle",{timeout:10000}).catch(()=>{});
+        await settle();
         await check(sub);
       }
     }catch(e){errs.push("không tải được: "+e.message.split("\n")[0])}
@@ -171,6 +179,7 @@ try{
     for(const e of errs){problems.push(label+": lỗi JS "+e);console.log("FAIL "+label+": lỗi JS "+e)}
     for(const b of [...new Set(bad)]){problems.push(label+": request hỏng "+b);console.log("FAIL "+label+": request hỏng "+b)}
     await context.close();
+    console.log(`checked ${label} ${((Date.now()-t0)/1000).toFixed(1)}s`);
   }
 }finally{await browser.close()}
 await writeFile(resolve(artifacts,"report.json"),JSON.stringify({base,widths,themes,pages:pages.map(p=>p.name),problems,report},null,2));

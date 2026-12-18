@@ -65,7 +65,14 @@ try{
   let tid,did,refId;
   const center=async()=>{
     await page.goto(base+'/admin.html');await nav('tournaments');
-    await page.locator(`[data-open-tournament="${tid}"]`).click();await page.locator('[data-center-draw]').waitFor();
+    // The list can re-render (refresh/realtime) right as it is clicked, which drops the click on a
+    // detached card. Retry the click until the detail is actually open instead of assuming one click lands.
+    const deadline=Date.now()+20000;
+    for(;;){
+      await page.locator(`[data-open-tournament="${tid}"]`).click();
+      try{await page.locator('[data-center-draw]').waitFor({timeout:3000});return}
+      catch(e){if(Date.now()>deadline)throw e}
+    }
   };
   try{
     await login(page,cfg.actor==='admin'?'admin@test.vn':'org@test.vn');

@@ -63,8 +63,11 @@ function run(step){
     child.stdout.on("data",onData);child.stderr.on("data",onData);
     let timedOut=false;
     const timer=setTimeout(()=>{timedOut=true;killTree(child)},step.timeoutMs||900_000);
-    child.on("close",code=>{
-      clearTimeout(timer);children.delete(child);out.end();
+    child.on("close",(code,signal)=>{
+      clearTimeout(timer);children.delete(child);
+      // A process killed from outside (taskkill /F) exits 1 with no output; say so in the log.
+      const end=`[exit code ${code}${signal?" signal "+signal:""}${timedOut?" (timed out, killed by verify-local)":""}]`;
+      out.end("\n"+end+"\n");tail+="\n"+end;
       const ok=code===0&&!timedOut;
       const r={section:step.section,name:step.name,ok,status:ok?"PASS":timedOut?"TIMEOUT":"FAIL",ms:Date.now()-started,log:relative(root,logFile),tail};
       results.push(r);
