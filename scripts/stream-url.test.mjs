@@ -80,6 +80,9 @@ test("dangerous or unsupported links are refused with a clear Vietnamese reason"
     bad(input,"STREAM_URL_UNSUPPORTED");
   for(const input of ["https://www.youtube.com/watch?v="+YT+"\"><script>alert(1)</script>","https://www.youtube.com/watch?v="+YT+"' onerror='x","www.youtube.com/watch?v="+YT,"not a url","https://exa mple.com/a.m3u8","https://www.youtube.com/live/<script>","data:text/html,<script>alert(1)</script>"])
     bad(input,"STREAM_URL_INVALID");
+  // An https link with an unparseable host is not an "https only" problem (QA vòng 1 #2).
+  for(const input of ["https://xn--youtube-.com/watch?v="+YT,"https://exa%mple.com/a.m3u8","HTTPS://[::1/a.m3u8"])
+    bad(input,"STREAM_URL_INVALID");
   bad("https://cdn.example.com/"+"a".repeat(2100)+".m3u8","STREAM_URL_TOO_LONG");
   assert.ok(Object.values(STREAM_URL_MESSAGES).every(m=>m.length>10));
 });

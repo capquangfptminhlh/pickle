@@ -52,7 +52,7 @@ export function normalizeStreamUrl(input){
   if(raw.length>STREAM_URL_MAX_LENGTH)return refuse("STREAM_URL_TOO_LONG");
   if(/[\u0000-\u001f\u007f\s<>"'`\\]/.test(raw))return refuse("STREAM_URL_INVALID");
   let u;
-  try{u=new URL(raw)}catch{return refuse(/^[a-z][a-z0-9+.-]*:/i.test(raw)?"STREAM_URL_NOT_HTTPS":"STREAM_URL_INVALID")}
+  try{u=new URL(raw)}catch{return refuse(/^[a-z][a-z0-9+.-]*:/i.test(raw)&&!/^https:/i.test(raw)?"STREAM_URL_NOT_HTTPS":"STREAM_URL_INVALID")}
   if(u.protocol!=="https:")return refuse("STREAM_URL_NOT_HTTPS");
   if(u.username||u.password)return refuse("STREAM_URL_CREDENTIALS");
   if(u.port&&u.port!=="443")return refuse("STREAM_URL_UNSUPPORTED");
