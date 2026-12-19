@@ -4,6 +4,7 @@
 //
 //   node scripts/verify-local.mjs                 # everything
 //   node scripts/verify-local.mjs --jobs 2        # fewer parallel browser jobs
+//   VERIFY_MIN_FREE_MB=1500 (default)              # start parallel steps only while this much RAM is free
 //   node scripts/verify-local.mjs --only sweep    # only steps whose name contains "sweep"
 //   node scripts/verify-local.mjs --list          # print the plan
 //
@@ -15,7 +16,7 @@ import {existsSync,mkdirSync,readFileSync,readdirSync,rmSync,writeFileSync,renam
 import {join,resolve,dirname,relative} from "node:path";
 import {fileURLToPath} from "node:url";
 import {createServer} from "node:net";
-import {tmpdir} from "node:os";
+import {tmpdir,freemem} from "node:os";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const cfDir=join(root,"cloudflare");
@@ -77,9 +78,24 @@ function run(step){
     });
   });
 }
+// Chromium renderers crash ("Page crashed"/"Target crashed") when the machine runs out of RAM.
+// A step only starts in parallel with others while enough memory is free; one step always runs.
+const minFreeMb=Math.max(0,Number(process.env.VERIFY_MIN_FREE_MB||1500)||0);
+let active=0,throttleNoted=false;
+async function memoryGate(){
+  while(active>0&&freemem()/1048576<minFreeMb){
+    if(!throttleNoted){throttleNoted=true;console.log(`(free RAM ${Math.round(freemem()/1048576)} MB < ${minFreeMb} MB: waiting before starting parallel steps)`)}
+    await new Promise(r=>setTimeout(r,2000));
+  }
+}
 async function pool(steps,n){
   const queue=[...steps];const workers=[];
-  for(let i=0;i<Math.min(n,queue.length);i++)workers.push((async()=>{while(queue.length)await run(queue.shift())})());
+  for(let i=0;i<Math.min(n,queue.length);i++)workers.push((async()=>{
+    while(queue.length){
+      await memoryGate();const step=queue.shift();if(!step)break;
+      active++;try{await run(step)}finally{active--}
+    }
+  })());
   await Promise.all(workers);
 }
 function record(section,name,ok,detail=""){
