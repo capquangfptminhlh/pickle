@@ -92,3 +92,13 @@ test("embed URLs never contain characters from the raw input outside validated p
   assert.equal(r.ok,true);
   assert.ok(!/[<>"' ]/.test(r.embedUrl));
 });
+
+// assets/court-camera.js imports ../shared/stream-url.js in the browser, so every server that serves the
+// camera pages must publish that module. The Node server missed it once (ui-smoke: 404 on four pages).
+test("both servers publish the shared camera link module the browser imports",async()=>{
+  const {readFile}=await import("node:fs/promises");
+  const read=p=>readFile(new URL(p,import.meta.url),"utf8");
+  assert.match(await read("../assets/court-camera.js"),/from "\.\.\/shared\/stream-url\.js"/);
+  assert.match(await read("../server/index.js"),/app\.get\("\/shared\/stream-url\.js"/);
+  assert.match(await read("../cloudflare/scripts/build-assets.mjs"),/"shared","stream-url\.js"\),join\(outputDir,"shared","stream-url\.js"\)/);
+});

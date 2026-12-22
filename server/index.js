@@ -2318,6 +2318,9 @@ app.get("/api/health",wrap(async(req,res)=>{
 io.on("connection",socket=>{socket.emit("connected",{ok:true})});
 
 app.use("/assets",express.static(path.join(root,"assets"),{fallthrough:false,maxAge:isProduction?"1h":0}));
+// Client-safe shared module imported by assets/court-camera.js (same file the Worker build publishes).
+// Only this file is exposed; the rest of shared/ is server-side code.
+app.get("/shared/stream-url.js",(req,res)=>{res.set("Cache-Control",isProduction?"public, max-age=3600":"no-cache");res.type("application/javascript").sendFile(path.join(root,"shared","stream-url.js"))});
 app.use("/uploads/avatars",express.static(avatarDir,{fallthrough:false,maxAge:isProduction?"7d":0}));
 app.use("/uploads/media",express.static(mediaDir,{fallthrough:false,maxAge:isProduction?"7d":0}));
 app.use("/uploads/receipts",authRequired,allow("super_admin","organizer","finance"),wrap(async(req,res,next)=>{
