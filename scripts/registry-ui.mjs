@@ -64,6 +64,10 @@ async function fixture(viewport = { width: 1280, height: 900 }) {
   if (viewport.width <= 760) await page.locator("#mobileMenu").click();
   await page.locator('[data-page="players"]').click();
   await page.locator('[data-crud-edit-team="t1"]').waitFor();
+  // Wait for the page transition and drawer close to finish (condition, not a sleep):
+  // on a loaded machine they outlast the 2.5 s action timeout and the click sees an unstable target.
+  await page.waitForFunction(() => !document.documentElement.dataset.navDirection && !document.querySelector("#sidebar.open")
+    && document.getAnimations().every(a => a.playState !== "running" || a.effect?.getTiming?.().iterations === Infinity), null, { timeout: 15000 });
   return page;
 }
 async function test(name, fn) {

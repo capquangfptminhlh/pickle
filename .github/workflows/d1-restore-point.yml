@@ -1,0 +1,48 @@
+name: D1 restore point
+
+# Records a D1 Time Travel bookmark for the production database right before a
+# manual release, to use as the `backup_reference` of the "Cloudflare Worker"
+# workflow. Read-only: it never writes to D1 and never exports table data
+# (this repository's logs are public).
+#
+# Restore, if a release has to be undone:
+#   cd cloudflare && npx wrangler d1 time-travel restore DB --bookmark=<bookmark>
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: d1-restore-point
+  cancel-in-progress: false
+
+jobs:
+  bookmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_HIDE_BANNER: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Worker dependencies
+        working-directory: cloudflare
+        run: npm ci --ignore-scripts
+      - name: Verify Cloudflare credentials
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+      - name: Record Time Travel bookmark (current state of production D1)
+        working-directory: cloudflare
+        run: |
+          date -u +"RESTORE_POINT_UTC %Y-%m-%dT%H:%M:%SZ"
+          npx wrangler d1 time-travel info DB
+      - name: List applied and pending migrations (read-only)
+        working-directory: cloudflare
+        run: npx wrangler d1 migrations list DB --remote

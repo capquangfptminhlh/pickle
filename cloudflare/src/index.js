@@ -6,6 +6,9 @@ import {handleOperations} from "./operations.js";
 import {handleTournamentPhotos} from "./tournament-photos.js";
 import {handleOpenPlay} from "./open-play.js";
 import {handleScoring} from "./scoring.js";
+import {handleStaleOperations} from "./stale-operations.js";
+import {normalizeStreamUrl} from "../../shared/stream-url.js";
+import {CAMERA_PAGE_CSP} from "./camera-csp.js";
 import {handleRelayDraw} from "./relay-draw.js";
 import {parseRelayOrder} from "../../shared/relay-draw.js";
 import {drawResetSnapshot,resetGroupDraw,guardedDivisionBatch,knockoutResetSnapshot,resetKnockout} from "./draw-reset.js";
@@ -116,7 +119,20 @@ async function matchHasHistory(env,m){
   return Boolean(m.started_at||["live","completed","walkover"].includes(m.status)||m.winner_team_id||m.current_score_a||m.current_score_b||
     await one(env,"SELECT id FROM score_events WHERE match_id=? LIMIT 1",m.id)||await one(env,"SELECT id FROM match_sets WHERE match_id=? LIMIT 1",m.id));
 }
+// Organizers type schedule times in a zone-less datetime-local field. Workers
+// parse such strings as UTC while browsers parse them as local time, so store
+// one explicit instant: zone-less values are Vietnam time (UTC+7).
+function normalizeScheduledAt(value){
+  if(value===undefined)return undefined;
+  if(value===null||value==="")return null;
+  const s=String(value).trim();
+  const local=s.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})(:\d{2}(?:\.\d{1,3})?)?$/);
+  const t=Date.parse(local?local[1]+(local[2]||":00")+"+07:00":s);
+  if(!/^\d{4}-\d{2}-\d{2}T/.test(s)||!Number.isFinite(t))throw httpError("INVALID_SCHEDULE_TIME");
+  return new Date(t).toISOString();
+}
 async function validateMatchAssignment(env,user,divisionId,tournamentId,b,m=null){
+  if(b.scheduledAt!==undefined)b.scheduledAt=normalizeScheduledAt(b.scheduledAt);
   const a=b.teamAId===undefined?m?.team_a_id:b.teamAId,bb=b.teamBId===undefined?m?.team_b_id:b.teamBId;
   const changed=m&&(a!==m.team_a_id||bb!==m.team_b_id);
   if(changed&&await matchHasHistory(env,m))throw httpError("MATCH_ROSTER_LOCKED",409);
@@ -156,7 +172,8 @@ async function emitUpdate(env,tournamentId,matchId=null){
   }catch(error){console.error("REALTIME_EMIT_FAILED",error)}
 }
 async function saveR2Upload(request,env,folder,maxBytes,allowed,ownerUserId=null){
-  const form=await request.formData();
+  // A JSON or empty body is a client error, not a crash.
+  let form;try{form=await request.formData()}catch{throw httpError("FILE_REQUIRED",400)}
   const file=[...form.values()].find(v=>typeof v==="object"&&v&&typeof v.arrayBuffer==="function");
   if(!file)throw httpError("FILE_REQUIRED",400);
   if(Number(file.size||0)>maxBytes)throw httpError("FILE_TOO_LARGE",413);
@@ -229,6 +246,8 @@ async function handleApi(request,env,ctx){
   if(relayDraw)return relayDraw;
   const score=await handleScoring(request,env,ctx);
   if(score)return score;
+  const stale=await handleStaleOperations(request,env,ctx);
+  if(stale)return stale;
   const openPlay=await handleOpenPlay(request,env);
   if(openPlay)return openPlay;
   const extra=await handleOperations(request,env);
@@ -244,7 +263,8 @@ async function handleApi(request,env,ctx){
     return env.ROOMS.get(env.ROOMS.idFromName(room)).fetch(request);
   }
   if(path.startsWith("/api/media/")&&method==="GET"){
-    const key=decodeURIComponent(path.slice("/api/media/".length));
+    let key;try{key=decodeURIComponent(path.slice("/api/media/".length))}catch{return fail("NOT_FOUND",request,env,404)}
+    if(!key)return fail("NOT_FOUND",request,env,404);
     if(key.startsWith('gallery/'))return fail('NOT_FOUND',request,env,404);
     const privateReceipt=key.startsWith("receipts/");
     let user=null,linked=[];
@@ -521,17 +541,29 @@ async function handleApi(request,env,ctx){
   p=route(path,"/api/tournaments/:id/courts");
   if(p&&method==="POST"){
     const user=await userRequired(request,env);await assertTournament(env,user,p.id);const b=await bodyJson(request),name=String(b.name||"").trim();if(!name)return fail("NAME_REQUIRED",request,env,400);
-    const id=uid();await env.DB.prepare("INSERT INTO courts(id,tournament_id,name,sort_order,active,updated_at) VALUES(?,?,?,?,1,?)").bind(id,p.id,name,Number(b.sortOrder||0),nowIso()).run();
+    const stream=normalizeStreamUrl(b.streamUrl);if(!stream.ok)return fail("INVALID_STREAM_URL",request,env,400,{reason:stream.code,message:stream.message});
+    const id=uid();await env.DB.prepare("INSERT INTO courts(id,tournament_id,name,sort_order,active,stream_url,updated_at) VALUES(?,?,?,?,1,?,?)").bind(id,p.id,name,Number(b.sortOrder||0),stream.url,nowIso()).run();
     const row=await one(env,"SELECT * FROM courts WHERE id=?",id);await emitUpdate(env,p.id);return ok(row,request,env,201);
   }
   p=route(path,"/api/courts/:id");
   if(p&&method==="PATCH"){
     const user=await userRequired(request,env),tid=await assertCourt(env,user,p.id),before=await one(env,"SELECT * FROM courts WHERE id=?",p.id),b=await bodyJson(request);
-    await env.DB.prepare("UPDATE courts SET name=?,sort_order=?,active=?,updated_at=? WHERE id=?").bind(String(b.name??before.name),Number(b.sortOrder??before.sort_order),b.active===undefined?before.active:(asBool(b.active)?1:0),nowIso(),p.id).run();
-    const after=await one(env,"SELECT * FROM courts WHERE id=?",p.id);await emitUpdate(env,tid);return ok(after,request,env);
+    // Camera link: undefined keeps the current one, ""/null clears it, anything
+    // else must pass the shared validator (https YouTube / Facebook / HLS only).
+    let streamUrl=before.stream_url??null;
+    if(b.streamUrl!==undefined){const stream=normalizeStreamUrl(b.streamUrl);if(!stream.ok)return fail("INVALID_STREAM_URL",request,env,400,{reason:stream.code,message:stream.message});streamUrl=stream.url}
+    await env.DB.prepare("UPDATE courts SET name=?,sort_order=?,active=?,stream_url=?,updated_at=? WHERE id=?").bind(String(b.name??before.name),Number(b.sortOrder??before.sort_order),b.active===undefined?before.active:(asBool(b.active)?1:0),streamUrl,nowIso(),p.id).run();
+    const after=await one(env,"SELECT * FROM courts WHERE id=?",p.id);
+    if((before.stream_url??null)!==streamUrl)await createAudit(env,user,"court",p.id,"UPDATE_COURT_STREAM",{streamUrl:before.stream_url??null},{streamUrl});
+    await emitUpdate(env,tid);return ok(after,request,env);
   }
   if(p&&method==="DELETE"){
-    const user=await userRequired(request,env),tid=await assertCourt(env,user,p.id);await env.DB.prepare("DELETE FROM courts WHERE id=?").bind(p.id).run();await emitUpdate(env,tid);return ok({ok:true},request,env);
+    const user=await userRequired(request,env),tid=await assertCourt(env,user,p.id);
+    // Deleting would SET NULL the court of a match being played or called to it
+    // (FK) and silently drop it from the court board. Finish or move it first.
+    const busy=await one(env,"SELECT id FROM matches WHERE court_id=? AND (status='live' OR court_state IN ('called','on_deck','warming_up','live')) LIMIT 1",p.id);
+    if(busy)return fail("COURT_IN_USE",request,env,409,{matchId:busy.id});
+    await env.DB.prepare("DELETE FROM courts WHERE id=?").bind(p.id).run();await emitUpdate(env,tid);return ok({ok:true},request,env);
   }
 
   p=route(path,"/api/divisions/:id/draw-balanced-teams");
@@ -1121,6 +1153,17 @@ async function handleApi(request,env,ctx){
   return fail("NOT_FOUND",request,env,404);
 }
 
+// CAMERA_PAGE_CSP lives in camera-csp.js: the Worker entry module may only
+// export handlers (workerd refuses a string export at startup).
+// Admin is excluded on purpose: it previews receipts in blob: frames.
+const CAMERA_PAGES=new Set(["/match","/court-board","/tournament"]);
+function withCameraCsp(url,res){
+  const page=url.pathname.replace(/\.html$/,"").replace(/\/index$/,"/")||"/";
+  if(!CAMERA_PAGES.has(page)||!String(res.headers.get("Content-Type")||"").includes("text/html"))return res;
+  const out=new Response(res.body,res);
+  out.headers.set("Content-Security-Policy",CAMERA_PAGE_CSP);
+  return out;
+}
 export default {
   async fetch(request,env,ctx){
     try{
@@ -1137,9 +1180,9 @@ export default {
           else if(url.pathname.endsWith("/index.html"))clean.pathname=url.pathname.slice(0,-10)||"/";
           else clean.pathname=url.pathname.slice(0,-5);
           const res=await env.ASSETS.fetch(new Request(clean.toString(),request));
-          if(res.status===200||res.status===304)return res;
+          if(res.status===200||res.status===304)return withCameraCsp(url,res);
         }
-        return env.ASSETS.fetch(request);
+        return withCameraCsp(url,await env.ASSETS.fetch(request));
       }
       return await handleApi(request,env,ctx);
     }catch(e){

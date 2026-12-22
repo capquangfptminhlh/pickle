@@ -197,8 +197,11 @@ try{
         assert.ok(headings.every(family=>family.startsWith('"Barlow Condensed"')),'sports display font on visible headings');
         await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
         const suffix=path.includes("=missing")?"-missing":path.includes("site-fixture")?"-valid":"";
-        if(path==="index.html")await page.screenshot({path:resolve(artifacts,`${theme}-${viewport.width}-home-viewport.png`)});
-        await page.screenshot({path:resolve(artifacts,`${process.env.SITE_BASELINE?"baseline-":""}${theme}-${viewport.width}-${path.split("?")[0].replace(/[/.]/g,"-")}${suffix}.png`),fullPage:!path.startsWith("referee")});
+        // Screenshots are review artifacts (never compared). Capturing a ~2700px full page can exceed the
+        // 7s action default on a loaded machine, so the capture gets its own bound; no assertion depends on it.
+        const shotTimeout=60000;
+        if(path==="index.html")await page.screenshot({path:resolve(artifacts,`${theme}-${viewport.width}-home-viewport.png`),timeout:shotTimeout});
+        await page.screenshot({path:resolve(artifacts,`${process.env.SITE_BASELINE?"baseline-":""}${theme}-${viewport.width}-${path.split("?")[0].replace(/[/.]/g,"-")}${suffix}.png`),fullPage:!path.startsWith("referee"),timeout:shotTimeout});
         if(await publicHeader.count()){
           await Promise.all([page.waitForURL(/\/(?:preview\/)?login(?:\.html)?$/),login.click()]);
           await page.locator("#loginForm").waitFor({state:"visible"});

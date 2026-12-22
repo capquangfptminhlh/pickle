@@ -122,3 +122,26 @@ test("match mutation responses preserve actual start and completion timestamps",
     assert.equal(result.data.scheduledAt,null);
   }finally{f.db.close()}
 });
+
+test("zone-less datetime-local schedule is stored as Vietnam time, invalid times are rejected",async()=>{
+  // Regression: "2030-01-01T16:00" was stored verbatim; the Worker (UTC) and the
+  // browser (local time) then disagreed by 7 hours about the slot, so court
+  // conflict checks depended on the machine's timezone.
+  const f=await fixture();try{
+    const created=await f.api("/api/divisions/own-division/matches",
+      {teamAId:"a",teamBId:"b",courtId:"court",scheduledAt:"2030-01-01T16:00"},"POST");
+    assert.equal(created.status,201,JSON.stringify(created.data));
+    assert.equal(created.data.scheduledAt,"2030-01-01T09:00:00.000Z");
+    const moved=await f.api("/api/matches/own-match/assignment",{scheduledAt:"2030-01-01T18:30",expectedVersion:1},"PATCH");
+    assert.equal(moved.status,200,JSON.stringify(moved.data));
+    assert.equal(f.db.prepare("SELECT scheduled_at FROM matches WHERE id='own-match'").get().scheduled_at,"2030-01-01T11:30:00.000Z");
+    const explicit=await f.api("/api/matches/own-match",{scheduledAt:"2030-01-01T19:00:00+07:00",expectedVersion:2},"PATCH");
+    assert.equal(explicit.data.scheduledAt,"2030-01-01T12:00:00.000Z");
+    for(const bad of ["ngày mai","2030-13-45T99:00","<script>"]){
+      const r=await f.api("/api/matches/own-match/assignment",{scheduledAt:bad,expectedVersion:3},"PATCH");
+      assert.equal(r.status,400,bad);
+      assert.equal(r.data.error,"INVALID_SCHEDULE_TIME");
+    }
+    assert.equal(f.db.prepare("SELECT scheduled_at FROM matches WHERE id='own-match'").get().scheduled_at,"2030-01-01T12:00:00.000Z");
+  }finally{f.db.close()}
+});

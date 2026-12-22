@@ -213,3 +213,6 @@ html[data-theme="light"] body.admin-sport .player-avatar-create-preview {
 }
 html[data-theme="light"] body.admin-sport .player-avatar-create-status[data-tone="error"] { color:#922431!important; }
 html[data-theme="light"] body.admin-sport .player-avatar-create-status[data-tone="success"] { color:#07522f!important; }
+
+html[data-theme="light"] .stale-idle { color:#92400e; }
+html[data-theme="light"] .stale-match { border-left-color:#d97706; }

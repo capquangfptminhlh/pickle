@@ -30,6 +30,8 @@ await cp(join(projectDir,"assets"),join(outputDir,"assets"),{recursive:true});
 // server-side shared directory.
 await mkdir(join(outputDir,"shared"),{recursive:true});
 await cp(join(projectDir,"shared","open-play.js"),join(outputDir,"shared","open-play.js"));
+// Court camera link validator, shared with the Worker (no secrets, no server-only code).
+await cp(join(projectDir,"shared","stream-url.js"),join(outputDir,"shared","stream-url.js"));
 
 
 /*

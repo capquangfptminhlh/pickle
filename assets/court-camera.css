@@ -1,0 +1,35 @@
+/* Court camera: 16:9 player shared by match page, TV board dock, tournament
+   dialog and admin preview. Uses the surrounding theme colors (currentColor and
+   the site's --pu-* tokens when present) so light/dark modes keep working. */
+.camera-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
+.camera-frame iframe,.camera-frame video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;object-fit:contain}
+.camera-status{margin:6px 2px 0;font-size:13px;opacity:.85}
+.match-camera{margin:0 0 14px}
+.match-camera[hidden]{display:none!important}
+
+.court-camera-btn,.tv-camera,.camera-close{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border-radius:999px;border:1px solid var(--pu-line,rgba(127,127,127,.45));background:var(--pu-surface,rgba(127,127,127,.12));color:inherit;font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.court-camera-btn:hover,.tv-camera:hover,.camera-close:hover{border-color:var(--pu-lime,#d9ff63)}
+.tv-camera[aria-pressed="true"]{background:var(--pu-lime,#d9ff63);color:#0f172a;border-color:transparent}
+.court-board-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+.camera-dialog{width:min(960px,calc(100vw - 24px));max-width:none;padding:14px;border:1px solid var(--pu-line,rgba(127,127,127,.4));border-radius:18px;background:var(--pu-bg,#0b0f0d);color:var(--pu-ink,#f8fafc)}
+.camera-dialog::backdrop{background:rgba(0,0,0,.7)}
+.camera-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.camera-dialog-head h2{margin:0;font-size:18px}
+
+.camera-dock{position:fixed;right:12px;bottom:12px;z-index:60;display:grid;gap:10px;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+.camera-dock[hidden]{display:none}
+.camera-dock-item{padding:10px;border-radius:16px;background:var(--pu-bg,#0b0f0d);color:var(--pu-ink,#f8fafc);border:1px solid var(--pu-line,rgba(127,127,127,.4));box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.camera-dock-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+
+/* Admin "Sân thi đấu" camera field. */
+.court-stream-field{display:grid;gap:6px;margin-top:10px}
+.court-stream-field input{width:100%;min-height:44px}
+.court-stream-row{display:flex;gap:8px;flex-wrap:wrap}
+.court-stream-row .mini{min-height:44px}
+.court-stream-hint{font-size:13px;margin:0}
+.court-stream-hint.is-error{color:#f87171}
+.court-stream-hint.is-ok{color:#4ade80}
+html[data-theme="light"] .court-stream-hint.is-error{color:#b91c1c}
+html[data-theme="light"] .court-stream-hint.is-ok{color:#166534}
+.court-stream-preview{margin-top:8px}

@@ -63,6 +63,20 @@ async function scopeClub(user,clubId){
   return false;
 }
 async function eventWithClub(env,id){return one(env,"SELECT * FROM club_events WHERE id=?",id)}
+// Field validators for money/time inputs: a bad value is a 400, never a NaN or
+// garbage string stored (and never a D1 CHECK failure surfacing as a 500).
+const validTime=v=>typeof v==="string"&&v.trim()!==""&&Number.isFinite(Date.parse(v));
+const nonNegative=v=>v!==null&&v!==""&&typeof v!=="object"&&typeof v!=="boolean"&&Number.isFinite(Number(v))&&Number(v)>=0;
+const CLUB_EVENT_TYPES=["social","training","match","meeting","other"],CLUB_EVENT_STATUSES=["scheduled","live","completed","cancelled"];
+function clubEventInvalid(b,{partial=false}={}){
+  if((!partial||b.startAt!==undefined)&&!validTime(b.startAt))return "INVALID_EVENT_TIME";
+  if(b.endAt!==undefined&&b.endAt!==null&&b.endAt!==""&&!validTime(b.endAt))return "INVALID_EVENT_TIME";
+  if(b.eventType!==undefined&&!CLUB_EVENT_TYPES.includes(b.eventType))return "INVALID_EVENT_TYPE";
+  if(b.status!==undefined&&!CLUB_EVENT_STATUSES.includes(b.status))return "INVALID_STATUS";
+  if(b.fee!==undefined&&!nonNegative(b.fee))return "INVALID_AMOUNT";
+  if(b.maxParticipants!==undefined&&b.maxParticipants!==null&&b.maxParticipants!==""&&!(Number.isInteger(Number(b.maxParticipants))&&Number(b.maxParticipants)>0))return "INVALID_MAX_PARTICIPANTS";
+  return null;
+}
 async function bookingWithTournament(env,id){
   return one(env,"SELECT b.*,c.tournament_id FROM court_bookings b JOIN courts c ON c.id=b.court_id WHERE b.id=?",id);
 }
@@ -565,6 +579,7 @@ export async function handleOperations(request,env){
     if(!clubId)return fail("CLUB_REQUIRED",request,env,400);
     if(!(await scopeClub(user,clubId)))return fail("FORBIDDEN",request,env,403);
     const title=String(b.title||"").trim(),start=String(b.startAt||"");if(!title||!start)return fail("FIELDS_REQUIRED",request,env,400);
+    {const bad=clubEventInvalid(b);if(bad)return fail(bad,request,env,400)}
     if(b.endAt&&new Date(b.endAt)<=new Date(start))return fail("INVALID_EVENT_TIME",request,env,400);
     const id=uid();await env.DB.prepare("INSERT INTO club_events(id,club_id,title,event_type,venue,start_at,end_at,max_participants,fee,status,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)")
       .bind(id,clubId,title,b.eventType||"social",String(b.venue||""),start,b.endAt||null,b.maxParticipants?Number(b.maxParticipants):null,Number(b.fee||0),b.status||"scheduled",user.id,nowIso(),nowIso()).run();
@@ -580,7 +595,8 @@ export async function handleOperations(request,env){
       await env.DB.prepare("UPDATE club_events SET status='cancelled',updated_at=? WHERE id=?").bind(nowIso(),p.id).run();
       return ok({mode:"cancelled",entity:await eventWithClub(env,p.id)},request,env);
     }
-    const b=await bodyJson(request),start=b.startAt??before.start_at,end=b.endAt===undefined?before.end_at:b.endAt;if(end&&new Date(end)<=new Date(start))return fail("INVALID_EVENT_TIME",request,env,400);
+    const b=await bodyJson(request);{const bad=clubEventInvalid(b,{partial:true});if(bad)return fail(bad,request,env,400)}
+    const start=b.startAt??before.start_at,end=b.endAt===undefined?before.end_at:(b.endAt||null);if(end&&new Date(end)<=new Date(start))return fail("INVALID_EVENT_TIME",request,env,400);
     await env.DB.prepare("UPDATE club_events SET title=?,event_type=?,venue=?,start_at=?,end_at=?,max_participants=?,fee=?,status=?,updated_at=? WHERE id=?")
       .bind(String(b.title??before.title),b.eventType??before.event_type,String(b.venue??before.venue??""),start,end,b.maxParticipants===undefined?before.max_participants:(b.maxParticipants?Number(b.maxParticipants):null),Number(b.fee??before.fee),b.status??before.status,nowIso(),p.id).run();
     return ok(await eventWithClub(env,p.id),request,env);
@@ -646,7 +662,8 @@ export async function handleOperations(request,env){
   if(path==="/api/bookings"&&method==="POST"){
     const user=await userRequired(request,env);if(!hasRole(user,"super_admin"))return fail("FORBIDDEN",request,env,403);
     const b=await bodyJson(request);if(!b.courtId||!b.title||!b.startAt||!b.endAt)return fail("FIELDS_REQUIRED",request,env,400);
-    if(new Date(b.endAt)<=new Date(b.startAt))return fail("INVALID_BOOKING_TIME",request,env,400);
+    if(!validTime(b.startAt)||!validTime(b.endAt)||new Date(b.endAt)<=new Date(b.startAt))return fail("INVALID_BOOKING_TIME",request,env,400);
+    if(!(await one(env,"SELECT id FROM courts WHERE id=?",b.courtId)))return fail("COURT_NOT_FOUND",request,env,404);
     const overlap=await one(env,"SELECT id FROM court_bookings WHERE court_id=? AND status<>'cancelled' AND start_at<? AND end_at>? LIMIT 1",b.courtId,b.endAt,b.startAt);if(overlap)return fail("BOOKING_CONFLICT",request,env,409);
     const id=uid();await env.DB.prepare("INSERT INTO court_bookings(id,court_id,title,contact_name,contact_phone,start_at,end_at,status,notes,created_by,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)")
       .bind(id,b.courtId,String(b.title),String(b.contactName||""),String(b.contactPhone||""),b.startAt,b.endAt,b.status||"confirmed",String(b.notes||""),user.id,nowIso()).run();
@@ -657,7 +674,7 @@ export async function handleOperations(request,env){
     const user=await userRequired(request,env);if(!hasRole(user,"super_admin"))return fail("FORBIDDEN",request,env,403);
     const before=await bookingWithTournament(env,p.id);if(!before)return fail("NOT_FOUND",request,env,404);
     if(method==="DELETE"){await env.DB.prepare("DELETE FROM court_bookings WHERE id=?").bind(p.id).run();return ok({ok:true},request,env)}
-    const b=await bodyJson(request),start=b.startAt??before.start_at,end=b.endAt??before.end_at;if(new Date(end)<=new Date(start))return fail("INVALID_BOOKING_TIME",request,env,400);
+    const b=await bodyJson(request),start=b.startAt??before.start_at,end=b.endAt??before.end_at;if(!validTime(start)||!validTime(end)||new Date(end)<=new Date(start))return fail("INVALID_BOOKING_TIME",request,env,400);
     await env.DB.prepare("UPDATE court_bookings SET title=?,contact_name=?,contact_phone=?,start_at=?,end_at=?,status=?,notes=? WHERE id=?")
       .bind(String(b.title??before.title),String(b.contactName??before.contact_name??""),String(b.contactPhone??before.contact_phone??""),start,end,b.status??before.status,String(b.notes??before.notes??""),p.id).run();
     return ok(await bookingWithTournament(env,p.id),request,env);
@@ -681,7 +698,8 @@ export async function handleOperations(request,env){
     const b=await bodyJson(request),status=String(b.status??r.status),paymentStatus=String(b.paymentStatus??r.payment_status);
     if(!["pending","approved","waitlist","cancelled"].includes(status))return fail("INVALID_REGISTRATION_STATUS",request,env,400);
     if(!["unpaid","pending","paid","refunded"].includes(paymentStatus))return fail("INVALID_PAYMENT_STATUS",request,env,400);
-    await env.DB.prepare("UPDATE registrations SET status=?,payment_status=?,amount=? WHERE id=?").bind(status,paymentStatus,b.amount===undefined?r.amount:Number(b.amount),p.id).run();
+    if(b.amount!==undefined&&b.amount!==null&&!nonNegative(b.amount))return fail("INVALID_AMOUNT",request,env,400);
+    await env.DB.prepare("UPDATE registrations SET status=?,payment_status=?,amount=? WHERE id=?").bind(status,paymentStatus,b.amount===undefined?r.amount:(b.amount===null?null:Number(b.amount)),p.id).run();
     return ok(await registrationWithTournament(env,p.id),request,env);
   }
   if(p&&method==="DELETE"){

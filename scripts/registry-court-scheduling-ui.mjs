@@ -52,7 +52,8 @@ try{
         const target=matches[1],occupied=matches[0];
         const before=f.db.prepare("SELECT * FROM matches WHERE id=?").get(target.id);
         await page.locator('[data-match-detail="'+target.id+'"]').first().click();
-        await page.locator('#detailTime').fill(occupied.scheduled_at.slice(0,16));
+        // The organizer types the occupied slot in Vietnam time (UTC+7), whatever the runner's timezone.
+        await page.locator('#detailTime').fill(new Date(Date.parse(occupied.scheduled_at)+7*3600000).toISOString().slice(0,16));
         const assignments=()=>writes.filter(x=>x.endsWith('/assignment')).length;
         const initial=assignments();
         page.once('dialog',dialog=>dialog.dismiss());

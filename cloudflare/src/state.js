@@ -2,6 +2,8 @@ import {stageScoringRules} from "../../shared/stage-scoring-rules.js";
 import {bool} from "./util.js";
 import {parseRelayOrder} from "../../shared/relay-draw.js";
 import {isGroupStageMatch,rankGroupStandings} from "../../shared/standings.js";
+import {isStaleLive,lastActivityMs} from "./stale.js";
+import {normalizeStreamUrl} from "../../shared/stream-url.js";
 
 async function rows(env,sql,...args){
   const r=await env.DB.prepare(sql).bind(...args).all();
@@ -14,6 +16,14 @@ function fmtTime(value){
 function fmtDate(value){
   if(!value)return "Chưa chốt";
   try{return new Date(value).toLocaleDateString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"})}catch{return "Chưa chốt"}
+}
+const vnDay=ms=>new Date(ms+7*3600000).toISOString().slice(0,10);
+// The tournament day (end date, else start date, in Vietnam) is over but the
+// organizer never closed it: public pages show "Đã diễn ra", not registration.
+export function isPastEvent(t,now=Date.now()){
+  if(["completed","cancelled"].includes(t.status))return false;
+  const ms=Date.parse(t.end_at||t.start_at||"");
+  return Number.isFinite(ms)&&vnDay(ms)<vnDay(now);
 }
 function publicStatus(s){return ["scheduled","ready"].includes(s)?"wait":["completed","walkover"].includes(s)?"done":s}
 function lineupNameKey(value){return String(value||"").normalize("NFC").trim().replace(/\s+/g," ").toLocaleLowerCase("vi")}
@@ -42,7 +52,8 @@ export async function loadState(env,{publicOnly=false}={}){
     isFeatured:bool(t.is_featured),featuredRank:Number(t.featured_rank||0),
     sponsorPackage:t.sponsor_package||"free",posterUrl:t.poster_url||null,
     prizePool:t.prize_pool||null,entryFee:t.entry_fee||null,
-    contactName:t.contact_name||null,contactPhone:t.contact_phone||null
+    contactName:t.contact_name||null,contactPhone:t.contact_phone||null,
+    pastEvent:isPastEvent(t)
   }));
   const tournamentIds=new Set(tournaments.map(t=>t.id));
   if(!tournamentIds.size)return {tournaments:[],divisions:[],courts:[],teams:[],players:[],teamPlayers:{},teamLineupSources:{},matches:[],audit:[]};
@@ -98,7 +109,7 @@ export async function loadState(env,{publicOnly=false}={}){
   courtsRaw.forEach((c,i)=>courtIndex[c.id]=c.sort_order||i+1);
 
   const matchesRaw=(await rows(env,
-    "SELECT m.*,(EXISTS(SELECT 1 FROM score_events e WHERE e.match_id=m.id)) AS has_history,c.name AS court_name FROM matches m LEFT JOIN courts c ON c.id=m.court_id ORDER BY m.scheduled_at,m.created_at"
+    "SELECT m.*,(EXISTS(SELECT 1 FROM score_events e WHERE e.match_id=m.id)) AS has_history,CASE WHEN m.status='live' THEN (SELECT MAX(e.created_at) FROM score_events e WHERE e.match_id=m.id) END AS last_event_at,c.name AS court_name FROM matches m LEFT JOIN courts c ON c.id=m.court_id ORDER BY m.scheduled_at,m.created_at"
   )).filter(m=>divisionIds.has(m.division_id)&&(publicOnly?m.status!=="cancelled":true));
   const matchIds=new Set(matchesRaw.map(m=>m.id));
   const setsRaw=(await rows(env,"SELECT * FROM match_sets ORDER BY match_id,set_no")).filter(s=>matchIds.has(s.match_id));
@@ -124,6 +135,7 @@ export async function loadState(env,{publicOnly=false}={}){
   });
 
   const divisionById=new Map(divisionsRaw.map(d=>[d.id,d]));
+  const now=Date.now();
   const matches=matchesRaw.map(m=>({
     matchRules:(()=>{const rules=stageScoringRules(divisionById.get(m.division_id),m);return {bestOf:rules.best_of,pointsToWin:rules.points_to_win,winByTwo:Boolean(rules.win_by_two)}})(),
     id:m.id,divisionId:m.division_id,stage:m.stage,court:courtIndex[m.court_id]||m.court_name||"—",
@@ -137,7 +149,9 @@ export async function loadState(env,{publicOnly=false}={}){
     timeouts:{A:Number(m.timeout_a||0),B:Number(m.timeout_b||0)},medicalTimeouts:{A:Number(m.medical_timeout_a||0),B:Number(m.medical_timeout_b||0)},
     timeoutClock:["A","B"].includes(m.timeout_side)&&m.timeout_started_at&&m.timeout_ends_at?{side:m.timeout_side,startedAt:m.timeout_started_at,endsAt:m.timeout_ends_at,serverNow:new Date().toISOString()}:null,
     calledAt:m.called_at||null,onDeckAt:m.on_deck_at||null,warmupAt:m.warmup_at||null,
-    relayOrderA:parseRelayOrder(m.relay_order_a),relayOrderB:parseRelayOrder(m.relay_order_b),relayDrawnAt:m.relay_drawn_at||null,hasHistory:Boolean(m.has_history)
+    relayOrderA:parseRelayOrder(m.relay_order_a),relayOrderB:parseRelayOrder(m.relay_order_b),relayDrawnAt:m.relay_drawn_at||null,hasHistory:Boolean(m.has_history),
+    // Live but untouched for 6+ hours: shown as "Trận treo" and never counted as LIVE.
+    stale:isStaleLive(m,now),lastActivityAt:m.status==="live"&&Number.isFinite(lastActivityMs(m))?new Date(lastActivityMs(m)).toISOString():null
   }));
 
   for(const division of divisionsRaw){
@@ -172,7 +186,11 @@ export async function loadState(env,{publicOnly=false}={}){
       minimumRestMinutes:Number(d.minimum_rest_minutes??15),matchSlotMinutes:Number(d.match_slot_minutes??20),
       relaySegmentPoints:Number(d.relay_segment_points||0),relayTeamSize:Number(d.relay_team_size||0),finalPointOnServe:bool(d.final_point_on_serve),thirdPlaceMatch:bool(d.third_place_match),seriesBEnabled:bool(d.series_b_enabled),seriesBThirdPlaceMatch:bool(d.series_b_third_place_match),active:bool(d.active)
     })),
-    courts:courtsRaw.map(c=>({id:c.id,tournamentId:c.tournament_id,name:c.name,sortOrder:Number(c.sort_order||0),active:bool(c.active)})),
+    courts:courtsRaw.map(c=>{
+      // Re-validate on read: a value that no longer passes the validator is never published.
+      const stream=c.stream_url?normalizeStreamUrl(c.stream_url):null;
+      return {id:c.id,tournamentId:c.tournament_id,name:c.name,sortOrder:Number(c.sort_order||0),active:bool(c.active),streamUrl:stream?.ok?stream.url:null,streamKind:stream?.ok?stream.kind:null};
+    }),
     teams,players,teamPlayers,teamLineupSources,matches,audit
   };
 }

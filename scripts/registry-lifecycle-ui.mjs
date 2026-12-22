@@ -65,7 +65,14 @@ try{
   let tid,did,refId;
   const center=async()=>{
     await page.goto(base+'/admin.html');await nav('tournaments');
-    await page.locator(`[data-open-tournament="${tid}"]`).click();await page.locator('[data-center-draw]').waitFor();
+    // The list can re-render (refresh/realtime) right as it is clicked, which drops the click on a
+    // detached card. Retry the click until the detail is actually open instead of assuming one click lands.
+    const deadline=Date.now()+20000;
+    for(;;){
+      await page.locator(`[data-open-tournament="${tid}"]`).click();
+      try{await page.locator('[data-center-draw]').waitFor({timeout:3000});return}
+      catch(e){if(Date.now()>deadline)throw e}
+    }
   };
   try{
     await login(page,cfg.actor==='admin'?'admin@test.vn':'org@test.vn');
@@ -188,8 +195,15 @@ try{
       if(!ready.length)break;for(const m of ready)await scoreMatch(m);
     }
     assert.equal(f.db.prepare("SELECT count(*) n FROM matches WHERE division_id=? AND status='completed'").get(did).n,5);note('auto-qualification-bracket-and-final');
-    const publicPage=await context.newPage();await publicPage.goto(base+'/tournament.html?id='+tid);
-    await publicPage.locator('.public-champion strong').waitFor();
+    const publicPage=await context.newPage();
+    // The champion is rendered from /api/public/state, which is served by the in-process Worker. On a
+    // busy machine that response can arrive after the 6s default; wait for the data itself (condition),
+    // then hold the render to the normal 6s budget.
+    const publicState=publicPage.waitForResponse(r=>new URL(r.url()).pathname==='/api/public/state'&&r.request().method()==='GET',{timeout:60000});
+    await publicPage.goto(base+'/tournament.html?id='+tid,{timeout:60000});
+    assert.equal((await publicState).status(),200);
+    try{await publicPage.locator('.public-champion strong').waitFor()}
+    catch(e){await publicPage.screenshot({path:resolve(root,`ui-artifacts/lifecycle/${tag}-public-failure.png`)});throw new Error(`${e.message}\npage errors: ${JSON.stringify(errors)}`)}
     const final=f.db.prepare('SELECT m.winner_team_id,t.name FROM matches m JOIN teams t ON t.id=m.winner_team_id WHERE m.division_id=? AND m.round_no=2').get(did);
     assert.equal(await publicPage.locator('.public-champion strong').innerText(),final.name);
     await publicPage.screenshot({path:resolve(root,`ui-artifacts/lifecycle/${tag}-final.png`)});
