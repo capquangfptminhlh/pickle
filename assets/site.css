@@ -258,7 +258,9 @@ body.route-entering { animation:routeEnterFallback .28s var(--ease-out) both; }
   .tour-cover strong { font-size:16px; }
   .tour-cover { inset:auto 8px 8px; }
   .standing-row { grid-template-columns:26px minmax(0,1fr) 40px 40px; }
-  .standing-row > :nth-child(4),.standing-row > :nth-child(5),.standing-row > :nth-child(7) { display:none; }
+  .standing-row > :nth-child(4),.standing-row > :nth-child(5),.standing-row.head > :nth-child(7) { display:none; }
+  .standing-row > :nth-child(7) { grid-column:2/-1; }
+  .standing-row > :nth-child(7) small { display:inline; margin-left:8px; }
   .public-next-up { flex-wrap:wrap; }
   .public-mobile-dock,.arena-public-dock { display:grid; grid-template-columns:repeat(5,1fr); position:fixed; left:0; right:0; bottom:0; z-index:70; padding:8px 6px calc(8px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--surface); }
   .public-mobile-dock a,.arena-public-dock a { display:grid; justify-items:center; align-content:center; gap:4px; min-height:48px; border-radius:12px; color:var(--ink-2); text-decoration:none; font:700 11px/1 var(--body); }

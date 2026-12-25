@@ -7,19 +7,19 @@
 .match-camera{margin:0 0 14px}
 .match-camera[hidden]{display:none!important}
 
-.court-camera-btn,.tv-camera,.camera-close{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border-radius:999px;border:1px solid var(--pu-line,rgba(127,127,127,.45));background:var(--pu-surface,rgba(127,127,127,.12));color:inherit;font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
-.court-camera-btn:hover,.tv-camera:hover,.camera-close:hover{border-color:var(--pu-lime,#d9ff63)}
-.tv-camera[aria-pressed="true"]{background:var(--pu-lime,#d9ff63);color:#0f172a;border-color:transparent}
+.court-camera-btn,.tv-camera,.camera-close{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.court-camera-btn:hover,.tv-camera:hover,.camera-close:hover{border-color:var(--lime)}
+.tv-camera[aria-pressed="true"]{background:var(--lime);color:var(--lime-ink);border-color:transparent}
 .court-board-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 
-.camera-dialog{width:min(960px,calc(100vw - 24px));max-width:none;padding:14px;border:1px solid var(--pu-line,rgba(127,127,127,.4));border-radius:18px;background:var(--pu-bg,#0b0f0d);color:var(--pu-ink,#f8fafc)}
+.camera-dialog{width:min(960px,calc(100vw - 24px));max-width:none;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink)}
 .camera-dialog::backdrop{background:rgba(0,0,0,.7)}
 .camera-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .camera-dialog-head h2{margin:0;font-size:18px}
 
 .camera-dock{position:fixed;right:12px;bottom:12px;z-index:60;display:grid;gap:10px;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
 .camera-dock[hidden]{display:none}
-.camera-dock-item{padding:10px;border-radius:16px;background:var(--pu-bg,#0b0f0d);color:var(--pu-ink,#f8fafc);border:1px solid var(--pu-line,rgba(127,127,127,.4));box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.camera-dock-item{padding:10px;border-radius:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.45)}
 .camera-dock-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 
 /* Admin "Sân thi đấu" camera field. */
