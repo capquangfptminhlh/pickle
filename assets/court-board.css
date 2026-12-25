@@ -1,6 +1,6 @@
 /* Bảng gọi sân (TV): thẻ sân theo bản mẫu, tỉ số là thứ to nhất. Token của design-system.css. */
 body.board-body{margin:0;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;background:var(--bg);color:var(--ink);font:500 16px/1.5 var(--body);overflow-wrap:break-word}
-.board-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:12px 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.board-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:12px 24px}
 .board-brand{display:flex;align-items:center;gap:16px;min-width:0;flex:1 1 320px}
 .board-brand img{width:150px;height:46px;padding:4px 10px;border-radius:var(--r-sm);background:var(--dark-surface);object-fit:contain}
 .board-brand>div{min-width:0}

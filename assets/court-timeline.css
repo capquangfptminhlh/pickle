@@ -5,7 +5,7 @@ a{color:inherit}
 .skip:focus{left:8px;top:8px}
 button,select,input{font:inherit}
 button,a,select{touch-action:manipulation}
-.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px;padding:12px clamp(16px,3vw,42px);background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px;padding:12px clamp(16px,3vw,42px)}
 .identity{display:flex;align-items:center;gap:20px;min-width:0}
 .brand{display:inline-block;min-height:44px;text-decoration:none;font:italic 900 26px/1.1 var(--display);text-transform:uppercase}
 .brand span{color:var(--green)}
@@ -23,7 +23,7 @@ main{max-width:1480px;margin:0 auto;padding:16px clamp(14px,3vw,42px) 48px}
 .hero p{margin:0;color:var(--on-dark-2);font-size:14px}
 .controls{display:grid;gap:6px;min-width:min(290px,100%);max-width:100%}
 .controls label{color:var(--on-dark-2);font:italic 800 14px/1 var(--display);letter-spacing:.1em;text-transform:uppercase}
-.controls select{width:100%;min-width:0;min-height:46px;padding:8px 12px;border:1px solid var(--ink-3);border-radius:var(--r-sm);background:var(--surface);color:var(--ink)}
+.controls select{width:100%;min-width:0;min-height:46px;padding:8px 12px}
 .controls button{min-height:46px;border:0;border-radius:var(--r-pill);background:var(--lime);color:var(--lime-ink);cursor:pointer;font:italic 800 18px/1 var(--display);text-transform:uppercase}
 .connection{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 2px;color:var(--ink-3);font-size:13px}
 .connection #timelineStatus{color:var(--green);font-weight:700}
@@ -73,7 +73,7 @@ footer{padding:24px;color:var(--ink-3);text-align:center;font-size:13px}
 .assignment-form h2{margin:0;font-size:28px}
 .assignment-form p{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
 .assignment-form label{font-size:14px;font-weight:700}
-.assignment-form select,.assignment-form input{width:100%;min-width:0;min-height:48px;padding:8px 12px;border:1.5px solid var(--ink-3);border-radius:var(--r-sm);background:var(--surface);color:var(--ink)}
+.assignment-form select,.assignment-form input{width:100%;min-width:0;min-height:48px;padding:8px 12px}
 .assignment-form .assignment-note{font-size:13px}
 .assignment-buttons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:8px}
 .assignment-buttons button{min-height:48px;padding:0 18px;border:2px solid var(--ink);border-radius:var(--r-pill);background:transparent;color:var(--ink);cursor:pointer;font:italic 800 17px/1 var(--display);text-transform:uppercase}

@@ -1,12 +1,12 @@
 /* Trang trận: thẻ tỉ số theo bản mẫu, dùng token của design-system.css (nạp sau site.css). */
 body.match-screen{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:500 16px/1.5 var(--body);overflow-wrap:break-word}
-.match-topbar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 12px;min-height:64px;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.match-topbar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 12px;min-height:64px;padding:8px 16px}
 .match-topbar .brand{display:flex;align-items:center;gap:10px;min-height:44px;margin-right:auto;color:var(--ink);text-decoration:none}
 .match-topbar .brand img{width:36px;height:36px}
 .match-topbar .brand b,.match-topbar .brand small{display:block}
 .match-topbar .brand b{font:italic 900 24px/1 var(--display);letter-spacing:.02em}
 .match-topbar .brand small{color:var(--ink-3);font:italic 800 13px/1.2 var(--display);letter-spacing:.08em}
-.live-pill,.state-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:var(--r-pill);background:var(--surface-2);color:var(--ink-2);font:italic 800 14px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.live-pill,.state-pill{padding:7px 11px}
 .live-pill{color:var(--green)}
 .live-pill.offline{background:var(--danger-bg);color:var(--danger)}
 .state-pill.live{background:var(--live);color:#fff}
@@ -23,7 +23,7 @@ html[data-theme="dark"] .state-pill.live{color:#2A0A06}
 .match-empty strong{margin:8px 0;color:var(--ink);font:italic 800 28px/1.1 var(--display);text-transform:uppercase}
 .match-empty a{display:inline-flex;align-items:center;min-height:44px;margin-top:16px;padding:0 20px;border-radius:var(--r-pill);background:var(--green);color:#fff;text-decoration:none;font:italic 800 18px/1 var(--display);text-transform:uppercase}
 html[data-theme="dark"] .match-empty a{color:#04140B}
-.live-match-card{overflow:hidden;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow)}
+.live-match-card{overflow:hidden;border-radius:var(--r-lg);box-shadow:var(--shadow)}
 .match-meta-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
 .match-meta-row>div{min-width:0}
 .match-meta-row small,.match-meta-row strong{display:block}

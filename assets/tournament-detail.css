@@ -50,7 +50,7 @@ html[data-theme="dark"] .app-count-pill:not(.is-idle)#tourLiveCount { color:#2A0
 
 /* Đội tham dự */
 .tournament-team-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr)); gap:14px; align-items:start; }
-.tournament-group-card { min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:var(--r); background:var(--surface); }
+.tournament-group-card { min-width:0; overflow:hidden; }
 .tournament-group-head { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 14px; background:var(--surface-2); }
 .tournament-group-head span,.tournament-group-head b { display:block; font:italic 800 18px/1.1 var(--display); text-transform:uppercase; }
 .tournament-group-head small { display:block; color:var(--ink-2); font-size:13px; }

@@ -36,7 +36,7 @@ body.admin-sport { margin:0; min-height:100vh; background:var(--bg); color:var(-
 .role-label { display:grid; gap:2px; padding:10px 12px; border-radius:var(--r-sm); background:var(--surface-2); color:var(--ink-3); font-size:13px; }
 .role-label strong { color:var(--ink) !important; /* thắng style nội tuyến trong admin.html */ font-size:15px !important; }
 .main { min-width:0; }
-.topbar { position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:68px; padding:calc(10px + env(safe-area-inset-top,0px)) 24px 10px; border-bottom:1px solid var(--line); background:var(--surface); }
+.topbar { position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:68px; padding:calc(10px + env(safe-area-inset-top,0px)) 24px 10px; }
 .top-left { display:flex; flex:1; align-items:center; gap:12px; min-width:0; }
 .top-left > div { min-width:0; }
 @media (min-width:821px) and (max-width:1600px) {
@@ -54,7 +54,7 @@ body.admin-sport { margin:0; min-height:100vh; background:var(--bg); color:var(-
 .admin-sport button.mobile-menu { display:none; }
 
 /* ---------- Nút, nhãn ---------- */
-.admin-sport :is(.btn,.mini,.ghost,.ops-launch,.ops-launch-close,.icon-btn,.pwa-toast button) { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:8px 16px; border:1px solid transparent; border-radius:var(--r-pill); background:var(--surface-2); color:var(--ink); font:italic 800 16px/1.1 var(--display); text-transform:uppercase; letter-spacing:.03em; text-align:center; text-decoration:none; transition:transform var(--t-fast) var(--ease-out),box-shadow var(--t) var(--ease-out); }
+.admin-sport :is(.btn,.mini,.ghost,.ops-launch,.ops-launch-close,.icon-btn,.pwa-toast button) { gap:6px; padding:8px 16px; border-width:1px; font-size:16px; line-height:1.1; text-align:center; }
 .admin-sport :is(.btn,.mini,.ghost,.icon-btn):hover:not(:disabled) { transform:translateY(-1px); box-shadow:var(--shadow); }
 .admin-sport button:active:not(:disabled) { transform:scale(.97); }
 .admin-sport button:disabled { opacity:.45; cursor:not-allowed; }
@@ -68,18 +68,14 @@ body.admin-sport { margin:0; min-height:100vh; background:var(--bg); color:var(-
 .admin-sport .icon-btn { width:44px; flex:none; padding:0; font-style:normal; }
 .admin-sport kbd { padding:2px 6px; border:1px solid var(--line); border-radius:6px; background:var(--surface); font:600 12px/1 var(--body); text-transform:none; }
 .admin-sport .ops-launch { white-space:nowrap; }
-.live-pill,.badge,.status-chip,.court-state-chip,.court-card-state { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:var(--r-pill); background:var(--surface-2); color:var(--ink-2); font:italic 800 13px/1 var(--display); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; }
+.live-pill,.badge,.status-chip,.court-state-chip,.court-card-state { font-size:13px; }
+.live-pill:not(.is-idle) { background:var(--live); color:var(--surface); }
 .live-pill i { width:7px; height:7px; border-radius:50%; background:currentColor; }
-/* Đỏ chỉ dành cho trận đang đá. */
-.live-pill:not(.is-idle),.badge.live,.court-card-state.live { background:var(--live); color:var(--surface); }
-.badge.wait,.status-chip.warning,.court-state-chip.called { background:var(--pause-bg); color:var(--pause); }
-.badge.blue,.status-chip.success,.court-state-chip:is(.on_deck,.warming_up) { background:var(--lime); color:var(--lime-ink); }
 .status-chip.danger { background:var(--danger-bg); color:var(--danger); }
 .actions,.tournament-quick-actions,.court-state-actions,.player-create-actions,.player-avatar-create-actions { display:flex; flex-wrap:wrap; gap:6px; }
 .actions { align-items:center; }
 
 /* ---------- Thẻ, lưới, tiêu đề mục ---------- */
-.admin-sport :is(.panel,.kpi,.metric-card,.tour-card,.match-card,.club-card,.booking-card,.sponsor-card,.content-card,.qr-card,.tournament-history-card,.tournament-insight,.ops-stage,.club-home-hero,.organizer-flow,.tournament-bracket-card,.stale-match,.report-visual) { border:1px solid var(--line); border-radius:var(--r); background:var(--surface); color:var(--ink); }
 .panel,.club-card,.sponsor-card,.content-card,.tournament-history-card,.tournament-insight,.ops-stage,.organizer-flow,.qr-card { padding:16px; }
 .kpis,.module-metrics,.club-home-metrics,.club-home-actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:0 0 16px; }
 .kpi,.metric-card { padding:14px 16px; }
@@ -166,7 +162,7 @@ body.admin-sport { margin:0; min-height:100vh; background:var(--bg); color:var(-
 .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 .field { display:grid; align-content:start; gap:6px; min-width:0; color:var(--ink-2); font-size:14px; font-weight:700; }
 .field.full,.form-grid > .full { grid-column:1/-1; }
-.admin-sport :is(input:not([type="checkbox"],[type="radio"],[type="file"]),select,textarea) { max-width:100%; min-width:0; min-height:44px; padding:9px 12px; border:1.5px solid var(--ink-3); border-radius:var(--r-sm); background:var(--surface); color:var(--ink); font-size:16px; font-weight:500; }
+.admin-sport :is(input:not([type="checkbox"],[type="radio"],[type="file"]),select,textarea) { max-width:100%; min-width:0; min-height:44px; padding:9px 12px; }
 .admin-sport .field :is(input:not([type="checkbox"],[type="radio"]),select,textarea) { width:100%; }
 .admin-sport textarea { min-height:96px; resize:vertical; }
 .admin-sport :is(input[type="checkbox"],input[type="radio"]) { width:22px; height:22px; accent-color:var(--green); }

@@ -16,7 +16,7 @@ button,input,select,textarea { font:inherit; }
 .site-skip-link:focus { top:8px; }
 
 /* Thanh trên */
-.public-header { position:sticky; top:0; z-index:50; padding-top:env(safe-area-inset-top,0px); background:var(--surface); border-bottom:1px solid var(--line); }
+.public-header { position:sticky; top:0; z-index:50; padding-top:env(safe-area-inset-top,0px); }
 .public-nav { display:flex; align-items:center; gap:16px; min-height:68px; }
 .public-brand { display:flex; align-items:center; gap:8px; min-height:44px; color:var(--ink); text-decoration:none; white-space:nowrap; font:italic 900 26px/1 var(--display); text-transform:uppercase; letter-spacing:.02em; }
 .public-brand::before { content:""; width:28px; height:28px; flex:none; border-radius:50%; border:2px solid var(--ink); background:radial-gradient(circle at 35% 38%,var(--ink) 0 2px,transparent 3px),radial-gradient(circle at 65% 38%,var(--ink) 0 2px,transparent 3px),radial-gradient(circle at 50% 68%,var(--ink) 0 2px,transparent 3px),var(--lime); }
@@ -33,20 +33,9 @@ button,input,select,textarea { font:inherit; }
 .theme-toggle { border:1px solid var(--line); background:var(--surface-2); }
 .public-scroll-progress { position:fixed; left:0; top:0; z-index:60; height:3px; width:var(--progress,0%); background:var(--lime); pointer-events:none; }
 
-/* Nút, nhãn */
-.btn,.mini { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:10px 20px; border:2px solid transparent; border-radius:var(--r-pill); background:var(--surface-2); color:var(--ink); text-decoration:none; white-space:nowrap; cursor:pointer; font:italic 800 18px/1 var(--display); text-transform:uppercase; letter-spacing:.03em; transition:transform var(--t-fast) var(--ease-out),box-shadow var(--t) var(--ease-out); }
-.mini { padding:8px 14px; font-size:16px; }
-.btn:hover,.mini:hover { transform:translateY(-2px); box-shadow:var(--shadow); }
-.btn:active,.mini:active { transform:scale(.96); }
-.btn.primary { background:var(--green); color:#fff; }
+/* Nút, nhãn: hình dạng chung ở design-system.css */
+.btn,.mini { white-space:nowrap; }
 .btn.secondary { background:transparent; border-color:var(--ink); }
-html[data-theme="dark"] .btn.primary { color:#04140B; }
-.badge { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:var(--r-pill); background:var(--surface-2); color:var(--ink-2); white-space:nowrap; font:italic 800 14px/1 var(--display); letter-spacing:.06em; text-transform:uppercase; }
-.badge.live { background:var(--live); color:#fff; }
-html[data-theme="dark"] .badge.live { color:#2A0A06; }
-.badge.live::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; animation:ds-pulse 1.2s ease-in-out infinite; }
-.badge.blue { background:var(--lime); color:var(--lime-ink); }
-.badge.pause { background:var(--pause-bg); color:var(--pause); }
 
 /* Tiêu đề mục */
 .public-section { padding:40px 0 8px; }
@@ -395,7 +384,7 @@ body.login-screen,body.checkin-body,body.offline-screen { display:grid; justify-
 .login-card h1,.checkin-card h1,.offline-screen h1 { font-size:34px; overflow-wrap:anywhere; }
 .login-form { display:grid; gap:12px; }
 .login-form label,.legacy-screen label { display:grid; gap:6px; font-weight:700; font-size:14px; }
-.login-form input,.legacy-screen input { width:100%; min-height:48px; padding:8px 14px; border:1.5px solid var(--ink-3); border-radius:var(--r-sm); background:var(--surface); color:var(--ink); }
+.login-form input,.legacy-screen input { width:100%; min-height:48px; }
 .login-error:not(:empty) { color:var(--live); font-weight:700; font-size:14px; }
 .login-home-link { display:inline-flex; align-items:center; justify-content:center; min-height:44px; font-weight:700; }
 /* Chỉ preview/login.html: ghi chú tài khoản demo. */
@@ -420,7 +409,7 @@ body.login-screen,body.checkin-body,body.offline-screen { display:grid; justify-
 .offline-screen .ball { width:72px; height:72px; border-radius:50%; border:3px solid var(--ink); background:var(--lime); }
 
 .legacy-screen main { width:min(720px,calc(100% - 28px)); margin:24px auto; display:grid; gap:14px; }
-.legacy-screen .card { min-width:0; padding:20px; border:1px solid var(--line); border-radius:var(--r); background:var(--surface); }
+.legacy-screen .card { min-width:0; padding:20px; }
 .legacy-screen h1 { font-size:34px; margin-bottom:8px; }
 .legacy-screen p,.legacy-screen .note { display:block; color:var(--ink-2); font-size:14px; margin:8px 0; }
 .legacy-screen .status { padding:12px; border-radius:var(--r-sm); background:var(--surface-2); white-space:pre-line; overflow-wrap:anywhere; font-size:14px; }
@@ -462,7 +451,7 @@ html[data-theme="dark"] .legacy-screen .actions button.primary { color:#04140B; 
 .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .field { display:grid; align-content:start; gap:6px; min-width:0; font-weight:700; font-size:14px; }
 .field.full { grid-column:1/-1; }
-.field input,.field select { width:100%; min-width:0; min-height:48px; padding:8px 14px; border:1.5px solid var(--ink-3); border-radius:var(--r-sm); background:var(--surface); color:var(--ink); font-weight:500; font-size:16px; }
+.field input,.field select { width:100%; min-width:0; min-height:48px; }
 .tournament-banner-upload { display:grid; gap:10px; min-width:0; }
 .tournament-banner-upload input[type=file] { position:absolute; width:1px; height:1px; opacity:0; }
 .tournament-banner-picker { display:flex; align-items:center; gap:14px; min-height:76px; padding:14px; border:2px dashed var(--ink-3); border-radius:var(--r); background:var(--bg); cursor:pointer; }

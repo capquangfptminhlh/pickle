@@ -14,7 +14,7 @@ body.referee-arena { margin:0; min-width:320px; min-height:100vh; background:var
 .site-skip-link:focus { top:8px; }
 
 /* Thanh trên: một hàng */
-.courtside-top { position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:68px; padding:calc(10px + env(safe-area-inset-top,0px)) 24px 10px; background:var(--surface); border-bottom:1px solid var(--line); }
+.courtside-top { position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:68px; padding:calc(10px + env(safe-area-inset-top,0px)) 24px 10px; }
 .courtside-brand { display:flex; align-items:center; gap:10px; min-width:0; }
 .courtside-brand img { width:36px; height:36px; flex:none; border-radius:var(--r-sm); }
 .courtside-brand strong,.courtside-brand small { display:block; white-space:nowrap; }
@@ -39,16 +39,11 @@ body.referee-arena { margin:0; min-width:320px; min-height:100vh; background:var
 .ref-summary small { color:var(--ink-2); font:italic 800 14px/1 var(--display); letter-spacing:.08em; }
 .ref-summary strong { margin-top:6px; font:italic 800 28px/1.1 var(--display); font-variant-numeric:tabular-nums; }
 .match-picker { display:grid; gap:12px; }
-.picker-card { padding:16px; border:1px solid var(--line); border-radius:var(--r); background:var(--surface); cursor:pointer; }
+.picker-card { padding:16px; cursor:pointer; }
 .picker-card.live { border-color:var(--live); }
 .picker-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; color:var(--ink-2); font-size:13px; font-weight:700; }
 .picker-top>span { min-width:0; }
-.queue-badge,.queue-pill { display:inline-flex; flex:none; align-items:center; gap:6px; padding:7px 10px; border-radius:var(--r-pill); background:var(--surface-2); color:var(--ink-2); white-space:nowrap; font:italic 800 14px/1 var(--display); letter-spacing:.06em; }
-:is(.queue-badge,.queue-pill).live { background:var(--live); color:#fff; }
-html[data-theme="dark"] :is(.queue-badge,.queue-pill).live { color:#2A0A06; }
-:is(.queue-badge,.queue-pill).live::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; animation:ds-pulse 1.2s ease-in-out infinite; }
-:is(.queue-badge,.queue-pill).paused { background:var(--pause-bg); color:var(--pause); }
-:is(.queue-badge,.queue-pill):is(.called,.on_deck,.warming_up) { background:var(--lime); color:var(--lime-ink); }
+.queue-badge,.queue-pill { flex:none; }
 .picker-vs { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:10px; align-items:start; }
 .picker-vs>i { align-self:center; color:var(--ink-3); font:italic 800 16px/1 var(--display); }
 .picker-side { display:grid; gap:8px; min-width:0; }
@@ -109,7 +104,7 @@ html[data-theme="dark"] .rally-hit { color:#04140B; }
 
 /* Quyền giao, hội ý */
 .ref-controls { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-.ref-control-card { min-width:0; padding:16px; border:1px solid var(--line); border-radius:var(--r); background:var(--surface); color:var(--ink); }
+.ref-control-card { min-width:0; padding:16px; }
 .control-title { margin-bottom:12px; }
 .control-title span { display:block; font:italic 800 20px/1.1 var(--display); text-transform:uppercase; }
 .control-title small { display:block; margin-top:4px; color:var(--ink-2); font-size:13px; }
@@ -127,7 +122,7 @@ html[data-theme="dark"] .rally-hit { color:#04140B; }
 
 /* Thanh thao tác cố định đáy */
 .ref-bottom-actions { position:fixed; left:0; right:0; bottom:0; z-index:19; display:grid; grid-template-columns:.9fr 1fr 1fr 1.5fr; gap:10px; padding:10px max(24px,calc((100vw - 1008px)/2)) calc(10px + env(safe-area-inset-bottom,0px)); background:var(--surface); border-top:1px solid var(--line); }
-.ref-btn { min-width:0; min-height:52px; padding:8px; border:2px solid var(--ink); border-radius:var(--r-pill); background:var(--surface); color:var(--ink); }
+.ref-btn { min-width:0; min-height:52px; padding:8px; border:2px solid var(--ink); background:var(--surface); }
 .referee-arena .ref-btn { font:italic 800 18px/1.05 var(--display); text-transform:uppercase; letter-spacing:.02em; }
 .ref-btn.dark { background:var(--ink); color:var(--surface); }
 .ref-btn.primary { border-color:var(--lime); background:var(--lime); color:var(--lime-ink); }

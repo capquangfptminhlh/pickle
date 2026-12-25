@@ -21,7 +21,7 @@ test("standalone header, editor dialogs, score console honor iOS safe-area inset
 });
 
 test("all shell pages and installed PWA use refreshed safe-area asset versions",()=>{
-  const versions=[["site.css","6"],["admin.css","2"],["referee-arena.css","6"]];
+  const versions=[["site.css","7"],["admin.css","3"],["referee-arena.css","7"]];
   const pages=["index.html","about.html","admin.html","referee.html","tournament.html","ranking.html","player.html","submit-tournament.html","login.html","checkin.html","court-board.html","match.html","offline.html","legacy-migrate.html"];
   for(const path of pages){
     const html=read(path);
