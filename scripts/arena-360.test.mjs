@@ -9,6 +9,7 @@ const publicRoutes=["index.html","about.html","tournament.html","ranking.html","
 const openRoutes=["open-play-admin.html","open-play-discover.html","open-play-referee.html","open-play.html"];
 const scores=["referee.html","court-board.html","court-timeline.html","match.html"];
 const routes=[...publicRoutes,...openRoutes,...scores,"admin.html"];
+// Open Play pages use the shared tokens through their own sheet (assets/open-play-ui.css).
 // Pages already moved to the shared design system (assets/site.css) no longer load the old suite layer.
 const migrated=["court-timeline.html","court-board.html","match.html","tournament.html","submit-tournament.html","index.html","about.html","ranking.html","player.html","login.html","checkin.html"];
 const read=p=>readFileSync(resolve(root,p),"utf8");
@@ -19,6 +20,7 @@ test("Every primary PickleUp route loads the unified Arena UI stylesheet",()=>{
     const html=read(file);
     assert.match(html,/<meta[^>]+name="viewport"/,file+" missing mobile viewport");
     assert.match(html,/<html[^>]+lang="vi"/,file+" missing Vietnamese language");
+    if(openRoutes.includes(file)){assert.match(html,/assets\/design-system\.css\?v=\d+[\s\S]*assets\/open-play-ui\.css\?v=\d+[\s\S]*<\/head>/,file+" missing shared stylesheet");continue}
     if(migrated.includes(file)){assert.match(html,/assets\/site\.css\?v=\d+/,file+" missing shared stylesheet");continue}
     assert.match(html,/<body[^>]*\barena-360\b/,file+" missing body scope");
     assert.match(html,/assets\/arena-suite-2026\.css\?v=2/,file+" missing shipped stylesheet");

@@ -87,3 +87,9 @@ Xem `.agent/PROGRESS.md`.
 - Trận treo ở trang trận và timeline hiện nhãn "Tạm dừng" (hổ phách), không còn hiện đang đấu; bộ đếm "Trận đang đấu" của timeline cũng không tính trận treo.
 - Test đã sửa: `arena-360.test.mjs` và `registry-site-design-ui.mjs` (thêm trang vào danh sách `migrated`, vì chỉ ghim lớp giao diện cũ);
   `registry-camera-ui.mjs` chờ iframe trong hộp thoại bị gỡ rồi mới đếm (sự kiện `close` chạy bất đồng bộ nên test trượt chập chờn).
+
+## Open Play (run 14)
+
+- `open-play.html`, `open-play-discover.html`, `open-play-admin.html`, `open-play-referee.html` nạp `typography.css`, `design-system.css`, `open-play-ui.css` (viết lại toàn bộ theo token). Đã gỡ `arena-suite-2026.css`, khối `<style>` trong `open-play.html` và Google Fonts (CDN). Thêm `theme.js` (nút sáng/tối).
+- Trận đang đá trong danh sách Open Play hiện nhãn đỏ (`is-live`); nút nguy hiểm dùng màu hổ phách; điểm của trọng tài là số to.
+- Test đã sửa vì ghim hình thức cũ: `open-play-font.test.mjs` (trước đòi Google Fonts/Plus Jakarta Sans, nay đòi phông tự lưu và không CDN); `arena-360.test.mjs` (4 trang Open Play kiểm `open-play-ui.css` thay cho `arena-suite`).
