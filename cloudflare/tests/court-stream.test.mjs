@@ -93,7 +93,9 @@ test("camera pages get a narrow CSP; other pages and the API are unchanged",asyn
     assert.equal(res.headers.get("Content-Security-Policy"),CAMERA_PAGE_CSP,path);
   }
   const csp=Object.fromEntries(CAMERA_PAGE_CSP.split("; ").map(d=>{const [k,...v]=d.split(" ");return [k,v]}));
-  assert.deepEqual(csp["script-src"],["'self'"],"no external scripts (hls.js is vendored)");
+  assert.deepEqual(csp["script-src"],["'self'","https://static.cloudflareinsights.com"],"only the Cloudflare Web Analytics beacon is external (hls.js is vendored)");
+  assert.ok(!csp["script-src"].some(v=>/unsafe-inline|unsafe-eval|\*|^https:$/.test(v)),"no inline, eval or wildcard script sources");
+  assert.ok(csp["connect-src"].includes("https:"),"the beacon reports to cloudflareinsights.com over https");
   assert.deepEqual(csp["frame-src"],["https://www.youtube-nocookie.com","https://www.facebook.com"]);
   assert.deepEqual(csp["object-src"],["'none'"]);
   assert.ok(csp["media-src"].includes("blob:")&&csp["media-src"].includes("https:"));
