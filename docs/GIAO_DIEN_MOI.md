@@ -80,3 +80,10 @@ Xem `.agent/PROGRESS.md`.
 ## Sơ đồ nhánh đấu (run 6)
 - CSS mới ở cuối `assets/design-system.css` (khối “Sơ đồ nhánh đấu”), áp lên DOM hiện có của `bracket-ui.js` (không đổi class/data-*). Đường nối vẫn do `bracket-motion.js` vẽ SVG; nay nét liền `--ink-3`, hiện dần bằng opacity. `bracket-motion.js` v=3 thêm `centerLiveRound` (cuộn ngang trong sơ đồ tới vòng đang đá, một lần).
 - Đã gỡ khỏi CSS cũ (public, site-light, site-sport, pickleup-ui, styles, admin-sport, home-mobile, arena-*) mọi luật chọn `bracket*`, `.round`, `.final-cup`, `*-champion`, `is-final-round` (kể cả phần tử trong `:is()`), để không phải thắng bằng !important. Công cụ: `scratch/prune2.mjs` (không commit).
+
+## Trang trận, bảng gọi sân, timeline sân (run 13)
+
+- `match.html`, `court-board.html`, `court-timeline.html` dùng `design-system.css` + `site.css` + CSS riêng viết lại theo token.
+- Trận treo ở trang trận và timeline hiện nhãn "Tạm dừng" (hổ phách), không còn hiện đang đấu; bộ đếm "Trận đang đấu" của timeline cũng không tính trận treo.
+- Test đã sửa: `arena-360.test.mjs` và `registry-site-design-ui.mjs` (thêm trang vào danh sách `migrated`, vì chỉ ghim lớp giao diện cũ);
+  `registry-camera-ui.mjs` chờ iframe trong hộp thoại bị gỡ rồi mới đếm (sự kiện `close` chạy bất đồng bộ nên test trượt chập chờn).
