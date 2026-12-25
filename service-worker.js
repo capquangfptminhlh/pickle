@@ -46,7 +46,7 @@ const STATIC=[
   "/assets/public-refresh.css?v=2",
   "/assets/public-refresh.css",
   "/assets/ranking.js?v=3",
-  "/assets/site.css?v=2",
+  "/assets/site.css?v=3",
   "/assets/draw-reveal.css?v=1",
   "/assets/public.js?v=57",
   "/assets/public.js?v=55",

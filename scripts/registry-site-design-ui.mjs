@@ -48,7 +48,7 @@ const production=[
   ["checkin.html","#checkinTeam"], ["match.html?id=missing","#matchNotFound"]
 ];
 // Pages on the shared design system: hairline --line borders and pitch-green primary actions.
-const migrated=["index.html","about.html","ranking.html","player.html?id=p1","player.html?id=missing","login.html","checkin.html?token=site-fixture","checkin.html","offline.html","legacy-migrate.html"];
+const migrated=["submit-tournament.html","index.html","about.html","ranking.html","player.html?id=p1","player.html?id=missing","login.html","checkin.html?token=site-fixture","checkin.html","offline.html","legacy-migrate.html"];
 const previews=["index","ranking","player","tournament","about","login","submit-tournament","checkin","offline","admin"].map(name=>[
   `preview/${name}.html${name==="player"?"?id=p1":name==="tournament"?"?id=tour":""}`,
   name==="login"?"#loginForm":name==="admin"?"#content .club-home-hero":name==="ranking"?"#rankingRows a":name==="player"?"#playerName":name==="tournament"?"#tourName":"main"

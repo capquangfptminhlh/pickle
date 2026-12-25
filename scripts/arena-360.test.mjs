@@ -10,7 +10,7 @@ const openRoutes=["open-play-admin.html","open-play-discover.html","open-play-re
 const scores=["referee.html","court-board.html","court-timeline.html","match.html"];
 const routes=[...publicRoutes,...openRoutes,...scores,"admin.html"];
 // Pages already moved to the shared design system (assets/site.css) no longer load the old suite layer.
-const migrated=["index.html","about.html","ranking.html","player.html","login.html","checkin.html"];
+const migrated=["submit-tournament.html","index.html","about.html","ranking.html","player.html","login.html","checkin.html"];
 const read=p=>readFileSync(resolve(root,p),"utf8");
 const css=read("assets/arena-suite-2026.css");
 
