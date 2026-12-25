@@ -30,6 +30,7 @@ function countdownText(t){
 }
 function liveCard(m){return '<div class="hero-score"><div class="hero-score-meta"><span>'+esc(window.PickleBracket?.stageLabel(m)||m.stage||"Trận đấu")+'</span><span>Sân '+esc(m.court)+' • '+esc(m.time)+'</span></div><div class="line"><strong>'+esc(team(m.a))+'</strong><span class="points">'+score(m,"a")+'</span></div><div class="line"><strong>'+esc(team(m.b))+'</strong><span class="points">'+score(m,"b")+'</span></div></div>'}
 function renderCore(){
+ window.PickleTicker?.render(state);
  const live=state.matches.filter(m=>m.status==="live");
  if($("#liveCount"))$("#liveCount").textContent=live.length+" trận";
  if($("#mobileLiveCount"))$("#mobileLiveCount").textContent=live.length; if($("#mobileTournamentCount"))$("#mobileTournamentCount").textContent=state.tournaments.length; if($("#mobilePlayerCount"))$("#mobilePlayerCount").textContent=players.filter(p=>p.active!==false).length; if($("#desktopLiveCount"))$("#desktopLiveCount").textContent=live.length; if($("#desktopTournamentCount"))$("#desktopTournamentCount").textContent=state.tournaments.length; const ft=state.tournaments.find(t=>t.isFeatured)||state.tournaments.find(t=>t.status==="live")||state.tournaments.find(t=>t.status==="open")||state.tournaments[0]; if($("#desktopFeaturedName"))$("#desktopFeaturedName").textContent=ft?.name||"Chưa có giải đang mở";
