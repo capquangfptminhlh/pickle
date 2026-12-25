@@ -39,12 +39,25 @@ Mọi trang gốc đã nạp thêm `design-system.css` (lớp `ds-*`, không xun
 
 ## Ảnh trước/sau
 - Trước: `ui-artifacts/redesign/before/<trang>-<390|1440>-light.png` (chụp bằng `SWEEP_SHOTS_DIR` của `registry-page-sweep.mjs`).
-- Sau: `ui-artifacts/redesign/after/` (chưa có).
+- Sau: `ui-artifacts/redesign/after/` (đã có: index).
 
 ## Test đã sửa vì ghim hình thức cũ
 - `registry-network-ui.test.mjs`: selector số điểm bảng gọi sân `.tv-score b:first-child` → `.tv-score .tv-score-side:first-child .tv-pt` (mỗi bên nay có `<span class="tv-score-side"><b class="tv-pt">`, ghim cấu trúc cũ).
 - `arena-360.test.mjs`, `pwa-ios-safe-area.test.mjs`, `registry-motion-runtime.test.mjs`: chỉ số phiên bản `?v=` (arena-suite 1→2, site-sport 10→11, admin-sport 7→8, bracket-motion 2→3).
 - `registry-motion-runtime.test.mjs`: số phiên bản `ui-motion.js?v=` 36→37 (chỉ là số phiên bản, ghim cache SW; đổi vì `ui-motion.js` không còn tự dựng thanh dưới thứ hai).
+
+- `arena-home-2026.test.mjs`: trang chủ không còn nạp `arena-home-2026.css`/`public-refresh.css`; khẳng định mới: nạp `design-system.css` rồi `site.css`, không nạp lớp cũ.
+- `arena-360.test.mjs`: trang đã chuyển (`index.html`) kiểm `site.css` thay cho `arena-suite-2026.css` (ghim lớp giao diện cũ).
+- `registry-site-design-ui.mjs` (chỉ trang đã chuyển): nút chính xanh sân thay vì lime cũ `rgb(217,255,99)`; viền thẻ mảnh `--line` như bản mẫu (tương phản thẻ/viền ≥ 1,25 thay cho 1,5).
+
+## Trang đã chuyển sang hệ thiết kế
+| Trang | CSS đang nạp | Đã gỡ |
+|---|---|---|
+| index.html | typography, design-system, draw-reveal, site, motion-system | styles, public, pickleup-ui, site-sport, site-light, theme, public-refresh, competition-studio, arena-home-2026, arena-suite-2026 |
+
+- `assets/site.css`: khung trang công khai (thanh trên, thanh dưới, nút, nhãn, thẻ giải, thẻ tỉ số, BXH) dùng chung cho các trang công khai sẽ chuyển tiếp.
+- `assets/draw-reveal.css`: tách nguyên khối bốc thăm khỏi `pickleup-ui.css` để trang không cần nạp cả lớp cũ.
+- Trang chủ: ba khối hero cũ (desktop, mobile, "Live Center") gộp thành một hero + ô "Nhịp sân".
 
 ## Test mới
 - `bracket-ui.test.mjs`: sơ đồ nhánh 4/8/16 đội + bye: đường nối mỗi trận (trừ chung kết), cột theo vòng, đội thắng nền nhấn, trận live viền đỏ + nhãn LIVE, nhãn chờ không xanh dương, 390px cuộn ngang có scroll-snap và trang không tràn, tự cuộn tới vòng đang đá, reduced-motion.

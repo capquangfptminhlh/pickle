@@ -3,17 +3,15 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 
 const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
-const css=readFileSync(new URL("../assets/arena-home-2026.css",import.meta.url),"utf8");
+const css=readFileSync(new URL("../assets/site.css",import.meta.url),"utf8");
 
-test("Arena homepage stylesheet is actually linked after the legacy layers",()=>{
-  assert.match(html,/body class="[^"]*\barena-home-2026\b/);
-  const newCss=html.indexOf('assets/arena-home-2026.css?v=2');
-  const oldCss=html.indexOf('assets/public-refresh.css?v=2');
-  assert.ok(newCss>oldCss,"arena design must win over old public CSS");
-  assert.match(css,/\.desktop-hero-card/);
+test("Homepage uses the single shared public stylesheet, not the legacy layers",()=>{
+  assert.match(html,/assets\/design-system\.css\?v=\d+[\s\S]*assets\/site\.css\?v=\d+/);
+  for(const old of ["styles.css","public.css","site-sport.css","public-refresh.css","arena-home-2026.css","arena-suite-2026.css"])assert.ok(!html.includes("assets/"+old),old+" no longer linked");
+  assert.match(css,/\.home-hero/);
   assert.match(css,/\.arena-action-grid/);
-  assert.match(css,/\.hero-live-card/);
-  assert.match(css,/@media\(max-width:760px\)/);
+  assert.match(css,/\.hero-score/);
+  assert.match(css,/@media \(max-width:760px\)/);
   assert.match(css,/prefers-reduced-motion:reduce/);
 });
 

@@ -47,6 +47,8 @@ const production=[
   ["player.html?id=missing","#playerRoot"], ["tournament.html?id=missing","#tourUnavailable"],
   ["checkin.html","#checkinTeam"], ["match.html?id=missing","#matchNotFound"]
 ];
+// Pages on the shared design system: hairline --line borders and pitch-green primary actions.
+const migrated=["index.html"];
 const previews=["index","ranking","player","tournament","about","login","submit-tournament","checkin","offline","admin"].map(name=>[
   `preview/${name}.html${name==="player"?"?id=p1":name==="tournament"?"?id=tour":""}`,
   name==="login"?"#loginForm":name==="admin"?"#content .club-home-hero":name==="ranking"?"#rankingRows a":name==="player"?"#playerName":name==="tournament"?"#tourName":"main"
@@ -101,7 +103,7 @@ try{
         const samples=await page.locator('.bracket-plan-note,.bracket-plan-empty,.bracket-plan-match .bracket-team,.division-rule-pills b,.public-section>.public-container,.panel,.tour-body,.top-player-card,.news-card,.community-post-card,.connect-player-card,.ranking-tabs,.ranking-list-card,.ranking-search-panel,.podium-player,.tournament-event-summary,.tournament-event-facts article,.tournament-prize-card,.tournament-contact-card,.player-stat,.player-match,.login-card,.checkin-card,.ref-team-card,.ref-control-card,.live-match-card,.card,.package-card').evaluateAll(els=>els.filter(el=>el.getClientRects().length).map(el=>{const s=getComputedStyle(el);let p=el;while(p.parentElement&&getComputedStyle(p).backgroundColor==="rgba(0, 0, 0, 0)")p=p.parentElement;return {cls:el.className,bg:getComputedStyle(p).backgroundColor,fg:s.color}}));
         for(const s of samples)checks(label+" surface "+s.cls,()=>{const scoreboard=s.cls.includes('ref-team-card');assert.ok(scoreboard?luminance(s.bg)<.08:theme==="light"?luminance(s.bg)>.5:luminance(s.bg)<.08,"selected surface brightness");assert.ok(contrast(s.fg,s.bg)>=4.5,"surface text contrast")});
         const coreCards=await page.locator('.login-card,.top-player-card,.tour-card,.club-home-actions button').evaluateAll(els=>els.filter(el=>el.getClientRects().length).map(el=>({bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderRightColor})));
-        for(const card of coreCards)checks(label+" clear card separation",()=>assert.ok(theme==="light"?contrast(card.bg,card.border)>=1.5:contrast(card.bg,style.bg)>=1.5,"cards must stand apart from their surroundings"));
+        for(const card of coreCards)checks(label+" clear card separation",()=>assert.ok(migrated.includes(path)?contrast(card.bg,card.border)>=1.25:theme==="light"?contrast(card.bg,card.border)>=1.5:contrast(card.bg,style.bg)>=1.5,"cards must stand apart from their surroundings"));
         const inputs=await page.locator('input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea').evaluateAll(els=>els.filter(el=>el.getClientRects().length).map(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {id:el.id,bg:s.backgroundColor,fg:s.color,font:parseFloat(s.fontSize),height:r.height,x:r.x,right:r.right}}));
         for(const s of inputs)checks(label+" field "+s.id,()=>{assert.ok(theme==="light"?luminance(s.bg)>.5:luminance(s.bg)<.08,"selected field brightness");assert.ok(contrast(s.fg,s.bg)>=4.5,"field text contrast");assert.ok(s.height>=44,"field touch height");assert.ok(s.font>=14,"field text size");assert.ok(s.x>=-1&&s.right<=viewport.width+1,"field must fit viewport")});
         const captions=await page.locator('.tour-meta-premium small,.tour-meta-premium b,.tour-venue-line b,.tour-card-footer>span:first-child b,.division-rule-pills b,.bracket-plan-note,.bracket-plan-match .bracket-team span,.ranking-app-player small,.top-player-copy small,.tournament-event-facts small,.tournament-contact-card p,.player-stat>span,.tournament-hero-stats small,.ref-summary small,.login-card>p').evaluateAll(els=>els.filter(el=>el.getClientRects().length).map(el=>{const s=getComputedStyle(el);let parent=el;while(parent&&getComputedStyle(parent).backgroundColor==="rgba(0, 0, 0, 0)")parent=parent.parentElement;return {name:el.textContent.trim().slice(0,45),fg:s.color,bg:getComputedStyle(parent||document.body).backgroundColor,font:parseFloat(s.fontSize)}}));
@@ -116,7 +118,7 @@ try{
         if(await primary.count()){
           const s=await primary.evaluate(el=>{const c=getComputedStyle(el);return {bg:c.backgroundColor,fg:c.color,h:el.getBoundingClientRect().height}});
           checks(label+" primary",()=>{assert.ok(s.h>=44);assert.ok(contrast(s.fg,s.bg)>=4.5,"primary contrast")});
-          if(await primary.evaluate(el=>el.matches('.btn.primary,.tournament-register-cta')))checks(label+" lime action",()=>assert.equal(s.bg,"rgb(217, 255, 99)"));
+          if(await primary.evaluate(el=>el.matches('.btn.primary,.tournament-register-cta')))checks(label+" lime action",()=>assert.equal(s.bg,!migrated.includes(path)?"rgb(217, 255, 99)":theme==="light"?"rgb(11, 122, 63)":"rgb(91, 211, 138)"));
         }
         if(path==="index.html"&&!process.env.SITE_BASELINE){
           const poster=page.locator("#publicTours .tour-poster-image").first();

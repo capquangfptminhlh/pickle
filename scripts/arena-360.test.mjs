@@ -9,17 +9,20 @@ const publicRoutes=["index.html","about.html","tournament.html","ranking.html","
 const openRoutes=["open-play-admin.html","open-play-discover.html","open-play-referee.html","open-play.html"];
 const scores=["referee.html","court-board.html","court-timeline.html","match.html"];
 const routes=[...publicRoutes,...openRoutes,...scores,"admin.html"];
+// Pages already moved to the shared design system (assets/site.css) no longer load the old suite layer.
+const migrated=["index.html"];
 const read=p=>readFileSync(resolve(root,p),"utf8");
 const css=read("assets/arena-suite-2026.css");
 
 test("Every primary PickleUp route loads the unified Arena UI stylesheet",()=>{
   for(const file of routes){
     const html=read(file);
+    assert.match(html,/<meta[^>]+name="viewport"/,file+" missing mobile viewport");
+    assert.match(html,/<html[^>]+lang="vi"/,file+" missing Vietnamese language");
+    if(migrated.includes(file)){assert.match(html,/assets\/site\.css\?v=\d+/,file+" missing shared stylesheet");continue}
     assert.match(html,/<body[^>]*\barena-360\b/,file+" missing body scope");
     assert.match(html,/assets\/arena-suite-2026\.css\?v=2/,file+" missing shipped stylesheet");
     assert.ok(html.indexOf("assets/arena-suite-2026.css")<html.indexOf("</head>"),file+" stylesheet not loaded in head");
-    assert.match(html,/<meta[^>]+name="viewport"/,file+" missing mobile viewport");
-    assert.match(html,/<html[^>]+lang="vi"/,file+" missing Vietnamese language");
   }
 });
 test("Arena CSS covers actual app surfaces and accessibility",()=>{
