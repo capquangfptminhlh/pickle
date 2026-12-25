@@ -359,6 +359,28 @@
     stage.addEventListener("pointerleave",()=>{img.style.transform=""});
   }
 
+  // Gạch chân menu trên thanh trên trượt theo mục đang rê/focus, rồi quay về mục hiện tại.
+  function navInk(){
+    const nav=document.querySelector(".public-nav nav");
+    if(!nav||nav.querySelector(".ds-nav__ink"))return;
+    const ink=document.createElement("span");
+    ink.className="ds-nav__ink";ink.setAttribute("aria-hidden","true");
+    nav.appendChild(ink);nav.classList.add("has-ink");
+    const current=()=>nav.querySelector("a[aria-current]");
+    const move=link=>{
+      if(!link||!link.offsetWidth){ink.style.opacity="0";return}
+      ink.style.opacity="1";
+      ink.style.transform="translateX("+(link.offsetLeft+12)+"px) scaleX("+((link.offsetWidth-24)/100)+") skewX(-18deg)";
+    };
+    const rest=()=>move(current());
+    const over=e=>{const link=e.target.closest("a");if(link)move(link)};
+    nav.addEventListener("pointerover",over);nav.addEventListener("focusin",over);
+    nav.addEventListener("pointerleave",rest);nav.addEventListener("focusout",rest);
+    addEventListener("resize",rest);addEventListener("hashchange",()=>queueMicrotask(rest));
+    track(new MutationObserver(rest)).observe(nav,{subtree:true,attributes:true,attributeFilter:["aria-current"]});
+    rest();document.fonts?.ready.then(rest);
+  }
+
   // Shared score component motion: any [data-score-key] element is tracked by key. The first sighting only
   // records the value; animation (number rolls in, side flashes) runs only when the value really changes.
   const scoreSeen=new Map();
@@ -446,7 +468,7 @@
     if(!("startViewTransition" in document))document.documentElement.classList.add("no-view-transition");
     if(!reduced&&!("startViewTransition" in document))document.body.classList.add("route-entering");
     if(matchMedia("(max-width:760px)").matches)closeDrawer();
-    enforcePublicScrollSafety();normalizeProjectLinks();syncPublicHeader();syncTournamentNavigation();decorateTables();enhance();buildBackdrop();buildAdminDock();buildFab();buildPublicDock();buildProgress();routeTransitions();heroParallax();scorePop();scoreWatch();watchAdminContent();
+    enforcePublicScrollSafety();normalizeProjectLinks();syncPublicHeader();syncTournamentNavigation();decorateTables();enhance();buildBackdrop();buildAdminDock();buildFab();buildPublicDock();buildProgress();routeTransitions();heroParallax();navInk();scorePop();scoreWatch();watchAdminContent();
     const dialogInvokers=new WeakMap();
     let pendingDialogInvoker=null;
     document.addEventListener("click",event=>{pendingDialogInvoker=event.target.closest?.("button,a,[role='button']")||document.activeElement},true);

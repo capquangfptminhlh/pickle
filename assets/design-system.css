@@ -237,7 +237,8 @@ html[data-theme="dark"] .is-scored::after { mix-blend-mode:screen; }
 
 /* ---------- Reduced motion: no decorative animation, final state shown at once ---------- */
 @media (prefers-reduced-motion:reduce) {
-  [class*="ds-"],[class*="ds-"]::before,[class*="ds-"]::after { animation:none; transition:none; }
+  /* !important: phải thắng mọi CSS riêng của trang, kể cả selector ưu tiên cao. File này được mọi trang nạp. */
+  *,*::before,*::after { animation:none !important; transition:none !important; }
   .ds-reveal { opacity:1; transform:none; }
   .ds-ticker { overflow-x:auto; }
   .ds-ticker__half+.ds-ticker__half { display:none; }

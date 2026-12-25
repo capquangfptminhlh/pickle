@@ -31,9 +31,9 @@ const CORE=[
   "../assets/motion-system.css",
   // Offline templates request versioned URLs; cache those exact requests too.
   "../assets/theme.js?v=1",
-  "../assets/ui-motion.js?v=39",
-  "../assets/design-system.css?v=9",
-  "../assets/site.css?v=5",
+  "../assets/ui-motion.js?v=40",
+  "../assets/design-system.css?v=10",
+  "../assets/site.css?v=6",
   "../assets/draw-reveal.css?v=1",
   "../assets/tournament-detail.css?v=2",
   "../assets/tournament-gallery.css?v=2",
