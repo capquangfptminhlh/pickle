@@ -9,7 +9,7 @@ test("mobile docks fit their content plus iPhone Home indicator",()=>{
   assert.match(css.public,/public-mobile-dock\s*\{[^}]*height:auto!important;[^}]*min-height:calc\(66px \+ env\(safe-area-inset-bottom,0px\)\)/);
   assert.match(css.public,/public-mobile-dock\s*\{[^}]*padding:6px 8px calc\(8px \+ env\(safe-area-inset-bottom,0px\)\)/);
   assert.match(css.admin,/\.mobile-dock\s*\{[^}]*height:auto!important;[^}]*safe-area-inset-bottom/);
-  assert.match(css.referee,/\.ref-bottom-actions\s*\{[^}]*bottom:0!important;[^}]*safe-area-inset-bottom/);
+  assert.match(css.referee,/\.ref-bottom-actions\s*\{[^}]*bottom:0;[^}]*safe-area-inset-bottom/);
   assert.match(css.site,/public-body:not\(\.public-refresh\) \.public-mobile-dock\s*\{[^}]*height:auto!important/);
 });
 
@@ -22,7 +22,7 @@ test("standalone header, editor dialogs, score console honor iOS safe-area inset
 });
 
 test("all shell pages and installed PWA use refreshed safe-area asset versions",()=>{
-  const versions=[["site-sport.css","11"],["public-refresh.css","2"],["admin-sport.css","8"],["referee-arena.css","5"]];
+  const versions=[["site-sport.css","11"],["public-refresh.css","2"],["admin-sport.css","8"],["referee-arena.css","6"]];
   const pages=["index.html","about.html","admin.html","referee.html","tournament.html","ranking.html","player.html","submit-tournament.html","login.html","checkin.html","court-board.html","match.html","offline.html","legacy-migrate.html"];
   for(const path of pages){
     const html=read(path);

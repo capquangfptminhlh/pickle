@@ -93,3 +93,11 @@ Xem `.agent/PROGRESS.md`.
 - `open-play.html`, `open-play-discover.html`, `open-play-admin.html`, `open-play-referee.html` nạp `typography.css`, `design-system.css`, `open-play-ui.css` (viết lại toàn bộ theo token). Đã gỡ `arena-suite-2026.css`, khối `<style>` trong `open-play.html` và Google Fonts (CDN). Thêm `theme.js` (nút sáng/tối).
 - Trận đang đá trong danh sách Open Play hiện nhãn đỏ (`is-live`); nút nguy hiểm dùng màu hổ phách; điểm của trọng tài là số to.
 - Test đã sửa vì ghim hình thức cũ: `open-play-font.test.mjs` (trước đòi Google Fonts/Plus Jakarta Sans, nay đòi phông tự lưu và không CDN); `arena-360.test.mjs` (4 trang Open Play kiểm `open-play-ui.css` thay cho `arena-suite`).
+
+## Trọng tài (run 15)
+
+- `referee.html` nạp `design-system.css` + `referee-arena.css` (viết lại theo token) + `timeout-clock.css`, `team-lineup.css`. Gỡ `courtside.css` (đã xoá), `site-sport`, `site-light`, `theme.css`, `arena-suite-2026`.
+- Thẻ đội nền trắng (thay bảng tối), hai bên cùng màu (không còn xanh dương cho đội B), tỉ số to; trận tạm dừng hiện "Tạm dừng", không đỏ LIVE.
+- Trọng tài và admin không còn hiệu ứng trượt vào (chỉ thông báo nổi); `ui-motion.js` v=39.
+- Ảnh sau: `ui-artifacts/redesign/after/referee-*` (ảnh "390" chụp ở 375).
+- Test đã sửa vì ghim hình thức cũ: `registry-site-design-ui.mjs` (trước đòi thẻ đội nền tối, nay theo nền của giao diện sáng/tối); `arena-360.test.mjs` (trọng tài kiểm `referee-arena.css` thay cho `arena-suite`); `pwa-ios-safe-area.test.mjs` (`bottom:0` không còn cần `!important`, version CSS); `registry-motion-runtime.test.mjs` (version ui-motion).

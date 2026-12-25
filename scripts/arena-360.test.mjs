@@ -21,6 +21,7 @@ test("Every primary PickleUp route loads the unified Arena UI stylesheet",()=>{
     assert.match(html,/<meta[^>]+name="viewport"/,file+" missing mobile viewport");
     assert.match(html,/<html[^>]+lang="vi"/,file+" missing Vietnamese language");
     if(openRoutes.includes(file)){assert.match(html,/assets\/design-system\.css\?v=\d+[\s\S]*assets\/open-play-ui\.css\?v=\d+[\s\S]*<\/head>/,file+" missing shared stylesheet");continue}
+    if(file==="referee.html"){assert.match(html,/assets\/referee-arena\.css\?v=\d+/,file+" missing shared stylesheet");continue}
     if(migrated.includes(file)){assert.match(html,/assets\/site\.css\?v=\d+/,file+" missing shared stylesheet");continue}
     assert.match(html,/<body[^>]*\barena-360\b/,file+" missing body scope");
     assert.match(html,/assets\/arena-suite-2026\.css\?v=2/,file+" missing shipped stylesheet");

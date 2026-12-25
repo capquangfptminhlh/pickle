@@ -46,7 +46,7 @@ test("every supported root and preview document loads shared motion in determini
     const css = `${prefix}assets/motion-system.css?v=2`;
     const vendor = `${prefix}assets/vendor/gsap-3.15.0.min.js`;
     const core = `${prefix}assets/motion-system.js?v=2`;
-    const ui = `${prefix}assets/ui-motion.js?v=38`;
+    const ui = `${prefix}assets/ui-motion.js?v=39`;
     const positions = [css, vendor, core, ui].map(asset => source.indexOf(asset));
 
     positions.forEach((position, index) => assert.ok(position >= 0, `${page} loads ${[css, vendor, core, ui][index]}`));
@@ -77,7 +77,7 @@ test("root and preview service workers cache versioned and unversioned shared mo
     ]) {
       const url = `${prefix}${asset}`;
       assert.ok(source.includes(`"${url}"`), `${path} caches ${url}`);
-      const version = asset.endsWith("ui-motion.js") ? "38" : asset.includes("vendor/") ? null : "2";
+      const version = asset.endsWith("ui-motion.js") ? "39" : asset.includes("vendor/") ? null : "2";
       if (version) assert.ok(source.includes(`"${url}?v=${version}"`), `${path} caches ${url}?v=${version}`);
     }
   }

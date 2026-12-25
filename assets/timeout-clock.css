@@ -7,6 +7,5 @@
 .timeout-clock-track{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--clock-line)}
 .timeout-clock [data-timeout-progress]{display:block;height:100%;background:var(--clock-accent);transform-origin:left}
 .timeout-clock.is-expired [data-timeout-value]{opacity:.7}
-.referee-arena .timeout-clock{--clock-paper:var(--ref-board);--clock-ink:#fff;--clock-line:var(--ref-line);--clock-accent:var(--ref-a)}
-.referee-arena .timeout-clock[data-timeout-side="B"]{--clock-accent:var(--ref-b)}
+.referee-arena .timeout-clock{--clock-paper:var(--surface-2);--clock-ink:var(--ink);--clock-line:var(--line);--clock-accent:var(--green)}
 @media(max-width:360px){.timeout-clock{gap:4px 8px;padding:12px 12px 16px}.timeout-clock [data-timeout-value]{font-size:42px}}

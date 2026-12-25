@@ -38,8 +38,13 @@
     if(!targets.length)return;
     targets.forEach(element=>element.dataset.motionEntered="1");
     const motion=window.PickleMotion;
-    if(reduced||!motion?.entrance){showFinal(targets);return}
-    motion.entrance(targets,{key:"ui-entrance:"+targets.map(entranceId).join("-"),stagger:.055,y:28});
+    // Trọng tài và quản trị là công cụ làm việc: chỉ thông báo nổi được trượt vào, không làm chậm thao tác.
+    const work=targets.filter(element=>element.closest("body.referee-arena,body.admin-sport")&&!element.matches(".toast,.ref-toast,.pwa-toast"));
+    if(work.length)showFinal(work);
+    const moving=targets.filter(element=>!work.includes(element));
+    if(!moving.length)return;
+    if(reduced||!motion?.entrance){showFinal(moving);return}
+    motion.entrance(moving,{key:"ui-entrance:"+moving.map(entranceId).join("-"),stagger:.055,y:28});
   };
   const observer=track(new IntersectionObserver(entries=>{
     const visible=entries.filter(entry=>entry.isIntersecting).map(entry=>entry.target);
