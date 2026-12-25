@@ -187,6 +187,8 @@ try{
       assert.match(await dialogFrame.getAttribute("src"),/^https:\/\/www\.facebook\.com\/plugins\/video\.php\?href=/);
       await s.page.locator("dialog.camera-dialog [data-camera-close]").click();
       assert.equal(await s.page.locator("dialog.camera-dialog[open]").count(),0);
+      // The dialog "close" event is queued, so wait for the player to be torn down.
+      await s.page.locator("dialog.camera-dialog iframe").waitFor({state:"detached"});
       assert.equal(await s.page.locator("dialog.camera-dialog iframe").count(),0,"closing stops the stream");
       assert.deepEqual(s.errors,[]);await s.context.close();
 
