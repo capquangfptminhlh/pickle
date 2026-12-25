@@ -104,14 +104,20 @@ for(const [name,path,selector,expected] of [
     await page.waitForSelector(selector,{state:"attached"});
     await page.waitForTimeout(400);
     assert.equal(await page.evaluate(()=>document.querySelectorAll("[data-score-key].is-tick,.is-scored").length),0);
+    // The flash classes only live for 760ms: record them in the page, at the moment of the DOM change,
+    // so a slow poll on a busy machine cannot miss them.
+    await page.evaluate(sel=>{new MutationObserver((_,o)=>{
+      if(document.querySelector(sel)?.textContent!=="4")return;
+      o.disconnect();
+      window.__scoreInfo={
+        ticked:[...document.querySelectorAll("[data-score-key].is-tick")].map(e=>e.dataset.scoreKey+"="+e.textContent),
+        scored:document.querySelectorAll(".is-scored").length
+      };
+    }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true})},selector);
     current=mkState([4,2],[7,9]);
     await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
     // tournament.js refreshes from the socket or on reload of state; match.js on resume
-    await page.waitForFunction(s=>document.querySelector(s)?.textContent==="4",selector,{timeout:20000});
-    const info=await page.evaluate(()=>({
-      ticked:[...document.querySelectorAll("[data-score-key].is-tick")].map(e=>e.dataset.scoreKey+"="+e.textContent),
-      scored:document.querySelectorAll(".is-scored").length
-    }));
+    const info=await (await page.waitForFunction(()=>window.__scoreInfo,null,{timeout:20000})).jsonValue();
     assert.deepEqual(info,{ticked:[expected],scored:1});
   }finally{await context.close()}
 });
