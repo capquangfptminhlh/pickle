@@ -48,13 +48,13 @@ const production=[
   ["checkin.html","#checkinTeam"], ["match.html?id=missing","#matchNotFound"]
 ];
 // Pages on the shared design system: hairline --line borders and pitch-green primary actions.
-const migrated=["court-board.html","match.html?id=match","match.html?id=missing","tournament.html?id=tour","tournament.html?id=missing","submit-tournament.html","index.html","about.html","ranking.html","player.html?id=p1","player.html?id=missing","login.html","checkin.html?token=site-fixture","checkin.html","offline.html","legacy-migrate.html","referee.html?match=match"];
+const migrated=["court-board.html","match.html?id=match","match.html?id=missing","tournament.html?id=tour","tournament.html?id=missing","submit-tournament.html","index.html","about.html","ranking.html","player.html?id=p1","player.html?id=missing","login.html","checkin.html?token=site-fixture","checkin.html","offline.html","legacy-migrate.html","referee.html?match=match","admin.html"];
 const previews=["index","ranking","player","tournament","about","login","submit-tournament","checkin","offline","admin"].map(name=>[
   `preview/${name}.html${name==="player"?"?id=p1":name==="tournament"?"?id=tour":""}`,
   name==="login"?"#loginForm":name==="admin"?"#content .club-home-hero":name==="ranking"?"#rankingRows a":name==="player"?"#playerName":name==="tournament"?"#tourName":"main"
 ]);
 // preview/ (except admin) loads the same shared design system as the live pages.
-migrated.push(...previews.map(([path])=>path).filter(path=>!path.startsWith("preview/admin")));
+migrated.push(...previews.map(([path])=>path));
 const defaultViewports=[{width:1440,height:1000},{width:375,height:812},{width:844,height:390}];
 const viewports=process.env.SITE_WIDTH?[defaultViewports.find(v=>String(v.width)===process.env.SITE_WIDTH)||{width:Number(process.env.SITE_WIDTH),height:812}]:defaultViewports;
 const selectedPages=process.env.SITE_PAGES?.split(",");

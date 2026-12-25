@@ -198,8 +198,7 @@ if(wanted("guard")){
   const problems=[];
   if(/(^|[^$])\$\(selectors\)\.forEach/m.test(read("assets/ui-motion.js")))problems.push("Broken ui-motion selector helper");
   for(const h of htmls){const s=read(h);if(s.includes("mobile-native.css"))problems.push(h+": obsolete mobile-native.css");if(s.includes("<script>"))problems.push(h+": inline <script> (CSP)")}
-  for(const f of ["assets/styles.css"]){const s=read(f);if(s.includes("--n-bg:"))problems.push(f+": native-dark tokens");if(s.includes("Native Mobile UI"))problems.push(f+": native-dark theme block")}
-  if(read("assets/styles.css").includes("MOBILE SPORTS APP"))problems.push("styles.css: dark sports override");
+  for(const f of ["assets/admin.css","assets/site.css"]){const s=read(f);if(s.includes("--n-bg:"))problems.push(f+": native-dark tokens");if(s.includes("Native Mobile UI"))problems.push(f+": native-dark theme block")}
   record("guard","Design system guard (ci.yml)",!problems.length,problems.join("\n"));
 }
 

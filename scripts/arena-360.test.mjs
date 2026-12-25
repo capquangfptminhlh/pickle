@@ -13,9 +13,9 @@ const routes=[...publicRoutes,...openRoutes,...scores,"admin.html"];
 // Pages already moved to the shared design system (assets/site.css) no longer load the old suite layer.
 const migrated=["court-timeline.html","court-board.html","match.html","tournament.html","submit-tournament.html","index.html","about.html","ranking.html","player.html","login.html","checkin.html"];
 const read=p=>readFileSync(resolve(root,p),"utf8");
-const css=read("assets/arena-suite-2026.css");
+const css=read("assets/admin.css"),shared=read("assets/design-system.css")+read("assets/site.css");
 
-test("Every primary PickleUp route loads the unified Arena UI stylesheet",()=>{
+test("Every primary PickleUp route loads a shared stylesheet",()=>{
   for(const file of routes){
     const html=read(file);
     assert.match(html,/<meta[^>]+name="viewport"/,file+" missing mobile viewport");
@@ -23,18 +23,15 @@ test("Every primary PickleUp route loads the unified Arena UI stylesheet",()=>{
     if(openRoutes.includes(file)){assert.match(html,/assets\/design-system\.css\?v=\d+[\s\S]*assets\/open-play-ui\.css\?v=\d+[\s\S]*<\/head>/,file+" missing shared stylesheet");continue}
     if(file==="referee.html"){assert.match(html,/assets\/referee-arena\.css\?v=\d+/,file+" missing shared stylesheet");continue}
     if(migrated.includes(file)){assert.match(html,/assets\/site\.css\?v=\d+/,file+" missing shared stylesheet");continue}
-    assert.match(html,/<body[^>]*\barena-360\b/,file+" missing body scope");
-    assert.match(html,/assets\/arena-suite-2026\.css\?v=2/,file+" missing shipped stylesheet");
-    assert.ok(html.indexOf("assets/arena-suite-2026.css")<html.indexOf("</head>"),file+" stylesheet not loaded in head");
+    assert.match(html,/assets\/admin\.css\?v=\d+[\s\S]*<\/head>/,file+" missing admin stylesheet");
   }
 });
-test("Arena CSS covers actual app surfaces and accessibility",()=>{
-  for(const cls of ["arena-flow-nav","arena-op","arena-admin","arena-public","arena-score","arena-board","arena-utility"]){
-    assert.ok(css.includes(cls),"Missing suite style "+cls);
+test("Shared CSS covers accessibility",()=>{
+  for(const sheet of [css,shared]){
+    assert.match(sheet,/prefers-reduced-motion:reduce/);
+    assert.match(sheet,/focus-visible/);
   }
-  assert.match(css,/prefers-reduced-motion:reduce/);
-  assert.match(css,/focus-visible/);
-  assert.match(css,/@media\(max-width:760px\)/);
+  assert.match(css,/@media \(max-width:760px\)/);
 });
 test("Open Play operational stage shortcuts are not dead links",()=>{
   const html=read("open-play-admin.html");
@@ -86,5 +83,5 @@ test("Public Arena mobile dock has working destinations and correct active state
   }
   assert.match(read("tournament.html"),/href="\/#tournaments" aria-current="page"/);
   assert.match(read("ranking.html"),/href="\/ranking.html" aria-current="page"/);
-  assert.match(css,/\.arena-public-dock/);
+  assert.match(shared,/\.arena-public-dock/);
 });

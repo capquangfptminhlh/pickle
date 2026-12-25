@@ -106,3 +106,19 @@ Xem `.agent/PROGRESS.md`.
 - Trọng tài và admin không còn hiệu ứng trượt vào (chỉ thông báo nổi); `ui-motion.js` v=39.
 - Ảnh sau: `ui-artifacts/redesign/after/referee-*` (ảnh "390" chụp ở 375).
 - Test đã sửa vì ghim hình thức cũ: `registry-site-design-ui.mjs` (trước đòi thẻ đội nền tối, nay theo nền của giao diện sáng/tối); `arena-360.test.mjs` (trọng tài kiểm `referee-arena.css` thay cho `arena-suite`); `pwa-ios-safe-area.test.mjs` (`bottom:0` không còn cần `!important`, version CSS); `registry-motion-runtime.test.mjs` (version ui-motion).
+
+## Admin (run 17) và kết quả dọn CSS
+
+- `admin.html`, `preview/admin.html` nạp `design-system.css` + một file `assets/admin.css` (viết mới theo token) cùng CSS thành phần sẵn có (draw-reveal, tournament-gallery, team-lineup, timeout-clock, court-camera).
+- Đã xoá: `styles.css`, `pickleup-ui.css`, `site-sport.css`, `admin-sport.css`, `site-light.css`, `admin-light.css`, `theme.css`, `competition-studio.css`, `arena-suite-2026.css`; gỡ khỏi precache của hai service worker.
+- Token mới: `--line-strong`, `--surface-raised` (viền và nền thẻ thao tác, đủ tách ở giao diện tối). Luật sơ đồ nhánh đấu không còn `!important`.
+- `admin-app.js` v=90: màu viết cứng trong `style=""` đổi sang token; nhãn "Hoạt động"/vai trò không còn dùng kiểu LIVE đỏ.
+- Số đo trong `assets/*.css`: 674.679 → 223.637 byte (−67%); `!important` còn 58.
+- `.github/workflows/ci.yml` còn `grep` vào `styles.css`/`public.css` đã xoá: lệnh chỉ báo "không có file" và bước vẫn đạt; không sửa theo ràng buộc của ticket.
+
+Test đã sửa vì ghim lớp giao diện cũ:
+- `arena-360.test.mjs`: admin kiểm `admin.css`; kiểm trợ năng trên `admin.css` + CSS dùng chung thay cho `arena-suite`.
+- `pwa-ios-safe-area.test.mjs`: đọc `admin.css`; bỏ assert cho `site-sport.css`.
+- `registry-site-design-ui.mjs`: thêm admin vào danh sách `migrated` (màu nút chính, viền thẻ theo token).
+- `registry-global-motion.test.mjs`, `registry-realtime.test.mjs`, bước guard của `verify-local.mjs`: đổi tên file `styles.css` → `admin.css`/`site.css`.
+

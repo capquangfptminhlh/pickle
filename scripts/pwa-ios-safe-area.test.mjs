@@ -3,14 +3,13 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 
 const read=file=>readFileSync(new URL("../"+file,import.meta.url),"utf8");
-const css={public:read("assets/site.css"),site:read("assets/site-sport.css"),admin:read("assets/admin-sport.css"),referee:read("assets/referee-arena.css")};
+const css={public:read("assets/site.css"),admin:read("assets/admin.css"),referee:read("assets/referee-arena.css")};
 
 test("mobile docks fit their content plus iPhone Home indicator",()=>{
   assert.match(css.public,/\.public-mobile-dock,\.arena-public-dock\s*\{[^}]*position:fixed;[^}]*padding:8px 6px calc\(8px \+ env\(safe-area-inset-bottom\)\)/);
   assert.match(css.public,/body\.public-body\s*\{\s*padding-bottom:calc\(76px \+ env\(safe-area-inset-bottom\)\)/);
-  assert.match(css.admin,/\.mobile-dock\s*\{[^}]*height:auto!important;[^}]*safe-area-inset-bottom/);
+  assert.match(css.admin,/\.mobile-dock\s*\{[^}]*height:auto;[^}]*safe-area-inset-bottom/);
   assert.match(css.referee,/\.ref-bottom-actions\s*\{[^}]*bottom:0;[^}]*safe-area-inset-bottom/);
-  assert.match(css.site,/public-body:not\(\.public-refresh\) \.public-mobile-dock\s*\{[^}]*height:auto!important/);
 });
 
 test("standalone header, editor dialogs, score console honor iOS safe-area insets",()=>{
@@ -22,7 +21,7 @@ test("standalone header, editor dialogs, score console honor iOS safe-area inset
 });
 
 test("all shell pages and installed PWA use refreshed safe-area asset versions",()=>{
-  const versions=[["site-sport.css","11"],["site.css","5"],["admin-sport.css","8"],["referee-arena.css","6"]];
+  const versions=[["site.css","5"],["admin.css","1"],["referee-arena.css","6"]];
   const pages=["index.html","about.html","admin.html","referee.html","tournament.html","ranking.html","player.html","submit-tournament.html","login.html","checkin.html","court-board.html","match.html","offline.html","legacy-migrate.html"];
   for(const path of pages){
     const html=read(path);
