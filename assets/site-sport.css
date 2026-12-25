@@ -119,7 +119,7 @@ body.site-sport.site-sport:not(.admin-sport) :is(.btn.secondary,.btn.dark:where(
 body.site-sport.site-sport:not(.admin-sport) :is(button:disabled,input:disabled,select:disabled) {cursor:not-allowed}
 
 /* All public cards use one consistent surface and quiet border. */
-body.site-sport.site-sport:not(.admin-sport) :is(.panel,.kpi,.metric-card,.tour-card,.tour-body,.public-match,.public-standings,.public-bracket-card,.top-player-card,.news-card,.news-card-body,.ranking-list-card,.ranking-search-panel,.podium-player,.player-stat,.player-match,.checkin-card,.club-card,.booking-card,.sponsor-card,.content-card,.community-post-card,.connect-player-card,.event-list-card,.featured-event-card,.app-live-card,.app-empty-card,.hero-live-card,.login-card,.card,.metric,.ref-summary article,.picker-card,.empty-ref,.ref-team-card,.ref-control-card,.live-match-card,.tournament-event-summary,.tournament-group-card,.tournament-team-card,.tournament-division-card,.bracket-match-pro,.bracket-match,.public-sponsor) {
+body.site-sport.site-sport:not(.admin-sport) :is(.panel,.kpi,.metric-card,.tour-card,.tour-body,.public-match,.public-standings,.top-player-card,.news-card,.news-card-body,.ranking-list-card,.ranking-search-panel,.podium-player,.player-stat,.player-match,.checkin-card,.club-card,.booking-card,.sponsor-card,.content-card,.community-post-card,.connect-player-card,.event-list-card,.featured-event-card,.app-live-card,.app-empty-card,.hero-live-card,.login-card,.card,.metric,.ref-summary article,.picker-card,.empty-ref,.ref-team-card,.ref-control-card,.live-match-card,.tournament-event-summary,.tournament-group-card,.tournament-team-card,.tournament-division-card,.public-sponsor) {
   background:var(--pu-surface)!important; color:var(--pu-ink)!important;
   border:1px solid var(--pu-line)!important; box-shadow:var(--pu-shadow-sm)!important;
 }
@@ -131,13 +131,13 @@ body.site-sport.site-sport:not(.admin-sport) #knockout>.public-container:before 
 body.site-sport.site-sport:not(.admin-sport) :is(.public-footer,.board-footer) {background:#080b0a!important; border-color:var(--pu-line)!important; color:var(--pu-muted)!important; font-size:12px!important}
 body.site-sport.site-sport:not(.admin-sport) :is(.empty,.app-empty-card,.muted-block,.sponsor-empty,.featured-empty,.match-empty,.board-empty,.tournament-group-empty,.court-empty-slot) {color:var(--pu-muted)!important; font-size:14px!important; line-height:1.6; background:transparent!important}
 body.site-sport.site-sport:not(.admin-sport) :is(.table-wrap,.standing-table-wrap) {max-width:100%; overflow-x:auto; background:var(--pu-surface)!important; border-color:var(--pu-line)!important}
-body.site-sport.site-sport:not(.admin-sport) :is(.table th,.ranking-list-head,.standing-row.head,.public-match-top,.tournament-group-head,.bracket-match-meta,.match-foot,.tv-court-foot) {
+body.site-sport.site-sport:not(.admin-sport) :is(.table th,.ranking-list-head,.standing-row.head,.public-match-top,.tournament-group-head,.match-foot,.tv-court-foot) {
   background:var(--pu-surface-2)!important; color:var(--pu-muted)!important; border-color:var(--pu-line)!important;
 }
-body.site-sport.site-sport:not(.admin-sport) :is(.table td,.ranking-app-row,.standing-row,.rating-event,.partner-row,.tournament-row,.player-score-line,.tournament-team-row,.public-team-row,.bracket-team) {border-color:var(--pu-line)!important; color:var(--pu-ink)!important}
+body.site-sport.site-sport:not(.admin-sport) :is(.table td,.ranking-app-row,.standing-row,.rating-event,.partner-row,.tournament-row,.player-score-line,.tournament-team-row,.public-team-row) {border-color:var(--pu-line)!important; color:var(--pu-ink)!important}
 body.site-sport.site-sport:not(.admin-sport) .table tbody tr:hover {background:var(--pu-surface-2)!important}
-body.site-sport.site-sport:not(.admin-sport) :is(.public-team-row b,.public-team-row strong,.bracket-team b,.bracket-team span,.standing-row b,.standing-row span,.hero-score b,.hero-score strong,.points,.kpi strong,.metric-card strong) {color:var(--pu-ink)!important}
-body.site-sport.site-sport:not(.admin-sport) :is(.public-team-row,.standing-row,.public-match-top,.hero-score-meta,.bracket-match-meta,.panel-head p,.tour-meta-grid b) {font-size:14px!important}
+body.site-sport.site-sport:not(.admin-sport) :is(.public-team-row b,.public-team-row strong,.standing-row b,.standing-row span,.hero-score b,.hero-score strong,.points,.kpi strong,.metric-card strong) {color:var(--pu-ink)!important}
+body.site-sport.site-sport:not(.admin-sport) :is(.public-team-row,.standing-row,.public-match-top,.hero-score-meta,.panel-head p,.tour-meta-grid b) {font-size:14px!important}
 
 /* Forms remain native and comfortable for mobile keyboards. */
 body.site-sport.site-sport:not(.admin-sport) :is(.field input,.field select,.field textarea,.filters input,.filters select,.login-form input,.ranking-search-box input,.ranking-search-panel select,.community-search input,.legacy-screen input) {
@@ -225,16 +225,16 @@ body.site-sport.site-sport:not(.admin-sport) .tournament-tabs a {background:var(
 body.site-sport.site-sport:not(.admin-sport) .tournament-tabs a.active {background:#d9ff63!important; color:#102014!important; border-color:#d9ff63!important}
 body.site-sport.site-sport:not(.admin-sport) :is(.tournament-group-head>b,.tournament-group-badge) {color:#d9ff63!important; background:transparent!important; font-size:14px!important}
 body.site-sport.site-sport:not(.admin-sport) :is(.tour-team-title,.tournament-team-card b,.tournament-division-card b,.tournament-division-card strong) {color:var(--pu-ink)!important; font-size:16px!important}
-body.site-sport.site-sport:not(.admin-sport) :is(.tour-team-meta,.tour-athlete-copy small,.tour-no-athlete,.tournament-team-card em,.division-rule-pills span,.tournament-bracket-help,.bracket-plan-note) {color:var(--pu-muted)!important; font-size:12px!important}
+body.site-sport.site-sport:not(.admin-sport) :is(.tour-team-meta,.tour-athlete-copy small,.tour-no-athlete,.tournament-team-card em,.division-rule-pills span) {color:var(--pu-muted)!important; font-size:12px!important}
 body.site-sport.site-sport:not(.admin-sport) :is(.division-rule-pills span,.public-round,.app-count-pill) {background:#354f40!important; border-color:var(--pu-line)!important}
-body.site-sport.site-sport:not(.admin-sport) :is(.public-bracket,.bracket,.bracket-section,#tourBracket,#tourTeams,#tourStandings) {max-width:100%; overflow-x:auto!important; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch}
-body.site-sport.site-sport:not(.admin-sport) #tourBracket .bracket-round-pro>h3 {background:#354f40!important; color:#d9ff63!important; border-color:#9ab5a3!important; font-size:14px!important}
-body.site-sport.site-sport:not(.admin-sport) #tourBracket .is-final-round>h3 {background:#393017!important; color:#ffe08a!important; border-color:#82682f!important}
-body.site-sport.site-sport:not(.admin-sport) #tourBracket .is-final-round .bracket-match-pro {background:#242719!important; border-color:#82682f!important}
-body.site-sport.site-sport:not(.admin-sport) #tourBracket .bracket-match-meta b {background:#354f40!important; color:#d9ff63!important; font-size:12px!important}
-body.site-sport.site-sport:not(.admin-sport) #tourBracket .bracket-team {min-height:42px!important; font-size:14px!important}
-body.site-sport.site-sport:not(.admin-sport) #tourBracket .bracket-plan-match .bracket-team span {color:var(--pu-muted)!important}
-body.site-sport.site-sport:not(.admin-sport) .tournament-bracket-help:after {font-size:12px!important; color:#d9ff63; background:#354f40; border-color:#7c9b87}
+body.site-sport.site-sport:not(.admin-sport) :is(#tourTeams,#tourStandings) {max-width:100%; overflow-x:auto!important; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch}
+
+
+
+
+
+
+
 /* Legacy utility chips and planned matches share the dark tournament surfaces. */
 body.site-sport.site-sport:not(.admin-sport) .division-rule-pills :is(b,span) {background:#354f40!important; color:var(--pu-ink-2)!important; border:1px solid var(--pu-line)!important; font-size:12px!important}
 body.site-sport.site-sport:not(.admin-sport) .tour-team-title>span {background:rgba(74,222,128,0.12)!important; color:#4ade80!important; border:1px solid rgba(74,222,128,0.25)!important; font-size:11px!important; font-weight:750!important; padding:2px 7px!important; border-radius:6px!important}
@@ -254,18 +254,18 @@ body.site-sport.site-sport:not(.admin-sport) #tourTeams .tournament-group-head>d
 body.site-sport.site-sport:not(.admin-sport) #tourTeams .tournament-team-row {border:1px solid rgba(255,255,255,0.07)!important; border-radius:14px!important; background:rgba(255,255,255,0.025)!important; box-shadow:0 4px 12px rgba(0,0,0,0.15)!important; transition:transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease!important}
 body.site-sport.site-sport:not(.admin-sport) #tourTeams .tournament-team-row:hover {background:rgba(255,255,255,0.045)!important; border-color:rgba(74,222,128,0.3)!important; box-shadow:0 6px 18px rgba(0,0,0,0.25)!important; transform:translateY(-1px)}
 body.site-sport.site-sport:not(.admin-sport) #tourTeams .team-seed {display:flex!important; align-items:center!important; justify-content:center!important; width:34px!important; height:34px!important; border-radius:10px!important; background:rgba(74,222,128,0.12)!important; color:#4ade80!important; border:1px solid rgba(74,222,128,0.25)!important; font-size:13px!important; font-weight:800!important}
-body.site-sport.site-sport:not(.admin-sport) :is(.bracket-plan-note,.bracket-plan-empty) {background:#354f40!important; color:var(--pu-ink-2)!important; border-color:var(--pu-line-strong)!important}
-body.site-sport.site-sport:not(.admin-sport) :is(.bracket-plan-empty span,.bracket-section-title>span,.bracket-reason,.tournament-group-head small) {color:var(--pu-muted)!important; font-size:12px!important}
-body.site-sport.site-sport:not(.admin-sport) :is(#tourBracket,#publicBracket) .bracket-match-pro {background:#2a4033!important; color:var(--pu-ink)!important; border-color:#9ab5a3!important; box-shadow:var(--pu-shadow-sm)!important}
-body.site-sport.site-sport:not(.admin-sport) :is(#tourBracket,#publicBracket) .bracket-team {background:transparent!important; border-color:var(--pu-line)!important; color:var(--pu-ink)!important; font-size:14px!important}
-body.site-sport.site-sport:not(.admin-sport) :is(#tourBracket,#publicBracket) .bracket-match-meta {background:#354f40!important; color:var(--pu-muted)!important; font-size:12px!important}
-body.site-sport.site-sport:not(.admin-sport) :is(#tourBracket,#publicBracket) .is-final-round .bracket-match-pro {background:#242719!important; border-color:#82682f!important}
-body.site-sport.site-sport:not(.admin-sport) :is(#tourBracket,#publicBracket) .is-final-round .bracket-match-meta b {background:#3b321b!important; color:#ffe08a!important}
-body.site-sport.site-sport:not(.admin-sport) :is(#tourBracket,#publicBracket) .bracket-match-pro.is-live {border-color:#d18c53!important}
-body.site-sport.site-sport:not(.admin-sport) :is(#tourBracket,#publicBracket) .is-live .bracket-match-meta b {background:#402b1d!important; color:#ffc391!important}
-body.site-sport.site-sport:not(.admin-sport) :is(#tourBracket,#publicBracket) .is-done .bracket-match-meta b {background:#354f40!important; color:#e3ece6!important}
-body.site-sport.site-sport:not(.admin-sport) :is(#tourBracket,#publicBracket) .is-wait .bracket-match-meta b {background:#1c3049!important; color:#add2ff!important}
-body.site-sport.site-sport:not(.admin-sport) :is(#tourBracket,#publicBracket) .public-champion {background:#302819!important; color:#ffe08a!important; border-color:#82682f!important; box-shadow:var(--pu-shadow-sm)!important}
+
+body.site-sport.site-sport:not(.admin-sport) :is(.tournament-group-head small) {color:var(--pu-muted)!important; font-size:12px!important}
+
+
+
+
+
+
+
+
+
+
 body.site-sport.site-sport:not(.admin-sport) .court-board {border-color:var(--pu-line)!important}
 body.site-sport.site-sport:not(.admin-sport) :is(.court-match-card,.court-board-head,.court-team-row) {border-color:var(--pu-line)!important}
 body.site-sport.site-sport:not(.admin-sport) :is(.court-board-head span,.court-match-meta,.court-team-row span) {font-size:12px!important}
@@ -298,29 +298,26 @@ body.site-sport.site-sport:not(.admin-sport) :is(.legacy-screen .status.bad,.leg
 body.site-sport.site-sport:not(.admin-sport) :is(.badge.wait,.state-pill.called,.queue-badge.called,.tv-state.called,.status-chip.warning) {background:#3b321b!important; color:#ffe08a!important; font-size:12px!important}
 body.site-sport.site-sport:not(.admin-sport) :is(.badge.blue,.state-pill.on_deck,.queue-badge.on_deck,.tv-state.on_deck) {background:#1c3049!important; color:#add2ff!important; font-size:12px!important}
 body.site-sport.site-sport:not(.admin-sport) :is(.state-pill.warming_up,.queue-badge.warming_up,.tv-state.warming_up) {background:#312446!important; color:#ddc5ff!important; font-size:12px!important}
-body.site-sport.site-sport:not(.admin-sport) :is(.qualify-status,.public-champion) {background:#2c371d!important; color:#d9ff63!important; font-size:12px!important}
+body.site-sport.site-sport:not(.admin-sport) :is(.qualify-status) {background:#2c371d!important; color:#d9ff63!important; font-size:12px!important}
 body.site-sport.site-sport:not(.admin-sport) .rank-badge.rank-1 {background:#3b321b!important; color:#ffe08a!important; border-color:#82682f!important; font-size:12px!important}
 body.site-sport.site-sport:not(.admin-sport) .rank-badge.rank-2 {background:#1c3049!important; color:#add2ff!important; border-color:#496684!important; font-size:12px!important}
 body.site-sport.site-sport:not(.admin-sport) .rank-badge.rank-other {background:#354f40!important; color:#e3ece6!important; border-color:#9ab5a3!important; font-size:12px!important}
 body.site-sport.site-sport:not(.admin-sport) .badge.done {background:#354f40!important; color:#e3ece6!important; border-color:#9ab5a3!important}
-body.site-sport.site-sport:not(.admin-sport) :is(.bracket-team.win,.public-bracket-row.win) {background:#203c2a!important; color:#90f7bc!important}
-body.site-sport.site-sport:not(.admin-sport) #tourBracket .bracket-team.win {background:#203c2a!important; color:#90f7bc!important}
+
+
 
 /* Bracket motion uses only paint and transforms so slot geometry stays fixed. */
-.bracket-connectors {pointer-events:none!important;overflow:visible}
-.bracket-connector-glow,.bracket-connector-line {fill:none;stroke-dasharray:48 48;stroke-dashoffset:48;pointer-events:none}
-.bracket-connector-glow {stroke:#d9ff63;stroke-width:7;opacity:.15;filter:blur(2px)}
-.bracket-connector-line {stroke:#9ab5a3;stroke-width:2;opacity:.72}
-.bracket-connector-glow.is-advancing {opacity:.85;filter:drop-shadow(0 0 5px #d9ff63)}
-.bracket-connector-line.is-advancing {stroke:#d9ff63;opacity:1}
-.bracket-connector-glow.is-resetting,.bracket-connector-line.is-resetting {stroke:#ff8a78;opacity:.85}
-.bracket-team-slot[data-motion-state="advanced"] {outline:2px solid #d9ff63;outline-offset:1px;box-shadow:0 0 18px #d9ff6370}
-.bracket-team-slot[data-motion-state="reset"] {outline:2px solid #ff8a78;outline-offset:1px}
-@media (prefers-reduced-motion:reduce) {
-  .bracket-round-pro,.bracket-connectors,.bracket-team-slot {animation:none!important;transition:none!important}
-  .bracket-connector-glow,.bracket-connector-line {stroke-dashoffset:0!important;filter:none!important}
-}
-body.site-sport.site-sport:not(.admin-sport) :is(.bracket-team.win,.public-bracket-row.win) :is(b,span) {color:#90f7bc!important}
+
+
+
+
+
+
+
+
+
+
+
 /* ID rules supersede old home card rules that hardcode white and tiny labels. */
 body.site-sport.site-sport:not(.admin-sport) #publicTopPlayers .top-player-card {background:#2a4033!important; color:#f6fbf7!important; border-color:#7c9b87!important; border-radius:18px!important; min-height:80px!important; padding:12px!important}
 body.site-sport.site-sport:not(.admin-sport) #publicTopPlayers .top-player-copy b {font-size:14px!important; color:#f6fbf7!important}
@@ -494,7 +491,7 @@ html body.site-sport .footer-login{font-size:13px;color:inherit;opacity:.75;text
 /* Ranking tie notice replaces the podium when places 1-3 are level. */
 html body.site-sport .ranking-tie-note{grid-column:1/-1}
 /* Third-place playoff sits below the main bracket. */
-html body .bracket-third-place{margin-top:18px}
+
 /* Admin sidebar group headings. */
 html body.admin-sport .nav-group-label{margin:14px 12px 4px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 html body.admin-sport .nav-group-label:first-child{margin-top:4px}

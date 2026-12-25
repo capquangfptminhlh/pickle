@@ -226,7 +226,6 @@ body.arena-home-2026 #tournaments,
 body.arena-home-2026 #top-players,
 body.arena-home-2026 #live,
 body.arena-home-2026 #ranking,
-body.arena-home-2026 #bracket,
 body.arena-home-2026 #news{background:transparent!important;padding:25px 0!important}
 body.arena-home-2026 #tournaments{background:#fff!important;border-block:1px solid #e2eae5!important;padding:36px 0!important}
 body.arena-home-2026 .section-title{margin-bottom:19px!important}
@@ -503,7 +502,7 @@ html[data-theme="dark"]:root body.arena-home-2026.site-sport.site-sport.public-r
   html:root body.arena-home-2026.site-sport.site-sport.public-refresh:not(.admin-sport) #site-main>#top-players{order:4}
   html:root body.arena-home-2026.site-sport.site-sport.public-refresh:not(.admin-sport) #site-main>#live{order:5}
   html:root body.arena-home-2026.site-sport.site-sport.public-refresh:not(.admin-sport) #site-main>#ranking{order:6}
-  html:root body.arena-home-2026.site-sport.site-sport.public-refresh:not(.admin-sport) #site-main>#bracket{order:7}
+  
   html:root body.arena-home-2026.site-sport.site-sport.public-refresh:not(.admin-sport) #site-main>#news{order:8}
   html:root body.arena-home-2026.site-sport.site-sport.public-refresh:not(.admin-sport) #site-main>#sponsors{order:9}
   html:root body.arena-home-2026.site-sport.site-sport.public-refresh:not(.admin-sport) .desktop-app-hub{

@@ -47,7 +47,7 @@ async function harness(path){
  return {...f,page,context,errors,posts,holdNextState,emit,setWriteMode:value=>writeMode=value,close:async()=>{await context.close();f.db.close()}};
 }
 
-for(const [name,path,score] of [['referee','/referee.html?match=match','#refScoreA'],['TV board','/court-board.html?tournament=tour','.tv-score b:first-child'],['spectator','/match.html?id=match','#matchScoreA']]){
+for(const [name,path,score] of [['referee','/referee.html?match=match','#refScoreA'],['TV board','/court-board.html?tournament=tour','.tv-score .tv-score-side:first-child .tv-pt'],['spectator','/match.html?id=match','#matchScoreA']]){
  test(`${name} retains the newest score when an older state response arrives last`,async()=>{
   const h=await harness(path);try{
    assert.equal(await h.page.locator(score).innerText(),'1');const reads=await h.page.evaluate(()=>window.__stateReads),pending=h.holdNextState();

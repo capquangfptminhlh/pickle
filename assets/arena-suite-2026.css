@@ -86,7 +86,7 @@ body.arena-360.arena-public:not(.arena-home-2026) :where(.tournament-event-banne
 body.arena-360.arena-public:not(.arena-home-2026) .tournament-event-hero{
   gap:clamp(14px,3vw,35px)!important
 }
-body.arena-360.arena-public:not(.arena-home-2026) :is(.standings-row,.bracket-match,.bracket-plan-match,.live-match-card){
+body.arena-360.arena-public:not(.arena-home-2026) :is(.standings-row,.live-match-card){
   overflow-wrap:anywhere
 }
 

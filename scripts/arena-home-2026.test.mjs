@@ -7,7 +7,7 @@ const css=readFileSync(new URL("../assets/arena-home-2026.css",import.meta.url),
 
 test("Arena homepage stylesheet is actually linked after the legacy layers",()=>{
   assert.match(html,/body class="[^"]*\barena-home-2026\b/);
-  const newCss=html.indexOf('assets/arena-home-2026.css?v=1');
+  const newCss=html.indexOf('assets/arena-home-2026.css?v=2');
   const oldCss=html.indexOf('assets/public-refresh.css?v=2');
   assert.ok(newCss>oldCss,"arena design must win over old public CSS");
   assert.match(css,/\.desktop-hero-card/);

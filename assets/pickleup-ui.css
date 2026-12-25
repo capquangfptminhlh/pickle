@@ -17,7 +17,7 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
 .btn{min-height:44px!important;padding:0 17px!important;border-radius:13px!important;font-size:13px!important}.btn.primary{background:var(--pu-dark)!important}
 .eyebrow,.app-section-head span,.ranking-app-title>div>span{font-size:10px!important;letter-spacing:.1em!important;font-weight:900!important;color:var(--pu-green)!important}
 .public-section{padding:56px 0!important}.section-title{margin-bottom:22px!important}.section-title h2,.app-section-head h2{font-size:32px!important;line-height:1.05!important;letter-spacing:-.045em!important}.section-title p{font-size:13px!important}
-.panel,.kpi,.metric-card,.tour-card,.public-match,.public-standings,.public-bracket-card,.top-player-card,.news-card,.ranking-list-card,.ranking-search-panel{border:1px solid var(--pu-line)!important;box-shadow:var(--pu-shadow)!important}
+.panel,.kpi,.metric-card,.tour-card,.public-match,.public-standings,.top-player-card,.news-card,.ranking-list-card,.ranking-search-panel{border:1px solid var(--pu-line)!important;box-shadow:var(--pu-shadow)!important}
 .field{font-size:12px!important;gap:8px!important}.field input,.field select,.field textarea,.filters input,.filters select{min-height:46px!important;border-radius:13px!important;background:#fbfcfb!important;font-size:14px!important}
 .public-footer{font-size:12px!important}
 .ranking-app-main,.tournament-app-main{min-height:calc(100vh - 72px)}
@@ -186,7 +186,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 .section-title p,.panel-head p,.module-toolbar p{color:var(--pu-muted)!important}
 
 /* Shared cards */
-.panel,.kpi,.metric-card,.tour-card,.public-match,.public-standings,.public-bracket-card,
+.panel,.kpi,.metric-card,.tour-card,.public-match,.public-standings,
 .top-player-card,.news-card,.ranking-list-card,.ranking-search-panel,.club-card,.booking-card,
 .sponsor-card,.content-card,.player-stat,.player-match,.checkin-card{
   border:1px solid var(--pu-line)!important;
@@ -423,30 +423,15 @@ dialog::backdrop{background:rgba(8,18,12,.5)!important;backdrop-filter:blur(4px)
 .app-count-pill{border:1px solid var(--pu-line)!important;background:#fff!important}
 
 /* Bracket — one row, clean horizontal navigation */
-.bracket,.public-bracket{
-  display:flex!important;
-  align-items:flex-start!important;
-  gap:28px!important;
-  width:100%!important;
-  max-width:100%!important;
-  overflow-x:auto!important;
-  overflow-y:visible!important;
-  padding:12px 8px 20px!important;
-  scroll-snap-type:x proximity!important;
-  scroll-padding-inline:8px;
-  overscroll-behavior-x:contain;
-  -webkit-overflow-scrolling:touch;
-  scrollbar-width:thin;
-  scrollbar-color:#b8c8bf transparent;
-}
-.bracket::-webkit-scrollbar,.public-bracket::-webkit-scrollbar{height:7px}
-.bracket::-webkit-scrollbar-thumb,.public-bracket::-webkit-scrollbar-thumb{background:#bdcbc3;border-radius:99px}
-.round,.public-round{
+
+
+
+.public-round{
   flex:0 0 250px!important;
   min-width:250px!important;
   scroll-snap-align:start!important;
 }
-.round>h3,.public-round>h3{
+.public-round>h3{
   min-height:32px!important;
   display:flex!important;
   align-items:center!important;
@@ -458,47 +443,19 @@ dialog::backdrop{background:rgba(8,18,12,.5)!important;backdrop-filter:blur(4px)
   letter-spacing:.08em!important;
   text-transform:uppercase!important;
 }
-.final-cup{
-  width:27px;height:27px;display:inline-grid!important;place-items:center;
-  border-radius:9px;background:#fff7d9;border:1px solid #f2df98;font-size:14px!important;
-}
-.bracket-match-wrap{position:relative!important;margin-bottom:12px!important}
-.bracket-match{
-  position:relative!important;
-  margin:0!important;
-  padding:10px!important;
-  border:1px solid var(--pu-line)!important;
-  border-radius:14px!important;
-  background:#fff!important;
-  box-shadow:0 5px 16px rgba(18,32,25,.045)!important;
-}
-.bracket-match:hover{border-color:#c4d3ca!important;box-shadow:0 8px 22px rgba(18,32,25,.07)!important}
-.bracket-match.is-live{border-color:#a8dbc2!important;box-shadow:0 0 0 3px rgba(8,122,76,.055),0 8px 22px rgba(18,32,25,.07)!important}
-.bracket-match-meta{color:#7b8780!important}
-.bracket-match-meta b{font-size:8px!important}
-.bracket-team{min-height:35px!important;padding:8px!important;border-radius:9px!important}
-.bracket-team+.bracket-team{margin-top:3px!important}
-.bracket-team.win{background:#edf8f2!important;color:#08734a!important}
-.bracket-round-pro:not(:last-child) .bracket-match-wrap:after{
-  content:"";
-  position:absolute;
-  right:-29px;
-  top:50%;
-  width:29px;
-  height:1px;
-  background:#9fcbb7;
-  opacity:.85;
-  pointer-events:none;
-}
-.bracket-plan-note{
-  margin:4px 8px 0!important;
-  padding:10px 12px!important;
-  border:1px solid #d9e8df!important;
-  border-radius:12px!important;
-  background:#f5fbf7!important;
-  color:#5b7165!important;
-}
-.bracket-section-title{margin:18px 8px 8px!important}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Ranking / player */
 .ranking-app-title h1{font-weight:950!important}
@@ -651,18 +608,11 @@ dialog::backdrop{background:rgba(8,18,12,.5)!important;backdrop-filter:blur(4px)
   }
   .tournament-tabs a{min-width:104px!important;font-size:9px!important;padding:0 10px!important}
 
-  .bracket,.public-bracket{
-    gap:18px!important;
-    margin:0 -12px!important;
-    width:calc(100% + 24px)!important;
-    max-width:none!important;
-    padding:10px 12px 18px!important;
-    scroll-snap-type:x mandatory!important;
-  }
-  .round,.public-round{flex-basis:236px!important;min-width:236px!important}
-  .bracket-round-pro:not(:last-child) .bracket-match-wrap:after{right:-19px!important;width:19px!important}
-  .bracket-match{border-radius:13px!important}
-  .final-cup{width:26px;height:26px}
+  
+  .public-round{flex-basis:236px!important;min-width:236px!important}
+  
+  
+  
 
   .player-hero{
     width:calc(100% - 24px)!important;
@@ -692,7 +642,7 @@ dialog::backdrop{background:rgba(8,18,12,.5)!important;backdrop-filter:blur(4px)
   .admin-quick-grid{grid-template-columns:1fr 1fr!important}
   .kpis,.module-metrics{grid-template-columns:1fr 1fr!important}
   .home-screen .mobile-dashboard-head h1{font-size:26px!important}
-  .round,.public-round{flex-basis:224px!important;min-width:224px!important}
+  .public-round{flex-basis:224px!important;min-width:224px!important}
 }
 
 

@@ -64,7 +64,7 @@ html[data-theme="light"] body.admin-sport :is(.field input,.filters input,.field
 }
 
 /* Dashboard and reusable data surfaces. */
-html[data-theme="light"] body.admin-sport :is(.panel,.kpi,.metric-card,.tour-card,.match-card,.bracket-match,.club-card,.booking-card,.sponsor-card,.content-card,.account-owner,.tournament-ops-card) {
+html[data-theme="light"] body.admin-sport :is(.panel,.kpi,.metric-card,.tour-card,.match-card,.club-card,.booking-card,.sponsor-card,.content-card,.account-owner,.tournament-ops-card) {
   background:var(--surface)!important; color:var(--text)!important; border-color:var(--line)!important;
 }
 html[data-theme="light"] body.admin-sport :is(.club-home-hero,.club-home-actions button,.club-home-metrics article,.admin-app-hero,.admin-quick-grid button) {
@@ -86,7 +86,7 @@ html[data-theme="light"] body.admin-sport :is(.security-note,.role-help span,.sp
 }
 html[data-theme="light"] body.admin-sport :is(.role-help span,.role-help b,.security-note b) { font-size:12px!important; }
 html[data-theme="light"] body.admin-sport :is(.role-help b,.security-note b) { color:var(--text)!important; }
-html[data-theme="light"] body.admin-sport :is(.empty,.module-empty,.bracket-plan-note,.bracket-plan-empty,.csv-preview,.csv-preview-row,.csv-preview-head) {
+html[data-theme="light"] body.admin-sport :is(.empty,.module-empty,.csv-preview,.csv-preview-row,.csv-preview-head) {
   background:var(--surface-2)!important; color:var(--muted)!important; border-color:var(--line)!important;
 }
 html[data-theme="light"] body.admin-sport :is(.toast,.pwa-toast) { background:var(--surface)!important; color:var(--text)!important; }
@@ -130,7 +130,7 @@ html[data-theme="light"] body.admin-sport .standing-row { color:var(--text); bor
 html[data-theme="light"] body.admin-sport .standing-row.head { color:var(--muted); }
 html[data-theme="light"] body.admin-sport .standing-row.qualify-rank-1 { border-left-color:#a87908!important; }
 html[data-theme="light"] body.admin-sport .standing-row.qualify-rank-2 { border-left-color:#4169ac!important; }
-html[data-theme="light"] body.admin-sport .bracket-team.win { background:#e4f2e8!important; color:#07522f!important; }
+
 html[data-theme="light"] body.admin-sport .qualify-status { color:#07522f; }
 html[data-theme="light"] body.admin-sport .rank-badge.rank-other { background:var(--surface-2); color:var(--muted); }
 

@@ -42,9 +42,12 @@ Mọi trang gốc đã nạp thêm `design-system.css` (lớp `ds-*`, không xun
 - Sau: `ui-artifacts/redesign/after/` (chưa có).
 
 ## Test đã sửa vì ghim hình thức cũ
+- `registry-network-ui.test.mjs`: selector số điểm bảng gọi sân `.tv-score b:first-child` → `.tv-score .tv-score-side:first-child .tv-pt` (mỗi bên nay có `<span class="tv-score-side"><b class="tv-pt">`, ghim cấu trúc cũ).
+- `arena-360.test.mjs`, `pwa-ios-safe-area.test.mjs`, `registry-motion-runtime.test.mjs`: chỉ số phiên bản `?v=` (arena-suite 1→2, site-sport 10→11, admin-sport 7→8, bracket-motion 2→3).
 - `registry-motion-runtime.test.mjs`: số phiên bản `ui-motion.js?v=` 36→37 (chỉ là số phiên bản, ghim cache SW; đổi vì `ui-motion.js` không còn tự dựng thanh dưới thứ hai).
 
 ## Test mới
+- `bracket-ui.test.mjs`: sơ đồ nhánh 4/8/16 đội + bye: đường nối mỗi trận (trừ chung kết), cột theo vòng, đội thắng nền nhấn, trận live viền đỏ + nhãn LIVE, nhãn chờ không xanh dương, 390px cuộn ngang có scroll-snap và trang không tràn, tự cuộn tới vòng đang đá, reduced-motion.
 - `registry-one-dock.test.mjs`: ở 390px mỗi trang công khai (/, tournament, ranking, player, about) chỉ có đúng một thanh dưới trong DOM và hiển thị.
 
 ## File CSS đã xoá
@@ -57,3 +60,7 @@ Xem `.agent/PROGRESS.md`.
 - `assets/court-camera.js` (v=2): thuộc tính `data-camera-overlay` (JSON) dựng bảng tỉ số góc dưới trái + nhãn LIVE/tên sân góc trên + nút toàn màn hình; chỉ cập nhật chữ, không tạo lại iframe/video. `data-camera-empty` → khung gọn "Sân này chưa có camera". `match-live.js` (v=8) đặt các thuộc tính này; trận treo/đã xong không có LIVE.
 - Test mới: `scripts/camera-overlay.test.mjs` (đếm lần tạo iframe, tick chỉ số đổi, không LIVE khi tạm dừng, khung trống).
 - Test đã sửa vì ghim hình thức cũ: `scripts/registry-camera-ui.mjs` — sân không có camera trước đây ẩn hẳn `#matchCamera`; nay hiện khung trống gọn theo ticket.
+
+## Sơ đồ nhánh đấu (run 6)
+- CSS mới ở cuối `assets/design-system.css` (khối “Sơ đồ nhánh đấu”), áp lên DOM hiện có của `bracket-ui.js` (không đổi class/data-*). Đường nối vẫn do `bracket-motion.js` vẽ SVG; nay nét liền `--ink-3`, hiện dần bằng opacity. `bracket-motion.js` v=3 thêm `centerLiveRound` (cuộn ngang trong sơ đồ tới vòng đang đá, một lần).
+- Đã gỡ khỏi CSS cũ (public, site-light, site-sport, pickleup-ui, styles, admin-sport, home-mobile, arena-*) mọi luật chọn `bracket*`, `.round`, `.final-cup`, `*-champion`, `is-final-round` (kể cả phần tử trong `:is()`), để không phải thắng bằng !important. Công cụ: `scratch/prune2.mjs` (không commit).

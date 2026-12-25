@@ -38,12 +38,12 @@
 .public-team-row:last-child{border-bottom:0}
 .public-team-row b:last-child{font-size:20px}
 .public-standings{padding:14px;border-radius:20px}
-.public-bracket{display:flex;gap:18px;overflow:auto;padding-bottom:8px}
+
 .public-round{min-width:220px}
 .public-round>small{display:block;margin-bottom:8px;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.07em}
-.public-bracket-card{padding:9px;margin-bottom:10px;border-radius:15px}
-.public-bracket-row{display:flex;justify-content:space-between;padding:7px;border-radius:9px;font-size:10px}
-.public-bracket-row.win{background:#e9f8ef;color:#0b7b50;font-weight:850}
+
+
+
 .top-player-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .top-player-card{display:block;padding:14px;border:1px solid var(--line);border-radius:20px;background:#fff;text-decoration:none;box-shadow:0 8px 24px rgba(18,33,25,.04)}
 .top-player-rank{color:var(--muted);font-size:9px;font-weight:900}
@@ -125,7 +125,7 @@
   .section-title{align-items:center;margin-bottom:13px}.section-title h2{font-size:22px}.section-title p{display:none}
   .public-match-grid,.page-grid,.news-grid,.top-player-grid{grid-template-columns:1fr;gap:8px}
   .public-match,.public-standings,.tour-card,.top-player-card,.news-card{border-radius:19px}
-  .public-bracket{margin:0 -12px;padding:0 12px 8px;scroll-snap-type:x mandatory}.public-round{scroll-snap-align:start}
+  .public-round{scroll-snap-align:start}
   .public-footer{display:none}
   .public-mobile-dock{position:fixed;display:flex;left:10px;right:10px;bottom:max(8px,var(--safe-bottom));height:66px;z-index:70;padding:5px;border:1px solid #e1e5e3;border-radius:22px;background:rgba(255,255,255,.95);backdrop-filter:blur(22px);box-shadow:0 18px 45px rgba(8,19,12,.15)}
   .public-mobile-dock a{flex:1;display:grid;place-items:center;gap:2px;border-radius:17px;color:#89928d;text-decoration:none;font-size:8px;font-weight:850;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -251,7 +251,7 @@
   .news-card img{height:118px}
   .news-card h3{color:#17241d}.news-card p{color:#7b8880}
 
-  .public-standings,.public-bracket-card{background:#fff;border:0;box-shadow:0 8px 24px rgba(17,45,30,.05)}
+  .public-standings{background:#fff;border:0;box-shadow:0 8px 24px rgba(17,45,30,.05)}
   .public-mobile-dock{
     background:rgba(255,255,255,.96);border:1px solid #e7ece9;
     box-shadow:0 18px 44px rgba(17,45,30,.14)
@@ -459,7 +459,7 @@ radial-gradient(circle at 50% 86%,#0c6e49 0 3px,transparent 4px)}
 .community-welcome-art b{position:absolute;right:0;bottom:0;z-index:2;font-size:62px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.2));transform:rotate(-12deg)}
 
 .community-public .app-empty-card,.community-public .featured-empty{border:1px solid #e8eeea;background:linear-gradient(145deg,#ffffff,#f7faf8);box-shadow:0 7px 20px rgba(17,42,29,.035)}
-.community-public #publicBracket>.empty,.community-public #publicBracket>.app-empty-card{margin:0}
+
 
 @media(max-width:760px){
   .community-welcome-card{grid-template-columns:minmax(0,1fr) 88px;gap:8px;margin-top:8px;padding:18px 16px;min-height:182px;border-radius:24px}
@@ -520,20 +520,7 @@ radial-gradient(circle at 46% 92%,#0b714a 0 3px,transparent 4px)}
 
 
 /* Normalize empty bracket states with the rest of the app */
-.community-public #publicBracket>.empty,
-.community-public #tourBracket>.empty{
-  min-height:104px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:18px;
-  border:1px solid #e8eeea;
-  border-radius:20px;
-  background:linear-gradient(145deg,#fff,#f7faf8);
-  color:#78847c;
-  font-size:10px;
-  box-shadow:0 7px 20px rgba(17,42,29,.035);
-}
+
 
 
 /* Tournament Network home — generated visuals only, no fake event photography */
@@ -626,7 +613,7 @@ radial-gradient(circle at 46% 92%,#0b714a 0 3px,transparent 4px)}
   .public-team-row b{font-size:15px}
   .public-team-row b:last-child{font-size:25px}
   .public-standings{padding:18px}
-  .public-bracket-row{padding:10px;font-size:13px}
+  
   .public-round>small{font-size:11px}
   .top-player-grid{gap:14px}
   .top-player-card{padding:18px}
@@ -1242,15 +1229,15 @@ radial-gradient(circle at 46% 92%,#0b714a 0 3px,transparent 4px)}
 @media(max-width:760px){.tournament-hero-actions{display:grid;grid-template-columns:1fr 1fr}.tournament-hero-actions a{justify-content:center;text-align:center}.tournament-hero-actions a:last-child{grid-column:1/-1}}
 
 /* BRACKET PLAN V26 */
-.bracket-plan-wrap{margin-top:8px}.bracket-plan{min-width:max-content}
-.bracket-plan-match{opacity:1!important;border-style:dashed!important}
-.bracket-plan-match .bracket-team{background:#fbfdfc}
-.bracket-plan-note{margin-top:12px;padding:11px 13px;border-radius:12px;background:#eff8f3;color:#35614c;font-size:10px;font-weight:800;line-height:1.45}
-.bracket-plan-empty{display:grid;gap:5px;padding:20px;border:1px dashed #cfdad4;border-radius:18px;background:#fbfdfc}
-.bracket-plan-empty b{font-size:14px}.bracket-plan-empty span{font-size:11px;color:#74827a}
+
+
+
+
+
+
 #knockout .app-section-head h2:after{content:" • đến Chung kết";color:#0c8154}
-.tournament-bracket-help{margin:0 0 12px;color:#6e7e75;font-size:11px;font-weight:700}
-@media(max-width:760px){#tourBracket{overflow-x:auto;padding-bottom:8px}.bracket-plan-note{font-size:9px}}
+
+
 
 /* TOURNAMENT BRACKET + COURTBOARD V29 */
 .tournament-focus-tabs{grid-template-columns:repeat(4,1fr)!important;background:rgba(5,28,20,.94)!important;border-color:rgba(62,255,174,.2)!important;box-shadow:0 14px 36px rgba(0,38,24,.16)!important}
@@ -1263,25 +1250,25 @@ linear-gradient(145deg,#06251b,#073629 58%,#051c16);color:#fff;border:1px solid 
 #knockout .public-container:before{content:"";position:absolute;inset:-40% -10%;background:linear-gradient(110deg,transparent 36%,rgba(94,255,180,.08) 49%,transparent 62%);animation:neonSweep 6s linear infinite;pointer-events:none}
 #knockout .app-section-head{position:relative;z-index:2;margin-bottom:4px}
 #knockout .app-section-head span{color:#78ffb6!important}#knockout .app-section-head h2{color:#fff!important;font-size:26px!important}
-#knockout .tournament-bracket-help{position:relative;z-index:2;color:#98b9aa!important;margin-bottom:14px!important}
-#tourBracket{position:relative;z-index:2;overflow-x:auto;padding:8px 4px 16px;scroll-snap-type:x proximity;scrollbar-color:#19d982 #09291f}
-#tourBracket .bracket{display:flex;align-items:stretch;gap:42px;min-width:max-content;padding:8px 16px 12px 4px}
-#tourBracket .bracket-round-pro{position:relative;display:flex;flex-direction:column;justify-content:space-around;min-width:222px;scroll-snap-align:start}
-#tourBracket .bracket-round-pro>h3{position:sticky;top:0;z-index:6;margin:0 0 14px;padding:9px 12px;border-radius:12px;background:linear-gradient(135deg,#0b7750,#0aa169);color:#fff;text-align:center;font-size:11px;letter-spacing:.04em;box-shadow:0 8px 20px rgba(0,0,0,.18)}
-#tourBracket .bracket-round-pro:last-child>h3{background:linear-gradient(135deg,#c97700,#ff9d00);color:#fff5d9}
-#tourBracket .bracket-match-wrap{position:relative;margin:8px 0;animation:bracketCardIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--bracket-delay)}
-#tourBracket .bracket-match-wrap:after{content:"";position:absolute;right:-43px;top:50%;width:43px;height:2px;background:linear-gradient(90deg,#2df39a,#40ffc4);box-shadow:0 0 9px #28ee96;animation:connectorFlow 1.8s ease-in-out infinite}
-#tourBracket .bracket-round-pro:last-child .bracket-match-wrap:after{display:none}
-#tourBracket .bracket-match-pro{position:relative;min-height:98px;padding:9px!important;border:1px solid rgba(128,255,197,.28)!important;border-radius:14px!important;background:linear-gradient(155deg,rgba(255,255,255,.96),rgba(226,255,242,.92))!important;color:#10251c!important;box-shadow:0 10px 24px rgba(0,0,0,.18),0 0 0 1px rgba(30,255,154,.04)!important;overflow:hidden;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
-#tourBracket .bracket-match-pro:hover{transform:translateY(-3px) scale(1.01);border-color:#4dffae!important;box-shadow:0 14px 34px rgba(0,0,0,.24),0 0 24px rgba(54,255,168,.16)!important}
-#tourBracket .bracket-match-pro.is-live{border-color:#ff8a3d!important;box-shadow:0 0 0 1px rgba(255,117,26,.18),0 0 26px rgba(255,117,26,.2)!important}
-#tourBracket .bracket-match-meta{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px!important;color:#72837a!important;font-size:8px!important}
-#tourBracket .bracket-match-meta b{font-size:7px;padding:4px 6px;border-radius:999px;background:#e7f7ee;color:#0a7a4d;letter-spacing:.05em}
-#tourBracket .is-live .bracket-match-meta b{background:#ffede1;color:#f15c00;animation:livePulse 1.2s ease-in-out infinite}
-#tourBracket .bracket-team{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important;align-items:center!important;padding:8px!important;border-top:1px solid rgba(12,72,47,.08)!important;background:transparent!important;font-size:10px!important}
-#tourBracket .bracket-team.win{background:linear-gradient(90deg,#e5fff0,#f7fffa)!important;color:#08764b!important;font-weight:950!important}
-#tourBracket .bracket-team b{font-size:14px!important}
-#tourBracket .public-champion{margin-top:14px;border-color:#ffbd31!important;background:linear-gradient(135deg,#3d2a00,#7a4f00)!important;color:#fff!important;box-shadow:0 0 28px rgba(255,176,28,.22)!important}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #schedule{padding-top:34px}
 #schedule .public-container{padding:20px;border-radius:28px;background:linear-gradient(145deg,#061d17,#082b21);color:#fff;border:1px solid rgba(55,255,170,.28);box-shadow:0 20px 50px rgba(0,48,31,.17)}
 #schedule .app-section-head span{color:#78ffb6!important}#schedule .app-section-head h2{color:#fff!important}
@@ -1314,13 +1301,13 @@ linear-gradient(145deg,#06251b,#073629 58%,#051c16);color:#fff;border:1px solid 
 @media(max-width:760px){
  .tournament-focus-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;overflow:visible!important}.tournament-focus-tabs a{min-width:0!important;flex:auto!important}
  #knockout .public-container,#schedule .public-container{width:calc(100% - 20px);padding:14px;border-radius:22px}
- #tourBracket{margin:0 -4px}.court-board-grid{grid-template-columns:repeat(4,82vw);gap:10px}
- #tourBracket .bracket{gap:34px}.court-board{min-width:82vw}
- #tourBracket .bracket-round-pro{min-width:198px}
- #tourBracket .bracket-match-wrap:after{right:-35px;width:35px}
+ .court-board-grid{grid-template-columns:repeat(4,82vw);gap:10px}
+ .court-board{min-width:82vw}
+ 
+ 
 }
 @media(prefers-reduced-motion:reduce){
- #knockout .public-container:before,.bracket-match-wrap,.court-board,.court-match-card,.live-dot,.bracket-match-meta b,.bracket-match-wrap:after{animation:none!important}
+ #knockout .public-container:before,.court-board,.court-match-card,.live-dot{animation:none!important}
 }
 
 /* TOURNAMENT MOBILE SCROLL SAFETY V30 */
@@ -1329,7 +1316,7 @@ body.tournament-app-page{position:static!important;height:auto!important;min-hei
 body.tournament-app-page.route-leaving{overflow-y:visible!important}
 .tournament-app-page .tournament-app-main{height:auto!important;min-height:100vh!important;overflow:visible!important}
 .tournament-app-page #knockout,.tournament-app-page #schedule,.tournament-app-page #participants,.tournament-app-page #standings{height:auto!important;max-height:none!important}
-.tournament-app-page #tourBracket,.tournament-app-page .court-board-grid{
+.tournament-app-page .court-board-grid{
   max-height:none!important;
   overflow-x:auto!important;
   overflow-y:hidden!important;
@@ -1338,7 +1325,7 @@ body.tournament-app-page.route-leaving{overflow-y:visible!important}
   -webkit-overflow-scrolling:touch!important;
   touch-action:pan-x pan-y!important;
 }
-.tournament-app-page #tourBracket .bracket,.tournament-app-page .court-board-grid>*{touch-action:pan-x pan-y!important}
+.tournament-app-page .court-board-grid>*{touch-action:pan-x pan-y!important}
 @media(max-width:760px){
   body.tournament-app-page{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
   .tournament-app-page .public-section{contain:none!important}
@@ -1414,8 +1401,7 @@ body.public-body main{height:auto!important;max-height:none!important;overflow:v
     margin-left:auto!important;
     margin-right:auto!important;
   }
-  body.public-body .public-bracket,
-  body.public-body #tourBracket,
+  
   body.public-body .court-board-grid,
   body.public-body .community-chips,
   body.public-body .ranking-tabs{
@@ -1433,63 +1419,17 @@ body.public-body main{height:auto!important;max-height:none!important;overflow:v
 }
 
 /* BRACKET CAROUSEL + ONE-ROW GROUPS V33 */
-#tourBracket{
-  position:relative;
-  overflow-x:auto!important;
-  overflow-y:hidden!important;
-  scroll-snap-type:x mandatory!important;
-  scroll-padding-inline:12px;
-  padding:8px 2px 14px!important;
-  scrollbar-width:none;
-  touch-action:pan-x pan-y!important;
-  -webkit-overflow-scrolling:touch!important;
-}
-#tourBracket::-webkit-scrollbar,
+
+
 #tourTeams::-webkit-scrollbar,
 #tourStandings::-webkit-scrollbar{display:none}
-#tourBracket .bracket-tree,
-#tourBracket .bracket-plan{
-  display:flex!important;
-  flex-wrap:nowrap!important;
-  align-items:stretch!important;
-  gap:18px!important;
-  width:max-content!important;
-  min-width:max-content!important;
-  padding:4px 10px 8px 2px!important;
-}
-#tourBracket .bracket-round-pro{
-  flex:0 0 260px!important;
-  min-width:260px!important;
-  max-width:260px!important;
-  scroll-snap-align:start!important;
-  scroll-snap-stop:always!important;
-}
-#tourBracket .bracket-round-pro>h3{
-  position:relative!important;
-  top:auto!important;
-  margin-bottom:10px!important;
-}
-#tourBracket .bracket-match-wrap{margin:7px 0!important}
-#tourBracket .bracket-match-wrap:after{right:-19px!important;width:19px!important}
-.tournament-bracket-help{
-  display:flex!important;
-  align-items:center!important;
-  justify-content:space-between!important;
-  gap:10px!important;
-}
-.tournament-bracket-help:after{
-  content:"Vuốt ngang →";
-  flex:0 0 auto;
-  padding:6px 9px;
-  border-radius:999px;
-  background:rgba(120,255,182,.12);
-  border:1px solid rgba(120,255,182,.24);
-  color:#8dffc1;
-  font-size:9px;
-  font-weight:950;
-  letter-spacing:.02em;
-  animation:swipeHint 1.6s ease-in-out infinite;
-}
+
+
+
+
+
+
+
 #tourTeams.tournament-team-grid{
   display:grid!important;
   grid-template-columns:1fr!important;
@@ -1518,15 +1458,10 @@ body.public-body main{height:auto!important;max-height:none!important;overflow:v
 }
 @keyframes swipeHint{0%,100%{transform:translateX(0);opacity:.72}50%{transform:translateX(4px);opacity:1}}
 @media(max-width:760px){
-  #tourBracket{margin:0!important;padding-left:0!important;padding-right:0!important}
-  #tourBracket .bracket-tree,
-  #tourBracket .bracket-plan{gap:12px!important;padding-right:24px!important}
-  #tourBracket .bracket-round-pro{
-    flex-basis:min(78vw,278px)!important;
-    min-width:min(78vw,278px)!important;
-    max-width:min(78vw,278px)!important;
-  }
-  #tourBracket .bracket-match-wrap:after{right:-13px!important;width:13px!important}
+  
+  
+  
+  
   #tourTeams.tournament-team-grid{
     display:flex!important;
     flex-wrap:nowrap!important;
@@ -1571,38 +1506,33 @@ body.public-body main{height:auto!important;max-height:none!important;overflow:v
     scroll-snap-align:start!important;
     scroll-snap-stop:always!important;
   }
-  .tournament-bracket-help{font-size:10px!important}
-  .tournament-bracket-help:after{font-size:8px;padding:5px 8px}
+  
+  
 }
 
 /* MOCKUP BRACKET POLISH V34 */
-#tourBracket .bracket-tree,#tourBracket .bracket-plan{position:relative!important;isolation:isolate}
-#tourBracket .bracket-connectors{position:absolute;inset:0;z-index:0;overflow:visible;pointer-events:none}
-#tourBracket .bracket-connector-glow,
-#tourBracket .bracket-connector-line{fill:none;stroke-linecap:round;stroke-linejoin:round}
-#tourBracket .bracket-connector-glow{stroke:#51ffb8;stroke-width:7;opacity:.14;filter:drop-shadow(0 0 7px rgba(81,255,184,.9))}
-#tourBracket .bracket-connector-line{stroke:#6fffc2;stroke-width:2.25;opacity:.95;filter:drop-shadow(0 0 3px rgba(72,255,174,.85));stroke-dasharray:8 8;animation:bracketLineFlow 1.8s linear infinite}
-#tourBracket .bracket-round-pro{position:relative;z-index:2}
-#tourBracket .bracket-match-wrap:after{display:none!important}
-#tourBracket .bracket-round-pro>h3{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:42px!important;border:1px solid rgba(104,255,185,.35)!important;background:linear-gradient(180deg,rgba(22,142,91,.9),rgba(10,101,68,.88))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 22px rgba(0,0,0,.16)!important}
-#tourBracket .bracket-round-pro.is-final-round>h3{background:linear-gradient(135deg,#6c4b00,#c38a13 55%,#ffcf4c)!important;border-color:#ffd85c!important;color:#fff8d9!important;box-shadow:0 0 0 1px rgba(255,220,112,.18),0 0 26px rgba(255,190,38,.32)!important}
-#tourBracket .final-cup{display:inline-grid!important;place-items:center!important;width:28px;height:28px;border-radius:50%;background:rgba(255,247,206,.14);font-size:19px;filter:drop-shadow(0 0 6px rgba(255,218,83,.8));animation:cupFloat 1.9s ease-in-out infinite}
-#tourBracket .is-final-round .bracket-match-pro{border-color:#f5cd67!important;background:linear-gradient(155deg,#fffdf2,#fff3c2)!important;box-shadow:0 12px 30px rgba(104,72,0,.2),0 0 24px rgba(255,207,65,.17)!important}
-#tourBracket .is-final-round .bracket-match-pro:before{content:"♛";position:absolute;right:12px;top:7px;color:#d59a11;font-size:17px;opacity:.55}
-#tourBracket .is-final-round .bracket-match-meta b{background:#fff0b9!important;color:#9a6c00!important}
-#tourBracket .bracket-match-pro{transition:transform .2s ease,box-shadow .2s ease!important}
-#tourBracket .bracket-match-pro:active{transform:scale(.985)!important}
-#tourBracket .bracket-team{min-height:34px!important}
-#tourBracket .bracket-plan-match .bracket-team span{color:#53655c!important}
-#tourBracket .bracket-round-pro:not(:first-child){padding-top:0!important}
-#tourBracket .bracket-plan-note{position:relative;z-index:3}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @keyframes bracketLineFlow{to{stroke-dashoffset:-32}}
 @keyframes cupFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-2px) rotate(2deg)}}
-@media(max-width:760px){
-  #tourBracket .bracket-round-pro{flex-basis:min(82vw,292px)!important;min-width:min(82vw,292px)!important;max-width:min(82vw,292px)!important}
-  #tourBracket .bracket-match-pro{border-radius:16px!important}
-  #tourBracket .bracket-round-pro>h3{min-height:40px!important;border-radius:13px!important}
-}
+
 
 /* COURT COUNT V35 */
 .court-empty-slot{min-height:132px;display:grid;place-items:center;align-content:center;gap:5px;padding:18px;text-align:center;color:#92aa9f}

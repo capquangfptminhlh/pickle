@@ -16,7 +16,7 @@ test("Every primary PickleUp route loads the unified Arena UI stylesheet",()=>{
   for(const file of routes){
     const html=read(file);
     assert.match(html,/<body[^>]*\barena-360\b/,file+" missing body scope");
-    assert.match(html,/assets\/arena-suite-2026\.css\?v=1/,file+" missing shipped stylesheet");
+    assert.match(html,/assets\/arena-suite-2026\.css\?v=2/,file+" missing shipped stylesheet");
     assert.ok(html.indexOf("assets/arena-suite-2026.css")<html.indexOf("</head>"),file+" stylesheet not loaded in head");
     assert.match(html,/<meta[^>]+name="viewport"/,file+" missing mobile viewport");
     assert.match(html,/<html[^>]+lang="vi"/,file+" missing Vietnamese language");

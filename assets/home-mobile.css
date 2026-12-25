@@ -164,7 +164,7 @@
   }
   .home-screen #publicMatches .empty:before{content:"";width:7px!important;height:7px!important;flex:0 0 7px!important;margin-right:9px!important;border-radius:50%!important;background:#22c979!important;box-shadow:0 0 0 5px rgba(34,201,121,.08)!important}
 
-  .home-screen #ranking,.home-screen #bracket,.home-screen #sponsors{display:none!important}
+  .home-screen #ranking,.home-screen #sponsors{display:none!important}
   .home-screen #news{padding-bottom:20px!important}
   .home-screen .news-grid{display:grid!important;grid-template-columns:1fr!important;gap:7px!important;overflow:visible!important;margin:0!important;padding:0!important}
   .home-screen .news-card{min-width:0!important;border:1px solid var(--line)!important;border-radius:14px!important;background:#fff!important;box-shadow:none!important}

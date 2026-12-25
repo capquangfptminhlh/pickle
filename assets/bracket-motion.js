@@ -142,6 +142,19 @@
     });
   }
 
+  // Mobile: bring the round that is being played into view (horizontal scroll of the tree only, never the page).
+  function centerLiveRound(root) {
+    root.querySelectorAll(".bracket-tree").forEach(tree => {
+      if (tree.dataset.liveCentered || tree.scrollWidth <= tree.clientWidth + 2) return;
+      const live = tree.querySelector(".bracket-match.is-live");
+      if (!live) return;
+      tree.dataset.liveCentered = "1";
+      const round = live.closest(".bracket-round-pro") || live;
+      const target = round.offsetLeft - (tree.clientWidth - round.offsetWidth) / 2;
+      tree.scrollLeft = Math.max(0, target);
+    });
+  }
+
   function reconcile(root, { forceConnectors = false } = {}) {
     if (!root?.querySelectorAll) return;
     const current = snapshot(root);
@@ -149,12 +162,14 @@
     if (!previous) {
       snapshots.set(root, current);
       drawConnectors(root, forceConnectors);
+      centerLiveRound(root);
       entrance(root);
       return;
     }
     if (!previous.matches.size && !previous.teams.size) {
       snapshots.set(root, current);
       drawConnectors(root, forceConnectors);
+      centerLiveRound(root);
       entrance(root);
       return;
     }

@@ -72,7 +72,7 @@ body.admin-sport :is(.btn.secondary,.btn.dark) { background:var(--surface-2)!imp
 body.admin-sport :is(.btn.danger,.danger-mini) { background:#3a2023!important; color:#ffacb3!important; border:1px solid #694047!important; }
 body.admin-sport :is(.btn,.mini,.icon-btn):hover:not(:disabled) { filter:brightness(1.12); }
 body.admin-sport :is(button,input,select,textarea):disabled { opacity:.5; }
-body.admin-sport :is(.panel,.kpi,.metric-card,.tour-card,.match-card,.bracket-match,.club-card,.booking-card,.sponsor-card,.content-card,.account-owner,.tournament-ops-card) {
+body.admin-sport :is(.panel,.kpi,.metric-card,.tour-card,.match-card,.club-card,.booking-card,.sponsor-card,.content-card,.account-owner,.tournament-ops-card) {
   border:1px solid var(--line)!important; background:var(--surface)!important;
   color:var(--text)!important; box-shadow:var(--shadow)!important; border-radius:18px!important;
 }
@@ -116,13 +116,13 @@ body.admin-sport .table td .actions { flex-wrap:nowrap; }
 body.admin-sport .table td .mini { white-space:nowrap; }
 body.admin-sport .standing-row { min-width:640px; font-size:14px; border-color:var(--line); }
 body.admin-sport .standing-row.head { font-size:12px; }
-body.admin-sport .bracket { max-width:100%; overflow:auto; padding:8px 0 18px; }
-body.admin-sport :is(.tournament-bracket-preview,.bracket-ui-shell,.bracket-container) { max-width:100%; overflow:auto; }
-body.admin-sport .bracket-team { font-size:14px!important; color:var(--text)!important; }
-body.admin-sport .bracket-team.win { color:#83e1ac!important; background:#183e2b!important; }
-body.admin-sport :is(.round>h3,.bracket-match-meta,.bracket-section-title>span) { font-size:12px!important; color:var(--muted)!important; }
-body.admin-sport .bracket-match-meta b { font-size:12px!important; }
-body.admin-sport :is(.bracket-plan-note,.bracket-plan-empty) { background:var(--surface-2)!important; color:var(--muted)!important; border-color:var(--line)!important; font-size:12px; }
+
+
+
+
+
+
+
 body.admin-sport :is(.team strong,.club-card h3,.booking-main h3,.tour-body h3,.activity-item strong,.account-row b) { color:var(--text)!important; font-size:15px!important; }
 body.admin-sport :is(.match-top,.vs,.booking-time span,.club-stat span,.account-row small) { color:var(--muted)!important; font-size:12px!important; }
 body.admin-sport :is(.account-row,.club-event-home-row) { border-color:var(--line)!important; }
