@@ -811,13 +811,32 @@ function bracket(){
   const resetActions=canManage()?state.divisions.filter(d=>state.matches.some(m=>m.divisionId===d.id&&m.bracketSlot)).map(d=>`<div class="panel-head"><div><b>${escHtml(state.tournaments.find(t=>t.id===d.tournamentId)?.name||"")} • ${escHtml(d.name)}</b><p>Chỉ đặt lại lịch và sơ đồ vòng loại trực tiếp Serie A/B. Giữ nguyên kết quả vòng bảng.</p></div><button type="button" class="btn danger" data-reset-knockout="${escHtml(d.id)}">Đặt lại vòng loại trực tiếp</button></div>`).join(""):"";
   return `<div class="panel"><div class="panel-head"><div><h2>Bracket thi đấu</h2><p>Tự tạo từ BXH hoặc seed, hỗ trợ BYE và nhánh thua</p></div>${canManage()?'<button class="btn primary" data-action="autoBracket">Tạo / sinh bracket</button>':""}</div>${resetActions}${html}<div class="admin-champion"><span>CHAMPION</span><strong>${champ}</strong></div></div>`;
 }
+const STREAM_SOURCE={youtube:"YouTube",facebook:"Facebook",hls:"HLS"};
+function shortStreamLink(v){try{const u=new URL(v);const t=u.hostname.replace(/^www\./,"")+u.pathname+u.search;return t.length>46?t.slice(0,43)+"…":t}catch{return String(v||"")}}
+function streamStatusChip(id,state){
+  const map={none:["Chưa kết nối","ds-state-dot"],saved:["Đã kết nối","ds-state-dot ds-state-dot--ok"],checking:["Đang kiểm tra","ds-state-dot ds-state-dot--wait"],playing:["Đang phát","ds-state-dot ds-state-dot--ok"],nosignal:["Không có tín hiệu","ds-state-dot ds-state-dot--bad"]};
+  const [label,cls]=map[state]||map.none;
+  return `<span class="${cls} court-stream-status" data-court-stream-status="${id}" data-state="${state}" role="status">${label}</span>`;
+}
 function courtStreamField(c){
   const id=escHtml(c.id);
-  return `<div class="court-stream-field"><label for="courtStream-${id}"><b>Link camera / livestream</b></label>
+  let kind="";try{kind=window.PickleCamera?.normalize?.(c.streamUrl||"")?.kind||""}catch{}
+  return `<div class="court-stream-field"><div class="court-stream-head"><label for="courtStream-${id}"><b>Link camera / livestream</b></label>${streamStatusChip(id,c.streamUrl?"saved":"none")}</div>
+    <p class="court-stream-meta" data-court-stream-meta="${id}">${c.streamUrl?`<span class="court-stream-source" data-court-stream-source="${id}">${escHtml(STREAM_SOURCE[kind]||"Link")}</span> <span class="court-stream-short">${escHtml(shortStreamLink(c.streamUrl))}</span>`:"Chưa có link."}</p>
     <input id="courtStream-${id}" type="url" inputmode="url" autocomplete="off" spellcheck="false" maxlength="2048" data-court-stream="${id}" value="${escHtml(c.streamUrl||"")}" placeholder="https://youtube.com/live/… · facebook.com/…/videos/… · …/index.m3u8">
     <p class="court-stream-hint" data-court-stream-hint="${id}" aria-live="polite">${c.streamUrl?"Đang gắn camera cho sân này.":"Chưa gắn camera. Dán link YouTube, Facebook video hoặc HLS (.m3u8)."}</p>
-    <div class="court-stream-row"><button type="button" class="mini" data-court-stream-preview="${id}">Xem thử</button><button type="button" class="mini" data-court-stream-save="${id}">Lưu link</button>${c.streamUrl?`<button type="button" class="mini danger-mini" data-court-stream-clear="${id}">Gỡ camera</button>`:""}</div>
+    <div class="court-stream-row"><button type="button" class="mini ds-btn ds-btn--accent" data-court-stream-save="${id}">Kết nối</button><button type="button" class="mini" data-court-stream-preview="${id}">Xem thử</button>${c.streamUrl?`<button type="button" class="mini danger-mini" data-court-stream-clear="${id}">Gỡ</button>`:""}</div>
     <div class="court-stream-preview" data-court-stream-box="${id}" hidden></div></div>`;
+}
+// HLS only: try to load the stream in a <video>. YouTube/Facebook cannot be probed from the page, so they never report "playing".
+function probeHls(url,ms=8000){
+  return new Promise(res=>{
+    const v=document.createElement("video");v.muted=true;v.preload="metadata";
+    if(!v.canPlayType("application/vnd.apple.mpegurl")&&!v.canPlayType("application/x-mpegURL"))return res("unknown");
+    const done=r=>{clearTimeout(t);v.removeAttribute("src");v.load();res(r)};
+    const t=setTimeout(()=>done("nosignal"),ms);
+    v.onloadedmetadata=()=>done("playing");v.onerror=()=>done("nosignal");v.src=url;
+  });
 }
 function bindCourtStreams(){
   const inputs=[...document.querySelectorAll("[data-court-stream]")];if(!inputs.length)return;
@@ -830,7 +849,9 @@ function bindCourtStreams(){
     input.setAttribute("aria-invalid",String(!r.ok));
     return r;
   };
-  const ready=()=>inputs.forEach(input=>{input.oninput=()=>check(input);if(input.value)check(input)});
+  const setStatus=(id,state)=>{const el=document.querySelector(`[data-court-stream-status="${CSS.escape(id)}"]`);if(!el)return;const t=streamStatusChip(id,state),d=document.createElement("div");d.innerHTML=t;const n=d.firstElementChild;el.className=n.className;el.dataset.state=state;el.textContent=n.textContent};
+  const probe=async input=>{const id=input.dataset.courtStream,r=window.PickleCamera?.normalize?.(input.value);if(!r?.ok||r.kind!=="hls")return;setStatus(id,"checking");const out=await probeHls(r.url);if(input.isConnected)setStatus(id,out==="unknown"?"saved":out)};
+  const ready=()=>inputs.forEach(input=>{input.oninput=()=>check(input);if(input.value){check(input);probe(input)}});
   if(window.PickleCamera)ready();else window.addEventListener("pickle-camera-ready",ready,{once:true});
   const save=async(id,value)=>{
     const court=state.courts.find(c=>c.id===id);
@@ -848,7 +869,7 @@ function bindCourtStreams(){
     const r=check(input);
     if(!box.hidden){box.__player?.destroy();box.hidden=true;b.textContent="Xem thử";return}
     if(!r?.ok||!r.kind){input.focus();return toast(r?.message||"Chưa có link để xem thử.")}
-    box.hidden=false;box.__player=window.PickleCamera.mountPlayer(box,input.value,{title:"Xem thử camera"});b.textContent="Tắt xem thử";
+    box.hidden=false;box.__player=window.PickleCamera.mountPlayer(box,input.value,{title:"Xem thử camera"});b.textContent="Tắt xem thử";probe(input);
   });
 }
 function courts(){

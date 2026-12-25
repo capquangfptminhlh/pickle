@@ -207,13 +207,13 @@ document.addEventListener("click",e=>{
 },true);
 
 function scan(root=document){
-  root.querySelectorAll?.("[data-camera-src]").forEach(syncSlot);
+  root.querySelectorAll?.("[data-camera-src],[data-camera-empty]").forEach(syncSlot);
   if(docked.size)syncToggles();
 }
 new MutationObserver(records=>{
   for(const r of records){
     if(r.type==="attributes")syncSlot(r.target);
-    else if(r.type==="childList")for(const n of r.addedNodes)if(n.nodeType===1){if(n.hasAttribute("data-camera-src"))syncSlot(n);scan(n)}
+    else if(r.type==="childList")for(const n of r.addedNodes)if(n.nodeType===1){if(n.hasAttribute("data-camera-src")||n.hasAttribute("data-camera-empty"))syncSlot(n);scan(n)}
   }
 }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["data-camera-src","data-camera-overlay","data-camera-empty"]});
 scan();

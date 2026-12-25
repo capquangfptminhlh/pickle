@@ -208,6 +208,8 @@ try{
       await s.page.locator('[data-page="courts"]').click();
       const input=s.page.locator('[data-court-stream="c1"]'),hint=s.page.locator('[data-court-stream-hint="c1"]');
       await input.waitFor();
+      const status=s.page.locator('[data-court-stream-status="c1"]');
+      assert.equal((await status.textContent()).trim(),"Chưa kết nối");
       await input.fill("javascript:alert(1)");
       await hint.filter({hasText:"Chỉ nhận link https://"}).waitFor();
       assert.equal(await input.getAttribute("aria-invalid"),"true");
@@ -224,6 +226,10 @@ try{
       await s.page.locator(".toast").filter({hasText:"Đã lưu link camera cho Sân 1"}).last().waitFor();
       assert.equal(f.db.prepare("SELECT stream_url FROM courts WHERE id='c1'").get().stream_url,"https://www.youtube.com/watch?v="+YT);
       await s.page.locator('[data-court-stream="c1"]').evaluate(el=>el.value).then(v=>assert.equal(v,"https://www.youtube.com/watch?v="+YT));
+      // Honest status: YouTube can only be "connected", never "playing" (the page cannot know).
+      assert.equal((await status.textContent()).trim(),"Đã kết nối");
+      assert.equal(await s.page.locator('[data-court-stream-source="c1"]').textContent(),"YouTube");
+      assert.doesNotMatch(await s.page.locator('[data-court-card="c1"]').textContent(),/Đang phát|Tín hiệu tốt/);
       s.page.once("dialog",d=>d.accept());
       await s.page.locator('[data-court-stream-clear="c1"]').click();
       await s.page.locator(".toast").filter({hasText:"Đã gỡ camera"}).last().waitFor();
