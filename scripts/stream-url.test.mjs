@@ -81,8 +81,12 @@ test("dangerous or unsupported links are refused with a clear Vietnamese reason"
   for(const input of ["https://www.youtube.com/watch?v="+YT+"\"><script>alert(1)</script>","https://www.youtube.com/watch?v="+YT+"' onerror='x","www.youtube.com/watch?v="+YT,"not a url","https://exa mple.com/a.m3u8","https://www.youtube.com/live/<script>","data:text/html,<script>alert(1)</script>"])
     bad(input,"STREAM_URL_INVALID");
   // An https link with an unparseable host is not an "https only" problem (QA vòng 1 #2).
-  for(const input of ["https://xn--youtube-.com/watch?v="+YT,"https://exa%mple.com/a.m3u8","HTTPS://[::1/a.m3u8"])
+  for(const input of ["https://exa%mple.com/a.m3u8","HTTPS://[::1/a.m3u8"])
     bad(input,"STREAM_URL_INVALID");
+  // Whether an invalid punycode label parses depends on the runtime's URL parser (Node 22 accepts it and the
+  // host allowlist refuses it; Node 24 rejects it outright). Either way it is refused, never as "not https".
+  {const r=normalizeStreamUrl("https://xn--youtube-.com/watch?v="+YT);assert.equal(r.ok,false);
+   assert.ok(["STREAM_URL_INVALID","STREAM_URL_UNSUPPORTED"].includes(r.code),r.code)}
   bad("https://cdn.example.com/"+"a".repeat(2100)+".m3u8","STREAM_URL_TOO_LONG");
   assert.ok(Object.values(STREAM_URL_MESSAGES).every(m=>m.length>10));
 });
