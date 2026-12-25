@@ -105,7 +105,7 @@ snapshot. Restoring this file does not certify the project's launch completeness
   page ("Xem trực tiếp" next to a court with a camera). The referee page is unchanged. Public state only carries
   links of public tournaments.
 - `/match`, `/court-board`, `/tournament` get a narrow Content-Security-Policy (`frame-src` YouTube-nocookie and
-  Facebook only, `media-src`/`connect-src https:` for HLS); `script-src` stays `'self'`.
+  Facebook only, `media-src`/`connect-src https:` for HLS); `script-src` is `'self'` plus the Cloudflare Web Analytics beacon (`static.cloudflareinsights.com`).
 - Operator guide (Vietnamese, non-technical): [`docs/CAMERA_LIVE.md`](docs/CAMERA_LIVE.md).
 
 ## Local verification (Windows/macOS/Linux)

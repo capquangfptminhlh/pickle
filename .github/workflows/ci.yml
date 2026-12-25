@@ -98,6 +98,8 @@ jobs:
         run: node --test scripts/pwa-registration-ui.test.mjs
       - name: Player avatar create and retry flow
         run: node scripts/registry-player-avatar-ui.mjs
+      - name: Court camera link rules and shared module publishing
+        run: node --test scripts/stream-url.test.mjs
       - name: Multi-court timeline and unplaced queue tests
         run: node --test scripts/court-timeline.test.mjs
       - name: Multi-court timeline browser operations and role isolation
