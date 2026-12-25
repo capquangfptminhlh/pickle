@@ -216,7 +216,7 @@
 
   function buildPublicDock(){
     if(!document.body.classList.contains("public-body"))return;
-    if(document.querySelector(".public-mobile-dock"))return;
+    if(document.querySelector(".public-mobile-dock,.arena-public-dock"))return;
     const isPreview=location.pathname.startsWith("/preview/");
     const home=isPreview?"index.html":"/";
     const ranking=isPreview?"ranking.html":"/ranking.html";

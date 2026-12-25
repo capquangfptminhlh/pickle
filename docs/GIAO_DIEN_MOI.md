@@ -42,7 +42,10 @@ Mọi trang gốc đã nạp thêm `design-system.css` (lớp `ds-*`, không xun
 - Sau: `ui-artifacts/redesign/after/` (chưa có).
 
 ## Test đã sửa vì ghim hình thức cũ
-(chưa có)
+- `registry-motion-runtime.test.mjs`: số phiên bản `ui-motion.js?v=` 36→37 (chỉ là số phiên bản, ghim cache SW; đổi vì `ui-motion.js` không còn tự dựng thanh dưới thứ hai).
+
+## Test mới
+- `registry-one-dock.test.mjs`: ở 390px mỗi trang công khai (/, tournament, ranking, player, about) chỉ có đúng một thanh dưới trong DOM và hiển thị.
 
 ## File CSS đã xoá
 (chưa có)
