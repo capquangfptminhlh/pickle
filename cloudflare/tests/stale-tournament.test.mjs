@@ -17,6 +17,8 @@ async function fixture(){
     UPDATE tournaments SET status='live',public_visible=1,start_at='2026-10-15T01:00:00.000Z' WHERE id='other';
     INSERT INTO divisions(id,tournament_id,name,best_of,points_to_win,win_by_two) VALUES('d','own','Đôi nam',1,11,1),('od','other','Đôi khác',1,11,1);
     INSERT INTO teams(id,division_id,name,status) VALUES('a','d','Đội A','active'),('b','d','Đội B','active'),('c','d','Đội C','active'),('e','d','Đội E','active'),('oa','od','Khác A','active'),('ob','od','Khác B','active');
+    INSERT INTO players(id,full_name,phone,rating) VALUES('pa','VĐV A',null,3),('pc','VĐV C',null,3);
+    INSERT INTO team_players(team_id,player_id) VALUES('a','pa'),('c','pc');
     INSERT INTO courts(id,tournament_id,name) VALUES('c1','own','Sân 1'),('c2','own','Sân 2'),('oc','other','Sân khác');
     INSERT INTO matches(id,division_id,team_a_id,team_b_id,court_id,stage,status,court_state,current_score_a,current_score_b,started_at,created_at,version)
       VALUES('stale','d','a','b','c1','Bảng A','live','live',2,2,'2026-10-11T02:00:00.000Z','2026-10-10 10:00:00',5),
@@ -142,5 +144,17 @@ test("finish tournament: confirm live matches first, audited, idempotent and sco
     assert.equal(f.db.prepare("SELECT status FROM matches WHERE id='waiting'").get().status,"scheduled","unplayed matches are left untouched");
     r=await f.api("/api/tournaments/own/finish",{},"POST");
     assert.equal(r.status,409);assert.equal(r.data.error,"TOURNAMENT_ALREADY_COMPLETED");
+  }finally{f.db.close()}
+});
+
+test("public player profile marks a stale live match as stale and a fresh one as live",async()=>{
+  const f=await fixture();try{
+    const get=async id=>(await worker.fetch(new Request("https://test.invalid/api/public/players/"+id),f.env)).json();
+    const a=Object.fromEntries((await get("pa")).matches.map(m=>[m.id,m]));
+    assert.equal(a.stale.status,"live");assert.equal(a.stale.stale,true,"frozen since tournament day");
+    assert.equal(a.waiting.stale,false);
+    const c=Object.fromEntries((await get("pc")).matches.map(m=>[m.id,m]));
+    assert.equal(c.fresh.status,"live");assert.equal(c.fresh.stale,false,"scored five minutes ago");
+    assert.ok(!("last_event_at" in a.stale)&&!("lastEventAt" in a.stale),"no internal timing fields");
   }finally{f.db.close()}
 });
