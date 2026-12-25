@@ -89,3 +89,29 @@ test("reduced motion: no tick/flash classes",async()=>{
     assert.equal(await page.evaluate(()=>document.querySelectorAll(".is-tick,.is-scored").length),0);
   }finally{await context.close()}
 });
+
+// The same shared motion on the spectator match page and the tournament court cards.
+for(const [name,path,selector,expected] of [
+  ["match page","/match.html?id=m1",'[data-score-key="match:m1:0:A"]',"match:m1:0:A=4"],
+  ["tournament court card","/tournament.html?id=t1",'[data-score-key="tour:m1:live:0:0"]',"tour:m1:live:0:0=4"]
+])test(name+": only the scoring side rolls and flashes, never on first paint",async()=>{
+  const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:"block"});
+  try{
+    const page=await context.newPage();
+    let current=mkState([3,2],[7,9]);
+    await page.route("**/api/public/state",r=>r.fulfill({json:current}));
+    await page.goto(base+path,{waitUntil:"domcontentloaded"});
+    await page.waitForSelector(selector,{state:"attached"});
+    await page.waitForTimeout(400);
+    assert.equal(await page.evaluate(()=>document.querySelectorAll("[data-score-key].is-tick,.is-scored").length),0);
+    current=mkState([4,2],[7,9]);
+    await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
+    // tournament.js refreshes from the socket or on reload of state; match.js on resume
+    await page.waitForFunction(s=>document.querySelector(s)?.textContent==="4",selector,{timeout:20000});
+    const info=await page.evaluate(()=>({
+      ticked:[...document.querySelectorAll("[data-score-key].is-tick")].map(e=>e.dataset.scoreKey+"="+e.textContent),
+      scored:document.querySelectorAll(".is-scored").length
+    }));
+    assert.deepEqual(info,{ticked:[expected],scored:1});
+  }finally{await context.close()}
+});

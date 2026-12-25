@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="assets/theme.css?v=2">
 <link rel="preload" href="assets/fonts/barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/typography.css?v=1">
-<link rel="stylesheet" href="assets/design-system.css?v=6">
+<link rel="stylesheet" href="assets/design-system.css?v=7">
   <link rel="stylesheet" href="assets/motion-system.css?v=2">
   <script src="assets/vendor/gsap-3.15.0.min.js"></script>
   <script src="assets/motion-system.js?v=2"></script>
@@ -40,9 +40,9 @@
       </div>
       <div class="court-banner"><span>SÂN</span><strong id="matchCourt">—</strong><small id="matchTime">—</small></div>
       <div class="match-score-grid">
-        <article><small>ĐỘI A</small><strong id="matchTeamA">—</strong><b id="matchScoreA">0</b></article>
+        <article data-score-side><small>ĐỘI A</small><strong id="matchTeamA">—</strong><b id="matchScoreA">0</b></article>
         <div class="vs">VS</div>
-        <article class="right"><small>ĐỘI B</small><strong id="matchTeamB">—</strong><b id="matchScoreB">0</b></article>
+        <article class="right" data-score-side><small>ĐỘI B</small><strong id="matchTeamB">—</strong><b id="matchScoreB">0</b></article>
       </div>
       <div id="serveInfo" class="serve-info" hidden></div>
       <div id="setList" class="set-list"></div>
@@ -54,8 +54,8 @@
   <script src="assets/api.js?v=57"></script>
   <script src="assets/match-format.js?v=9"></script>
   <script src="assets/team-lineup.js?v=8"></script>
-  <script src="assets/match-live.js?v=8"></script>
-  <script type="module" src="assets/court-camera.js?v=3"></script>
+  <script src="assets/match-live.js?v=9"></script>
+  <script type="module" src="assets/court-camera.js?v=4"></script>
   <script src="assets/ui-motion.js?v=38"></script>
 </body>
 </html>

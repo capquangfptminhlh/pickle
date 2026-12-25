@@ -94,6 +94,8 @@ a.ds-card:hover,.ds-card--lift:hover { transform:translateY(-5px); box-shadow:va
 .ds-roll > span { display:block; height:1em; line-height:1; }
 .ds-roll.is-tick > span { animation:ds-roll-in var(--t-slow) var(--ease-spring); }
 @keyframes ds-roll-in { from { transform:translateY(85%) skewY(6deg); opacity:0; } to { transform:none; opacity:1; } }
+[data-score-side] { position:relative; }
+[data-score-key].is-tick { animation:ds-roll-in var(--t-slow) var(--ease-spring); }
 .is-scored::after { content:""; position:absolute; inset:0; background:var(--lime); pointer-events:none; animation:ds-flash 700ms var(--ease-out) forwards; mix-blend-mode:multiply; }
 html[data-theme="dark"] .is-scored::after { mix-blend-mode:screen; }
 @keyframes ds-flash { from { opacity:.75; transform:scaleX(0); transform-origin:left; } 40% { opacity:.5; transform:scaleX(1); } to { opacity:0; transform:scaleX(1); } }

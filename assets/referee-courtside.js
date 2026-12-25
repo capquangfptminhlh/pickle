@@ -92,7 +92,8 @@
     const specialResult=Boolean(m.winner&&m.resultReason);
     const finalScore=m.winner&&!specialResult&&(m.sets||[]).length?m.sets[m.sets.length-1]:null;
     $("#refScoreA").textContent=specialResult?"—":finalScore?finalScore[0]:a;$("#refScoreB").textContent=specialResult?"—":finalScore?finalScore[1]:b;
-    for(const side of ["A","B"]){const score=$("#refScore"+side);score.dataset.digits=Math.min(5,score.textContent.length)}
+    for(const side of ["A","B"]){const score=$("#refScore"+side);score.dataset.digits=Math.min(5,score.textContent.length);score.dataset.scoreKey="ref:"+m.id+":"+(m.sets||[]).length+":"+side}
+    window.PickleScoreMotion?.sync($("#scoreSurface"));
     $("#refRules").innerHTML=d?[
       ["Điểm thắng","Chạm "+target],["Số set",rule.bestOf===1?"1 set":`Best of ${rule.bestOf}`],
       ["Cách biệt",winByTwo?"Cách 2":"Không cách 2"],

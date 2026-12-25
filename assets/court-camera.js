@@ -85,11 +85,11 @@ export function mountPlayer(host,rawUrl,{title="Camera sân"}={}){
 function parseOverlay(host){
   try{const o=JSON.parse(host.getAttribute("data-camera-overlay")||"null");return o&&typeof o==="object"?o:null}catch{return null}
 }
-function overlayRow(side,name,pts,sets,idx,lead){
+function overlayRow(match,side,name,pts,sets,idx,lead){
   const row=el("div",{class:"cam-score-row"+(lead?" is-lead":""),"data-score-side":true});
   row.append(el("span",{class:"cam-score-name"},name||"—"));
   for(const s of sets)row.append(el("span",{class:"cam-score-set"},String(s[idx])));
-  row.append(el("b",{class:"cam-score-pt","data-score-key":"cam:"+side},String(pts)));
+  row.append(el("b",{class:"cam-score-pt","data-score-key":"cam:"+match+":"+sets.length+":"+side},String(pts)));
   return row;
 }
 function syncOverlay(host){
@@ -106,14 +106,15 @@ function syncOverlay(host){
     frame.append(fs);
   }
   const pa=Number(o.pa)||0,pb=Number(o.pb)||0,sets=Array.isArray(o.sets)?o.sets.filter(s=>Array.isArray(s)):[];
-  const key=JSON.stringify([o.live,o.court,o.a,o.b,pa,pb,sets,o.court]);
+  const key=JSON.stringify([o.id,o.live,o.court,o.a,o.b,pa,pb,sets]);
   if(layer.dataset.sig===key)return;
   layer.dataset.sig=key;
   const top=el("div",{class:"cam-tag"});
   if(o.live)top.append(el("span",{class:"cam-live"},"LIVE"));
   if(o.court)top.append(el("span",{class:"cam-court"},o.court));
   const board=el("div",{class:"cam-score",role:"group","aria-label":"Tỉ số trực tiếp"});
-  board.append(overlayRow("A",o.a,pa,sets,0,pa>pb),overlayRow("B",o.b,pb,sets,1,pb>pa));
+  const match=o.id||"";
+  board.append(overlayRow(match,"A",o.a,pa,sets,0,pa>pb),overlayRow(match,"B",o.b,pb,sets,1,pb>pa));
   // Keep existing score nodes where possible so ui-motion can compare values; rebuild only the text.
   const prev=layer.querySelector(".cam-score");
   if(prev&&prev.children.length===2){
@@ -123,7 +124,7 @@ function syncOverlay(host){
       row.querySelector(".cam-score-name").textContent=o[i?"b":"a"]||"—";
       row.querySelectorAll(".cam-score-set").forEach(n=>n.remove());
       nrow.querySelectorAll(".cam-score-set").forEach(n=>row.insertBefore(n,row.querySelector(".cam-score-pt")));
-      const pt=row.querySelector(".cam-score-pt");if(pt.textContent!==String(p))pt.textContent=String(p);
+      const pt=row.querySelector(".cam-score-pt");pt.dataset.scoreKey=nrow.querySelector(".cam-score-pt").dataset.scoreKey;if(pt.textContent!==String(p))pt.textContent=String(p);
     });
     layer.querySelector(".cam-tag").replaceWith(top);
   }else layer.replaceChildren(top,board);

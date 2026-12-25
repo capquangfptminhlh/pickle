@@ -36,7 +36,7 @@
     if(camera?.dataset){
       if(c&&!locked&&!cameraUrl)camera.dataset.cameraEmpty="1";else delete camera.dataset.cameraEmpty;
       if(cameraUrl){
-        const overlay=JSON.stringify({live:m.status==="live"&&m.courtState!=="paused"&&q==="live",court:c?.name||"",a:team(m.a),b:team(m.b),pa:Number(m.current?.[0]||0),pb:Number(m.current?.[1]||0),sets:m.sets||[]});
+        const overlay=JSON.stringify({id:m.id,live:m.status==="live"&&m.courtState!=="paused"&&q==="live",court:c?.name||"",a:team(m.a),b:team(m.b),pa:Number(m.current?.[0]||0),pb:Number(m.current?.[1]||0),sets:m.sets||[]});
         if(camera.dataset.cameraOverlay!==overlay)camera.dataset.cameraOverlay=overlay;
       }else delete camera.dataset.cameraOverlay;
     }
@@ -46,6 +46,7 @@
     const scoreA=String(specialResult?"—":finalScore?finalScore[0]:Number(m.current?.[0]||0)),scoreB=String(specialResult?"—":finalScore?finalScore[1]:Number(m.current?.[1]||0));
     const scoreAEl=$("#matchScoreA"),scoreBEl=$("#matchScoreB");
     scoreAEl.textContent=scoreA;scoreBEl.textContent=scoreB;
+    for(const [element,side] of [[scoreAEl,"A"],[scoreBEl,"B"]])element.dataset.scoreKey="match:"+m.id+":"+(m.sets||[]).length+":"+side;
     scoreAEl.dataset.motionKey="match:"+m.id+":score:A";scoreBEl.dataset.motionKey="match:"+m.id+":score:B";
     const signature=JSON.stringify([m.version??null,scoreA,scoreB,m.sets||[],m.winner||null,m.status||""]),previous=renderedMatches.get(m.id);
     if(previous&&previous.signature!==signature){
@@ -56,6 +57,7 @@
       }
     }
     renderedMatches.set(m.id,{signature,scoreA,scoreB});
+    window.PickleScoreMotion?.sync($("#matchCard"));
     $("#setList").innerHTML=(m.sets||[]).length?(m.sets||[]).map((s,i)=>'<span>Set '+(i+1)+': '+s[0]+'–'+s[1]+'</span>').join(""):'<span>Chưa có set hoàn tất</span>';
     const serve=$("#serveInfo");
     if(m.winner){serve.hidden=false;serve.textContent=team(m.winner)+" · thắng trận"}
