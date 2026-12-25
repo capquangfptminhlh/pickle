@@ -1,4 +1,4 @@
-const VERSION="pickleup-preview-v53-full-motion-20261019";
+const VERSION="pickleup-preview-v54-full-motion-20261019-design-system";
 const CORE=[
   "../assets/typography.css?v=1",
   "../assets/typography.css",
@@ -39,7 +39,13 @@ const CORE=[
   "../assets/site-sport.css?v=10",
   "../assets/styles.css?v=4",
   "../assets/ui-motion.js?v=39",
-  "../assets/tournament-detail.css?v=1",
+  "../assets/design-system.css?v=8",
+  "../assets/site.css?v=4",
+  "../assets/draw-reveal.css?v=1",
+  "../assets/tournament-detail.css?v=2",
+  "../assets/tournament-gallery.css?v=2",
+  "../assets/rule-sheet.css?v=2",
+  "../assets/court-camera.css?v=3",
   "../assets/tournament.js?v=57",
   "../assets/admin-sport.css?v=6",
   "../assets/player-avatar-input.js?v=1",

@@ -50,7 +50,7 @@ Mọi trang gốc đã nạp thêm `design-system.css` (lớp `ds-*`, không xun
 - `arena-360.test.mjs`: trang đã chuyển (`index.html`) kiểm `site.css` thay cho `arena-suite-2026.css` (ghim lớp giao diện cũ).
 - `registry-site-design-ui.mjs` (chỉ trang đã chuyển): nút chính xanh sân thay vì lime cũ `rgb(217,255,99)`; viền thẻ mảnh `--line` như bản mẫu (tương phản thẻ/viền ≥ 1,25 thay cho 1,5).
 - `arena-360.test.mjs`, `registry-site-design-ui.mjs`: thêm about, ranking, player, login, checkin, offline, legacy-migrate vào danh sách `migrated` (không còn nạp `arena-suite-2026.css`, viền `--line`).
-- `registry-theme.test.mjs`: nền trang bản thật đổi sang `--bg` của hệ thiết kế (`#F3F5EF` / `#0A130E`); `preview/` vẫn giữ màu cũ vì chưa chuyển.
+- `registry-theme.test.mjs`: nền trang bản thật đổi sang `--bg` của hệ thiết kế (`#F3F5EF` / `#0A130E`); `preview/` (trừ `preview/admin.html`) dùng cùng màu sau khi chuyển.
 - `player.js`: nhãn "THẮNG" đổi từ đỏ (`live`) sang nhãn nhấn xanh; đỏ chỉ dành cho LIVE, trận tạm dừng dùng màu hổ phách.
 
 ## Trang đã chuyển sang hệ thiết kế

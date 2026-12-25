@@ -56,7 +56,7 @@ test('theme preference defaults to white, survives navigation, and synchronizes 
       await offline.setOffline(true);await offlinePage.goto(base+scope+'never-cached.html');
       if(await offlinePage.locator('html').getAttribute('data-theme')!=='light')console.error('THEME_OFFLINE_DIAGNOSTIC',JSON.stringify({scope,browser:browser.version(),events:offlineEvents,state:await offlinePage.evaluate(async()=>({url:location.href,title:document.title,html:document.documentElement.outerHTML.slice(0,4000),controller:navigator.serviceWorker.controller?.scriptURL,caches:await Promise.all((await caches.keys()).map(async name=>{const cache=await caches.open(name);return {name,keys:(await cache.keys()).map(request=>request.url),theme:await (await cache.match(new URL('/assets/theme.js?v=1',location.origin)))?.text()}}))}))}));
       assert.equal(await offlinePage.locator('html').getAttribute('data-theme'),'light',scope+' first offline fallback loads cached theme');
-      assert.equal(await offlinePage.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),scope==='/'?'rgb(243, 245, 239)':'rgb(244, 247, 244)');
+      assert.equal(await offlinePage.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(243, 245, 239)');
       const offlineFonts=await offlinePage.evaluate(async()=>{
         const sample='Nguyễn Trọng Tài — ĐƯỜNG ĐẾN CHỨC VÔ ĐỊCH 0123456789';
         const ui=await document.fonts.load('400 16px Barlow',sample);
@@ -65,7 +65,7 @@ test('theme preference defaults to white, survives navigation, and synchronizes 
       });
       assert.ok(offlineFonts,scope+' first offline fallback retains Vietnamese sports typography');
       await offlinePage.locator('#themeToggle').click();assert.equal(await offlinePage.locator('html').getAttribute('data-theme'),'dark');
-      assert.equal(await offlinePage.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),scope==='/'?'rgb(10, 19, 14)':'rgb(16, 25, 20)');
+      assert.equal(await offlinePage.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(10, 19, 14)');
       await offline.close();
     }
   }finally{await browser.close();await new Promise(r=>server.close(r))}

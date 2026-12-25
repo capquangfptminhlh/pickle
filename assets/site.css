@@ -89,6 +89,12 @@ html[data-theme="dark"] .badge.live { color:#2A0A06; }
 .hero-score .points { font:italic 800 28px/1.1 var(--display); font-variant-numeric:tabular-nums; }
 .empty-live { display:grid; color:var(--ink-2); font-size:14px; }
 .mobile-app-dashboard { display:none; }
+/* Chỉ preview/index.html: khối tổng quan cũ trùng với hero, thẻ trạng thái chỉ hiện ở mobile. */
+.desktop-app-hub { display:none; }
+.hero-pickle-visual, .hero-float-stat { display:none; }
+.hero-live-card { padding:20px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); }
+.hero-live-top { display:flex; justify-content:space-between; gap:12px; margin-bottom:12px; font:italic 800 18px/1.1 var(--display); text-transform:uppercase; }
+.mobile-app-status-card { margin-block:16px; padding:20px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); }
 
 /* Lối tắt */
 .arena-action-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
