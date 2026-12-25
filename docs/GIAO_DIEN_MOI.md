@@ -39,7 +39,7 @@ Mọi trang gốc đã nạp thêm `design-system.css` (lớp `ds-*`, không xun
 
 ## Ảnh trước/sau
 - Trước: `ui-artifacts/redesign/before/<trang>-<390|1440>-light.png` (chụp bằng `SWEEP_SHOTS_DIR` của `registry-page-sweep.mjs`).
-- Sau: `ui-artifacts/redesign/after/` (đã có: index).
+- Sau: `ui-artifacts/redesign/after/` (đã có: index, about, ranking, player, login, checkin, offline, legacy-migrate; 390 và 1440, sáng và tối). Thư mục `ui-artifacts/` nằm trong `.gitignore`.
 
 ## Test đã sửa vì ghim hình thức cũ
 - `registry-network-ui.test.mjs`: selector số điểm bảng gọi sân `.tv-score b:first-child` → `.tv-score .tv-score-side:first-child .tv-pt` (mỗi bên nay có `<span class="tv-score-side"><b class="tv-pt">`, ghim cấu trúc cũ).
@@ -49,6 +49,9 @@ Mọi trang gốc đã nạp thêm `design-system.css` (lớp `ds-*`, không xun
 - `arena-home-2026.test.mjs`: trang chủ không còn nạp `arena-home-2026.css`/`public-refresh.css`; khẳng định mới: nạp `design-system.css` rồi `site.css`, không nạp lớp cũ.
 - `arena-360.test.mjs`: trang đã chuyển (`index.html`) kiểm `site.css` thay cho `arena-suite-2026.css` (ghim lớp giao diện cũ).
 - `registry-site-design-ui.mjs` (chỉ trang đã chuyển): nút chính xanh sân thay vì lime cũ `rgb(217,255,99)`; viền thẻ mảnh `--line` như bản mẫu (tương phản thẻ/viền ≥ 1,25 thay cho 1,5).
+- `arena-360.test.mjs`, `registry-site-design-ui.mjs`: thêm about, ranking, player, login, checkin, offline, legacy-migrate vào danh sách `migrated` (không còn nạp `arena-suite-2026.css`, viền `--line`).
+- `registry-theme.test.mjs`: nền trang bản thật đổi sang `--bg` của hệ thiết kế (`#F3F5EF` / `#0A130E`); `preview/` vẫn giữ màu cũ vì chưa chuyển.
+- `player.js`: nhãn "THẮNG" đổi từ đỏ (`live`) sang nhãn nhấn xanh; đỏ chỉ dành cho LIVE, trận tạm dừng dùng màu hổ phách.
 
 ## Trang đã chuyển sang hệ thiết kế
 | Trang | CSS đang nạp | Đã gỡ |
