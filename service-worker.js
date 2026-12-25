@@ -84,8 +84,6 @@ const STATIC=[
   "/assets/admin-light.css",
   "/assets/player-avatar-input.js",
   "/assets/admin-app.js",
-  "/assets/submit-mobile.css",
-  "/assets/home-mobile.css",
   "/offline.html",
   "/manifest.webmanifest",
   "/assets/styles.css",
