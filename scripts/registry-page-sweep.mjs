@@ -167,6 +167,7 @@ try{
       await page.locator(p.ready).first().waitFor({state:"attached",timeout:30000});
       await settle();
       await check();
+      if(process.env.SWEEP_SHOTS_DIR){await mkdir(resolve(root,process.env.SWEEP_SHOTS_DIR),{recursive:true});await page.screenshot({path:resolve(root,process.env.SWEEP_SHOTS_DIR,`${p.name}-${width}-${theme}.png`),fullPage:true}).catch(()=>{})}
       for(const sub of p.adminPages||[]){
         const btn=page.locator(`#nav [data-page="${sub}"]`);
         if(!await btn.count()){problems.push(label+": thiếu mục quản trị "+sub);continue}

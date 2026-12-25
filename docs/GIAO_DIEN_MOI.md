@@ -1,0 +1,51 @@
+# Giao diện mới (Pickleup.vn)
+
+Trạng thái: **đang làm** (xem `.agent/PROGRESS.md`). Hướng chuẩn: `docs/design/huong-giao-dien.html`.
+
+## Số đo ban đầu (main @ a7cc915)
+- CSS trong `assets/`: **674.679 byte** (29 file; `public.css` 129.729, `site-sport.css` 66.664, `styles.css` 56.480…)
+- `!important` trong CSS `assets/`: **5.694**
+- Mục tiêu: CSS giảm ≥ 35% (≤ 438.541 byte), `!important` giảm ≥ 60% (≤ 2.277).
+
+## 1. Khảo sát: trang → CSS → JS dựng HTML
+Mọi trang gốc đã nạp thêm `design-system.css` (lớp `ds-*`, không xung đột lớp cũ). Cột CSS dưới đây là các lớp CŨ còn nạp.
+
+| Trang | CSS cũ nạp | JS dựng HTML (ngoài api/motion/pwa) |
+|---|---|---|
+| about.html | styles.css, public.css, pickleup-ui.css, site-sport.css, site-light.css, theme.css, public-refresh.css, typography.css, motion-system.css, arena-suite-2026.css |  |
+| admin.html | styles.css, tournament-gallery.css, pickleup-ui.css, site-sport.css, admin-sport.css, site-light.css, admin-light.css, theme.css, typography.css, competition-studio.css, timeout-clock.css, team-lineup.css, motion-system.css, arena-suite-2026.css, court-camera.css | tournament-gallery.js, csv-import.js, admin-modules.js, bracket-ui.js, match-format.js, team-lineup.js, timeout-clock.js, admin-crud.js, player-picker.js, player-avatar-input.js, admin-app.js, court-camera.js, operator-launcher.js, draw-reveal.js, draw-flex.js |
+| checkin.html | styles.css, public.css, pickleup-ui.css, site-sport.css, site-light.css, theme.css, typography.css, motion-system.css, arena-suite-2026.css | checkin.js |
+| court-board.html | court-board.css, court-camera.css, site-sport.css, site-light.css, theme.css, typography.css, motion-system.css, arena-suite-2026.css | match-format.js, team-lineup.js, court-board.js, court-camera.js |
+| court-timeline.html | court-timeline.css, typography.css, arena-suite-2026.css | court-timeline.js |
+| index.html | styles.css, public.css, pickleup-ui.css, site-sport.css, site-light.css, theme.css, public-refresh.css, typography.css, competition-studio.css, motion-system.css, arena-home-2026.css, arena-suite-2026.css | bracket-ui.js, draw-reveal.js, public.js, tournament-discovery.js |
+| legacy-migrate.html | site-sport.css, site-light.css, theme.css, typography.css, motion-system.css | legacy-migrate.js |
+| login.html | styles.css, pickleup-ui.css, site-sport.css, site-light.css, theme.css, public-refresh.css, typography.css, motion-system.css, arena-suite-2026.css | login.js |
+| match.html | match-live.css, court-camera.css, site-sport.css, site-light.css, theme.css, typography.css, motion-system.css, arena-suite-2026.css | match-format.js, team-lineup.js, match-live.js, court-camera.js |
+| offline.html | site-sport.css, site-light.css, theme.css, typography.css, motion-system.css |  |
+| open-play-admin.html | open-play-ui.css, typography.css, arena-suite-2026.css | open-play-admin.js |
+| open-play-discover.html | open-play-ui.css, typography.css, arena-suite-2026.css | open-play-discover.js |
+| open-play-referee.html | open-play-ui.css, typography.css, arena-suite-2026.css | open-play-referee.js |
+| open-play.html | typography.css, arena-suite-2026.css | open-play-page.js |
+| player.html | styles.css, public.css, pickleup-ui.css, site-sport.css, site-light.css, theme.css, public-refresh.css, typography.css, motion-system.css, arena-suite-2026.css | player.js |
+| ranking.html | styles.css, public.css, pickleup-ui.css, site-sport.css, site-light.css, theme.css, public-refresh.css, typography.css, motion-system.css, arena-suite-2026.css | ranking.js |
+| referee.html | courtside.css, site-sport.css, site-light.css, theme.css, typography.css, referee-arena.css, timeout-clock.css, team-lineup.css, motion-system.css, arena-suite-2026.css | match-format.js, team-lineup.js, timeout-clock.js, referee-courtside.js |
+| submit-tournament.html | styles.css, public.css, submit-mobile.css, pickleup-ui.css, site-sport.css, site-light.css, theme.css, public-refresh.css, typography.css, motion-system.css, arena-suite-2026.css | submit-tournament.js |
+| tournament.html | styles.css, public.css, pickleup-ui.css, site-sport.css, site-light.css, theme.css, public-refresh.css, tournament-detail.css, tournament-gallery.css, rule-sheet.css, court-camera.css, typography.css, motion-system.css, arena-suite-2026.css | match-format.js, bracket-ui.js, team-lineup.js, tournament-gallery.js, draw-reveal.js, tournament.js, court-camera.js |
+
+`preview/*.html` (bản xem trước tĩnh) dùng chung `assets/*.css`, `preview/preview-public.js`.
+
+## Test ghim cấu trúc/kiểu (cần rà khi đổi từng trang)
+`registry-site-design-ui.mjs`, `registry-design-ui.mjs`, `registry-page-sweep.mjs`, `arena-home-2026.test.mjs`, `arena-360.test.mjs`, `registry-theme.test.mjs`, `registry-referee-arena-ui.mjs`, `registry-motion-*.test.mjs`, `registry-global-motion.test.mjs`, `pwa-*.test.mjs`, `registry-camera-ui.mjs`, `open-play-font.test.mjs`.
+
+## Ảnh trước/sau
+- Trước: `ui-artifacts/redesign/before/<trang>-<390|1440>-light.png` (chụp bằng `SWEEP_SHOTS_DIR` của `registry-page-sweep.mjs`).
+- Sau: `ui-artifacts/redesign/after/` (chưa có).
+
+## Test đã sửa vì ghim hình thức cũ
+(chưa có)
+
+## File CSS đã xoá
+(chưa có)
+
+## Việc còn tồn
+Xem `.agent/PROGRESS.md`.
