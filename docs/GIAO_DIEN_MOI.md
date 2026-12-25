@@ -1,14 +1,43 @@
 # Giao diện mới (Pickleup.vn)
 
-Trạng thái: **đang làm** (xem `.agent/PROGRESS.md`). Hướng chuẩn: `docs/design/huong-giao-dien.html`.
+Hướng chuẩn: `docs/design/huong-giao-dien.html`.
 
-## Số đo ban đầu (main @ a7cc915)
+## Số đo trước và sau
+| | Trước (main @ a7cc915) | Sau | Yêu cầu |
+|---|---|---|---|
+| CSS trong `assets/` | 674.679 byte, 29 file | 217.263 byte, 17 file (−68%) | ≤ 438.541 byte |
+| `!important` | 5.694 | 48 | ≤ 2.277 |
+
+## Token
+Khai báo trong `assets/design-system.css`, sáng ở `:root`, tối ở `html[data-theme="dark"]`.
+
+- Nền và chữ: `--bg`, `--surface`, `--surface-2`, `--surface-raised`, `--ink`, `--ink-2`, `--ink-3`, `--line`, `--line-strong`, `--dark-surface`, `--on-dark`, `--on-dark-2`.
+- Nhấn và trạng thái: `--lime`/`--lime-ink` (chỉ làm nền nhấn), `--green`/`--green-deep`, `--live` (chỉ LIVE), `--pause`/`--pause-bg`, `--done`, `--danger`/`--danger-bg`.
+- Hình khối: `--r-sm`, `--r`, `--r-lg`, `--r-pill`, `--shadow`, `--s1`…`--s7` (4/8/12/16/24/32/48), `--tap` 44px.
+- Chữ: `--display` (Barlow Condensed), `--body` (Barlow), `--fs-xs`…`--fs-score`.
+- Chuyển động: `--t-fast`, `--t`, `--t-slow`, `--ease-out`, `--ease-spring`.
+
+## Thành phần dùng chung
+Mỗi hình dạng được định nghĩa một lần trong `design-system.css`; tên lớp cũ (móc của JS và test) đứng cạnh tên `ds-*`. CSS riêng của trang chỉ thêm khác biệt về bố cục và cỡ.
+
+| Thành phần | Lớp |
+|---|---|
+| Nút | `.ds-btn`, `.btn`, `.mini`, `.ref-btn`, `.op-btn`, nút trong trang Open Play |
+| Nhãn trạng thái | `.ds-chip`, `.badge`, `.queue-badge`, `.op-chip`, `.live-pill`, `.status-chip`, `.court-state-chip` |
+| Thẻ | `.ds-card`, `.op-card`, `.ref-control-card`, `.picker-card`, `.tournament-group-card`, `.live-match-card`, các thẻ admin |
+| Ô nhập | `.ds-input`, `.ds-select`, `.ds-textarea` và mọi `input`/`select`/`textarea` dạng chữ |
+| Thanh trên | `.ds-top`, `.public-header`, `.topbar`, `.match-topbar`, `.board-header`, `.op-top`, `.courtside-top` |
+| Thanh dưới mobile | `.ds-dock`, `.public-mobile-dock`, `.arena-public-dock`, `.arena-mobile-dock`, `.mobile-dock` |
+| Khác | tỉ số `.ds-score`, tab `.ds-tab`, hộp thoại `.ds-dialog`, băng chạy `.ds-ticker`, trạng thái rỗng `.ds-state`, sơ đồ nhánh đấu |
+
+`scripts/design-components.test.mjs` giữ quy tắc này.
+
+## Số đo ban đầu (chi tiết)
 - CSS trong `assets/`: **674.679 byte** (29 file; `public.css` 129.729, `site-sport.css` 66.664, `styles.css` 56.480…)
 - `!important` trong CSS `assets/`: **5.694**
-- Mục tiêu: CSS giảm ≥ 35% (≤ 438.541 byte), `!important` giảm ≥ 60% (≤ 2.277).
 
-## 1. Khảo sát: trang → CSS → JS dựng HTML
-Mọi trang gốc đã nạp thêm `design-system.css` (lớp `ds-*`, không xung đột lớp cũ). Cột CSS dưới đây là các lớp CŨ còn nạp.
+## 1. Khảo sát trước khi sửa: trang → CSS → JS dựng HTML
+Bảng này là hiện trạng TRƯỚC khi làm lại (CSS hiện tại xem bảng "Đối chiếu trước/sau").
 
 | Trang | CSS cũ nạp | JS dựng HTML (ngoài api/motion/pwa) |
 |---|---|---|
@@ -37,9 +66,30 @@ Mọi trang gốc đã nạp thêm `design-system.css` (lớp `ds-*`, không xun
 ## Test ghim cấu trúc/kiểu (cần rà khi đổi từng trang)
 `registry-site-design-ui.mjs`, `registry-design-ui.mjs`, `registry-page-sweep.mjs`, `arena-home-2026.test.mjs`, `arena-360.test.mjs`, `registry-theme.test.mjs`, `registry-referee-arena-ui.mjs`, `registry-motion-*.test.mjs`, `registry-global-motion.test.mjs`, `pwa-*.test.mjs`, `registry-camera-ui.mjs`, `open-play-font.test.mjs`.
 
-## Ảnh trước/sau
-- Trước: `ui-artifacts/redesign/before/<trang>-<390|1440>-light.png` (chụp bằng `SWEEP_SHOTS_DIR` của `registry-page-sweep.mjs`).
-- Sau: `ui-artifacts/redesign/after/` (đã có: index, about, ranking, player, login, checkin, offline, legacy-migrate; 390 và 1440, sáng và tối). Thư mục `ui-artifacts/` nằm trong `.gitignore`.
+## Đối chiếu trước/sau từng trang
+Ảnh nằm trong `ui-artifacts/redesign/` (thư mục này nằm trong `.gitignore`, chỉ có trên máy làm việc). `referee-admin-*` là trang trọng tài khi đăng nhập bằng quản trị.
+
+| Trang | CSS đang nạp | Trước | Sau |
+|---|---|---|---|
+| about.html | typography, design-system, site, motion-system | `before/about-{390,1440}-light.png` | `after/about-{390,1440}-{light,dark}.png` |
+| admin.html | tournament-gallery, draw-reveal, typography, design-system, timeout-clock, team-lineup, motion-system, court-camera, admin | `before/admin-{390,1440}-light.png` | `after/admin-{390,1440}-{light,dark}.png` |
+| checkin.html | typography, design-system, site, motion-system | `before/checkin-{390,1440}-light.png` | `after/checkin-{390,1440}-{light,dark}.png` |
+| court-board.html | court-camera, typography, design-system, site, court-board, motion-system | `before/court-board-{390,1440}-light.png` | `after/court-board-{390,1440}-{light,dark}.png` |
+| court-timeline.html | typography, design-system, site, court-timeline | `before/court-timeline-{390,1440}-light.png` | `after/court-timeline-{390,1440}-{light,dark}.png` |
+| index.html | typography, design-system, draw-reveal, site, motion-system | `before/index-{390,1440}-light.png` | `after/index-{390,1440}-{light,dark}.png` |
+| legacy-migrate.html | typography, design-system, site, motion-system | `before/legacy-migrate-{390,1440}-light.png` | `after/legacy-migrate-{390,1440}-{light,dark}.png` |
+| login.html | typography, design-system, site, motion-system | `before/login-{390,1440}-light.png` | `after/login-{390,1440}-{light,dark}.png` |
+| match.html | court-camera, typography, design-system, site, match-live, motion-system | `before/match-{390,1440}-light.png` | `after/match-{390,1440}-{light,dark}.png` |
+| offline.html | typography, design-system, site, motion-system | `before/offline-{390,1440}-light.png` | `after/offline-{390,1440}-{light,dark}.png` |
+| open-play-admin.html | typography, design-system, open-play-ui | `before/open-play-admin-{390,1440}-light.png` | `after/open-play-admin-{390,1440}-{light,dark}.png` |
+| open-play-discover.html | typography, design-system, open-play-ui | `before/open-play-discover-{390,1440}-light.png` | `after/open-play-discover-{390,1440}-{light,dark}.png` |
+| open-play-referee.html | typography, design-system, open-play-ui | `before/open-play-referee-{390,1440}-light.png` | `after/open-play-referee-{390,1440}-{light,dark}.png` |
+| open-play.html | typography, design-system, open-play-ui | `before/open-play-{390,1440}-light.png` | `after/open-play-{390,1440}-{light,dark}.png` |
+| player.html | typography, design-system, site, motion-system | `before/player-{390,1440}-light.png` | `after/player-{390,1440}-{light,dark}.png` |
+| ranking.html | typography, design-system, site, motion-system | `before/ranking-{390,1440}-light.png` | `after/ranking-{390,1440}-{light,dark}.png` |
+| referee.html | typography, design-system, referee-arena, timeout-clock, team-lineup, motion-system | `before/referee-{390,1440}-light.png` | `after/referee-{390,1440}-{light,dark}.png` |
+| submit-tournament.html | typography, design-system, site, motion-system | `before/submit-tournament-{390,1440}-light.png` | `after/submit-tournament-{390,1440}-{light,dark}.png` |
+| tournament.html | draw-reveal, typography, design-system, site, tournament-detail, tournament-gallery, rule-sheet, court-camera, motion-system | `before/tournament-{390,1440}-light.png` | `after/tournament-{390,1440}-{light,dark}.png` |
 
 ## Test đã sửa vì ghim hình thức cũ
 - `registry-network-ui.test.mjs`: selector số điểm bảng gọi sân `.tv-score b:first-child` → `.tv-score .tv-score-side:first-child .tv-pt` (mỗi bên nay có `<span class="tv-score-side"><b class="tv-pt">`, ghim cấu trúc cũ).
@@ -57,12 +107,8 @@ Mọi trang gốc đã nạp thêm `design-system.css` (lớp `ds-*`, không xun
 - `registry-site-design-ui.mjs` (run 16): `preview/` (trừ admin) vào danh sách `migrated`; nút "Đăng ký tham gia" trên trang giải là nút nhấn xanh bóng.
 - `registry-theme.test.mjs` (run 16): `preview/offline.html` dùng cùng màu nền với bản thật.
 
-## Trang đã chuyển sang hệ thiết kế
-| Trang | CSS đang nạp | Đã gỡ |
-|---|---|---|
-| index.html | typography, design-system, draw-reveal, site, motion-system | styles, public, pickleup-ui, site-sport, site-light, theme, public-refresh, competition-studio, arena-home-2026, arena-suite-2026 |
-
-- `assets/site.css`: khung trang công khai (thanh trên, thanh dưới, nút, nhãn, thẻ giải, thẻ tỉ số, BXH) dùng chung cho các trang công khai sẽ chuyển tiếp.
+## Ghi chú chuyển đổi
+- `assets/site.css`: khung trang công khai (thanh trên, thanh dưới, nút, nhãn, thẻ giải, thẻ tỉ số, BXH) dùng chung cho các trang công khai.
 - `assets/draw-reveal.css`: tách nguyên khối bốc thăm khỏi `pickleup-ui.css` để trang không cần nạp cả lớp cũ.
 - Trang chủ: ba khối hero cũ (desktop, mobile, "Live Center") gộp thành một hero + ô "Nhịp sân".
 
@@ -73,9 +119,6 @@ Mọi trang gốc đã nạp thêm `design-system.css` (lớp `ds-*`, không xun
 ## File CSS đã xoá
 - `assets/arena-home-2026.css`, `home-v2.css`, `home-mobile.css`, `submit-mobile.css` (run 12), `courtside.css` (run 15).
 - `assets/public.css`, `assets/public-refresh.css` (run 16): không còn trang nào nạp; đã gỡ khỏi precache của hai service worker và bỏ `public.css` khỏi bước guard của `verify-local.mjs`. `.github/workflows/ci.yml` vẫn nhắc `public.css` trong lệnh `grep` cấm chuỗi cũ: file không còn thì lệnh chỉ in cảnh báo, không làm trượt (không sửa workflow).
-
-## Việc còn tồn
-Xem `.agent/PROGRESS.md`.
 
 ## Camera: lớp chồng tỉ số (run 5)
 - `assets/court-camera.js` (v=2): thuộc tính `data-camera-overlay` (JSON) dựng bảng tỉ số góc dưới trái + nhãn LIVE/tên sân góc trên + nút toàn màn hình; chỉ cập nhật chữ, không tạo lại iframe/video. `data-camera-empty` → khung gọn "Sân này chưa có camera". `match-live.js` (v=8) đặt các thuộc tính này; trận treo/đã xong không có LIVE.
@@ -130,3 +173,14 @@ Test đã sửa vì ghim lớp giao diện cũ:
 - `registry-page-sweep.mjs`: mặc định thêm bề rộng 320 và 768.
 - Sửa lỗi: đồng hồ timeout ở admin gần như không đọc được và màn bốc thăm ở admin chữ sáng trên nền trắng (biến màu cũ không còn); viền ô chọn ở bảng gọi sân/timeline đạt 3:1; "Serie B" ở trang trận không còn bị in hoa; tiêu đề trang admin không còn bị cắt ở 1440.
 - Test đã sửa: `pwa-ios-safe-area.test.mjs`, `registry-motion-runtime.test.mjs` (chỉ số phiên bản `?v=`).
+
+## Gộp thành phần dùng chung
+- Nút, nhãn, thẻ, ô nhập, thanh trên, thanh dưới chuyển về `design-system.css`; CSS riêng của trang bỏ phần lặp. Đối chiếu bằng kiểu tính được trước/sau: khác biệt chủ yếu là bề rộng nhãn/nút vài px và nút "Bốc thăm" ở trọng tài (trước là nút mặc định của trình duyệt).
+- Test đã sửa: `pwa-ios-safe-area.test.mjs` (chỉ số phiên bản `?v=`).
+- Gỡ lớp ghi đè cũ `html:root body.site-sport.site-sport …` trong `typography.css` (ép nút về Barlow thường, menu về 700). File này nay chỉ còn `@font-face`; phông mặc định khai báo ở `design-system.css`. Test mới: `display-font.test.mjs`.
+- Nút thao tác xoá/đặt lại dùng màu hổ phách; đỏ chỉ còn ở LIVE và thông báo lỗi.
+
+## Việc còn tồn
+- `ui-smoke.mjs` (máy chủ Node + Postgres) chỉ chạy trên CI, chưa chạy ở máy này.
+- `.github/workflows/ci.yml` còn `grep` vào file CSS đã xoá (chỉ cảnh báo).
+- Khung "Sân này chưa có camera" chỉ có ở trang trận; trang giải và bảng gọi sân chỉ hiện nút camera khi sân có link.

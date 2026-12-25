@@ -63,7 +63,7 @@ body.admin-sport { margin:0; min-height:100vh; background:var(--bg); color:var(-
 .admin-sport .btn.dark { background:var(--ink); color:var(--surface); }
 .admin-sport .btn.secondary { background:var(--surface-2); }
 .admin-sport .ghost { border-color:var(--line); background:transparent; }
-.admin-sport :is(.btn.danger,.danger-mini,.mini.danger) { border-color:var(--danger); background:var(--danger-bg); color:var(--danger); }
+.admin-sport :is(.btn.danger,.danger-mini,.mini.danger) { border-color:var(--pause); background:var(--pause-bg); color:var(--pause); }
 .admin-sport .draw-mini { background:var(--lime); color:var(--lime-ink); }
 .admin-sport .icon-btn { width:44px; flex:none; padding:0; font-style:normal; }
 .admin-sport kbd { padding:2px 6px; border:1px solid var(--line); border-radius:6px; background:var(--surface); font:600 12px/1 var(--body); text-transform:none; }
