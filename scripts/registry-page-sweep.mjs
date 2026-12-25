@@ -5,7 +5,7 @@
 //
 // Seeds a realistic tournament through the public HTTP API (6 courts, two full
 // pools, a knockout bracket and one live match), then opens every public page
-// and the main admin/referee pages at 375, 390 and 1440 px in light and dark
+// and the main admin/referee pages at 320, 375, 390, 768 and 1440 px in light and dark
 // mode. Every page must load without JavaScript errors, without failed
 // same-origin requests, without horizontal overflow, and on phones every
 // visible button must be at least 44 px tall.
@@ -24,7 +24,7 @@ await mkdir(artifacts,{recursive:true});
 const base=(process.env.UI_BASE_URL||process.env.PICKLE_CF_TEST_URL||"http://127.0.0.1:8787").replace(/\/$/,"");
 const adminEmail=process.env.ADMIN_EMAIL||"admin@pickle.test",adminPassword=process.env.ADMIN_PASSWORD||"cloudflare-test-password-123";
 const list=(v,def)=>v?v.split(",").map(s=>s.trim()).filter(Boolean):def;
-const widths=list(process.env.SWEEP_WIDTHS,["375","390","1440"]).map(Number);
+const widths=list(process.env.SWEEP_WIDTHS,["320","375","390","768","1440"]).map(Number);
 const themes=list(process.env.SWEEP_THEMES,["light","dark"]);
 const pageFilter=list(process.env.SWEEP_PAGES,null);
 const MIN_TOUCH=44;
