@@ -81,6 +81,7 @@ function render(){
    return '<article class="rule-sheet"><header class="rule-sheet-head"><span>'+esc(sheet.kicker)+'</span><h3>'+esc(d.name)+'</h3></header>'+relay+
      '<dl class="rule-facts">'+sheet.facts.map(f=>'<div><dt>'+esc(f.label)+'</dt><dd>'+esc(f.value)+'</dd><small>'+esc(f.note)+'</small></div>').join("")+'</dl></article>';
  }).join("")||empty("🏓","Chưa có nội dung thi đấu","BTC chưa tạo nội dung cho giải này.");
+ {const steps=mf.howToSteps?mf.howToSteps(divs[0],t):[],box=$("#tourHowTo");if(box){box.hidden=steps.length<2;$("#tourHowToSteps").innerHTML=steps.length<2?"":steps.map((s,i)=>'<article class="ds-step"><span class="ds-step__n">'+String(i+1).padStart(2,"0")+'</span><h3>'+esc(s.title)+'</h3><p>'+esc(s.text)+'</p>'+(s.marks?'<div class="ds-step__pts">'+s.marks.map(v=>'<i>'+v+'</i>').join("")+'</div>':"")+'</article>').join("")}}
  $("#tourTeams").innerHTML=(()=>{
    const sorted=[...teams].sort((a,b)=>String(a.group||"ZZ").localeCompare(String(b.group||"ZZ"),"vi")||Number(a.seed||999)-Number(b.seed||999)||String(a.name).localeCompare(String(b.name),"vi"));
    const existingGroups=[...new Set(sorted.map(x=>x.group).filter(Boolean))].sort();

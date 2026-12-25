@@ -155,7 +155,22 @@
     facts.push({label:"Timeout",value:`${timeoutLimit(d)} lần`,note:"mỗi đội, mỗi game"});
     return {kicker:`${eventLabel(d.eventType)} · ${formatLabel(d.format)}`,facts,relay};
   }
+  // "Thể thức & cách chơi": numbered steps built ONLY from fields the division/tournament really has.
+  // A step whose source field is missing is skipped; callers hide the block when fewer than 2 steps.
+  function howToSteps(d,t={}){
+    if(!d)return [];
+    const steps=[],target=Number(d.pointsToWin||0),seg=Number(d.relaySegmentPoints||0),bestOf=Number(d.bestOf||0);
+    const size=Number(d.relayTeamSize||0)||(seg&&target?Math.round(target/seg):0);
+    if(d.format&&FORMATS[d.format])steps.push({title:formatLabel(d.format),text:`${eventLabel(d.eventType)} — ${d.format==="pool_to_knockout"?"chia bảng đánh vòng tròn, sau đó loại trực tiếp.":d.format==="round_robin"?"các đội gặp nhau hết một lượt, xếp hạng theo kết quả.":"thua là bị loại."}`});
+    if(seg&&TEAM_SIZES.includes(size))steps.push({title:`Đội ${size} người, đổi cặp`,text:size===3?"Mỗi trận đánh lần lượt các cặp AB, BC, CA; thứ tự do mỗi đội bốc thăm.":`Mỗi trận đánh lần lượt các cặp ${relayPairs(size).join(", ")}.`});
+    if(target)steps.push({title:seg&&size?`Chạm ${target} là thắng`:`Chạm ${target} điểm`,text:seg&&size?`Điểm cộng dồn, cứ ${seg} điểm thì đổi cặp.`:`${bestOf>1?`Thắng ${Math.ceil(bestOf/2)} trong ${bestOf} game. `:bestOf===1?"Một game quyết định trận. ":""}${d.winByTwo?"Phải hơn đối thủ 2 điểm.":"Không cần cách biệt 2 điểm."}`,marks:seg&&size?Array.from({length:size},(_,i)=>Math.min(target,(i+1)*seg)):null});
+    if(d.format==="pool_to_knockout"&&Number(d.advanceCount)>0)steps.push({title:"Vào vòng trong",text:`Top ${Number(d.advanceCount)} mỗi bảng vào loại trực tiếp.`});
+    else if(d.format&&d.format!=="round_robin"&&FORMATS[d.format])steps.push({title:"Hạng ba",text:d.thirdPlaceMatch?"Hai đội thua bán kết đá tranh hạng ba.":"Không đá tranh hạng ba."});
+    const note=String(t.description||t.rules||"").trim();
+    if(note)steps.push({title:"Lưu ý từ BTC",text:note.slice(0,220)});
+    return steps;
+  }
   const formatLabel=f=>FORMATS[f]||"Thể thức đang cập nhật";
   const eventLabel=e=>EVENTS[e]||"Nội dung";
-  window.PickleMatchFormat={esc,gameWon,timeoutLimit,ruleSheet,MLP_RELAY,relayPairs,pointOptions,relayOptions,teamSizeOptions,extraFieldsHtml,readExtra,relayLeg,legName,legText,teamGameLabels,rulesSummary,formatLabel,eventLabel};
+  window.PickleMatchFormat={esc,gameWon,timeoutLimit,ruleSheet,howToSteps,MLP_RELAY,relayPairs,pointOptions,relayOptions,teamSizeOptions,extraFieldsHtml,readExtra,relayLeg,legName,legText,teamGameLabels,rulesSummary,formatLabel,eventLabel};
 })();
