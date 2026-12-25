@@ -35,3 +35,8 @@ test("page stylesheets do not redefine the shared chip and button shape",()=>{
     }
   }
 });
+
+test("a ticking score never swallows taps meant for the button under it",()=>{
+  // The roll-in starts translated down over the controls below (referee "Thắng rally").
+  assert.match(system,/\[data-score-key\]\.is-tick \{[^}]*pointer-events:none/);
+});

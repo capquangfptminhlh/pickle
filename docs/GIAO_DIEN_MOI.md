@@ -180,6 +180,8 @@ Test đã sửa vì ghim lớp giao diện cũ:
 - Gỡ lớp ghi đè cũ `html:root body.site-sport.site-sport …` trong `typography.css` (ép nút về Barlow thường, menu về 700). File này nay chỉ còn `@font-face`; phông mặc định khai báo ở `design-system.css`. Test mới: `display-font.test.mjs`.
 - Nút thao tác xoá/đặt lại dùng màu hổ phách; đỏ chỉ còn ở LIVE và thông báo lỗi.
 
+- Sửa lỗi: số điểm đang nhảy (dịch xuống lúc bắt đầu) đè lên nút bên dưới và nuốt cú bấm "Thắng rally"; nay số đang chạy hiệu ứng không nhận chuột/chạm.
+
 ## Việc còn tồn
 - `ui-smoke.mjs` (máy chủ Node + Postgres) chỉ chạy trên CI, chưa chạy ở máy này.
 - `.github/workflows/ci.yml` còn `grep` vào file CSS đã xoá (chỉ cảnh báo).
