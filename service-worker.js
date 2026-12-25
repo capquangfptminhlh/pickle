@@ -38,7 +38,7 @@ const STATIC=[
   "/assets/court-board.js?v=13",
   "/assets/court-camera.js?v=5",
   "/assets/score-ticker.js?v=1",
-  "/assets/court-camera.css?v=3",
+  "/assets/court-camera.css?v=4",
   "/shared/stream-url.js",
   "/assets/court-board.css?v=5",
   "/assets/match-live.js?v=10",

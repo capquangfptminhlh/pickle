@@ -28,10 +28,8 @@
 .court-stream-row{display:flex;gap:8px;flex-wrap:wrap}
 .court-stream-row .mini{min-height:44px}
 .court-stream-hint{font-size:13px;margin:0}
-.court-stream-hint.is-error{color:#f87171}
-.court-stream-hint.is-ok{color:#4ade80}
-html[data-theme="light"] .court-stream-hint.is-error{color:#b91c1c}
-html[data-theme="light"] .court-stream-hint.is-ok{color:#166534}
+.court-stream-hint.is-error{color:var(--danger)}
+.court-stream-hint.is-ok{color:var(--green)}
 .court-stream-preview{margin-top:8px}
 
 /* Score overlay on the camera frame (bottom-left board, top-left LIVE + court tag).

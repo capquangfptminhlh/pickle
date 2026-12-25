@@ -122,3 +122,11 @@ Test đã sửa vì ghim lớp giao diện cũ:
 - `registry-site-design-ui.mjs`: thêm admin vào danh sách `migrated` (màu nút chính, viền thẻ theo token).
 - `registry-global-motion.test.mjs`, `registry-realtime.test.mjs`, bước guard của `verify-local.mjs`: đổi tên file `styles.css` → `admin.css`/`site.css`.
 
+## Chuyển động, tương phản, rà lỗi (run 18)
+
+- Gạch chân menu trên thanh trên trượt theo mục (`ui-motion.js` `navInk`, lớp `.ds-nav__ink`).
+- `design-system.css`: luật reduced-motion chung cho mọi phần tử (`!important` để thắng CSS riêng của trang).
+- Test mới: `reduced-motion.test.mjs` (mọi trang gốc và preview + gạch chân menu), `token-contrast.test.mjs` (AA sáng/tối).
+- `registry-page-sweep.mjs`: mặc định thêm bề rộng 320 và 768.
+- Sửa lỗi: đồng hồ timeout ở admin gần như không đọc được và màn bốc thăm ở admin chữ sáng trên nền trắng (biến màu cũ không còn); viền ô chọn ở bảng gọi sân/timeline đạt 3:1; "Serie B" ở trang trận không còn bị in hoa; tiêu đề trang admin không còn bị cắt ở 1440.
+- Test đã sửa: `pwa-ios-safe-area.test.mjs`, `registry-motion-runtime.test.mjs` (chỉ số phiên bản `?v=`).

@@ -11,6 +11,16 @@ Self-hosted tournament operations platform for pickleball. No Supabase dependenc
 - player rating leaderboard
 - responsive desktop/mobile UI
 
+## Giao diện
+
+Một hệ thiết kế chung: thể thao hiện đại, nền sáng (có bản tối), Barlow / Barlow Condensed nghiêng tự lưu, không CDN.
+
+- `assets/design-system.css`: token (màu, bo góc, khoảng cách, chuyển động) và thành phần dùng chung; mọi trang HTML đều nạp.
+- CSS theo khu vực: `site.css` (trang công khai), `admin.css`, `referee-arena.css`, `open-play-ui.css`.
+- `prefers-reduced-motion: reduce` tắt mọi animation/transition.
+- Hướng chuẩn: `docs/design/huong-giao-dien.html`; chi tiết và đối chiếu trước/sau: `docs/GIAO_DIEN_MOI.md`.
+- Test giữ giao diện: `scripts/token-contrast.test.mjs`, `reduced-motion.test.mjs`, `bracket-ui.test.mjs`, `score-motion.test.mjs`, `registry-page-sweep.mjs` (320/375/390/768/1440, sáng/tối).
+
 ## Admin
 - Secure JWT HttpOnly login with active-account revalidation on every protected request
 - login attempt throttling, same-site secure cookies, origin checks, Helmet security headers
