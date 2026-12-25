@@ -246,3 +246,10 @@ html[data-theme="dark"] .is-scored::after { mix-blend-mode:screen; }
 .ds-step__pts { display:flex; gap:6px; margin-top:10px; }
 .ds-step__pts i { font:italic 800 20px/1 var(--display); font-variant-numeric:tabular-nums; background:var(--ink); color:var(--lime); border-radius:8px; padding:6px 10px; }
 .ds-step h3, .ds-step p { overflow-wrap:anywhere; }
+
+/* Court board score pair (shared score motion lives in assets/ui-motion.js) */
+.tv-score-side { position:relative; display:inline-block; padding:2px 10px; border-radius:var(--r-sm); }
+.tv-score-side.is-lead { background:color-mix(in srgb,var(--lime) 35%,transparent); }
+.tv-pt { display:inline-block; font-family:var(--display); font-weight:800; font-style:italic; font-variant-numeric:tabular-nums lining-nums; }
+.tv-pt.is-tick { animation:ds-roll-in var(--t-slow) var(--ease-spring); }
+.tv-state.paused { background:var(--pause-bg); color:var(--pause); }

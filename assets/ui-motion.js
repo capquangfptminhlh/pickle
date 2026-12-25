@@ -354,6 +354,25 @@
     stage.addEventListener("pointerleave",()=>{img.style.transform=""});
   }
 
+  // Shared score component motion: any [data-score-key] element is tracked by key. The first sighting only
+  // records the value; animation (number rolls in, side flashes) runs only when the value really changes.
+  const scoreSeen=new Map();
+  function scoreSync(root){
+    (root.querySelectorAll?root.querySelectorAll("[data-score-key]"):[]).forEach(el=>{
+      const key=el.dataset.scoreKey,value=el.textContent.trim(),had=scoreSeen.has(key),prev=scoreSeen.get(key);
+      scoreSeen.set(key,value);
+      if(!had||prev===value||reduced||document.hidden)return;
+      el.classList.remove("is-tick");void el.offsetWidth;el.classList.add("is-tick");
+      const side=el.closest("[data-score-side]");
+      if(side){side.classList.remove("is-scored");void side.offsetWidth;side.classList.add("is-scored");setTimeout(()=>side.classList.remove("is-scored"),760)}
+    });
+  }
+  function scoreWatch(){
+    scoreSync(document);
+    track(new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)scoreSync(n)})))).observe(document.body,{childList:true,subtree:true});
+    window.PickleScoreMotion={sync:scoreSync};
+  }
+
   function scorePop(){
     if(reduced)return;
     const values=new WeakMap();
@@ -422,7 +441,7 @@
     if(!("startViewTransition" in document))document.documentElement.classList.add("no-view-transition");
     if(!reduced&&!("startViewTransition" in document))document.body.classList.add("route-entering");
     if(matchMedia("(max-width:760px)").matches)closeDrawer();
-    enforcePublicScrollSafety();normalizeProjectLinks();syncPublicHeader();syncTournamentNavigation();decorateTables();enhance();buildBackdrop();buildAdminDock();buildFab();buildPublicDock();buildProgress();routeTransitions();heroParallax();scorePop();watchAdminContent();
+    enforcePublicScrollSafety();normalizeProjectLinks();syncPublicHeader();syncTournamentNavigation();decorateTables();enhance();buildBackdrop();buildAdminDock();buildFab();buildPublicDock();buildProgress();routeTransitions();heroParallax();scorePop();scoreWatch();watchAdminContent();
     const dialogInvokers=new WeakMap();
     let pendingDialogInvoker=null;
     document.addEventListener("click",event=>{pendingDialogInvoker=event.target.closest?.("button,a,[role='button']")||document.activeElement},true);
