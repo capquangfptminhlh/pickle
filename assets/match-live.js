@@ -11,7 +11,7 @@
   }
   const renderedMatches=new Map();
   const team=x=>state?.teams?.find(t=>t.id===x)?.name||(x==="TBD"||!x?"Chưa xác định":x);
-  const qMeta=s=>({live:["ĐANG ĐẤU","live"],warming_up:["KHỞI ĐỘNG","warming_up"],on_deck:["ON DECK","on_deck"],called:["ĐANG GỌI","called"],scheduled:["CHỜ","scheduled"],done:["HOÀN TẤT","done"],paused:["TẠM DỪNG","scheduled"]}[s]||["CHỜ","scheduled"]);
+  const qMeta=s=>({live:["ĐANG ĐẤU","live"],warming_up:["KHỞI ĐỘNG","warming_up"],on_deck:["ON DECK","on_deck"],called:["ĐANG GỌI","called"],scheduled:["CHỜ","scheduled"],done:["HOÀN TẤT","done"],paused:["TẠM DỪNG","paused"]}[s]||["CHỜ","scheduled"]);
 
   function render(){
     const m=state?.matches?.find(x=>x.id===id);
@@ -19,7 +19,7 @@
     if(!m){$("#matchNotFound").hidden=false;$("#matchCard").hidden=true;{const cam=$("#matchCamera");if(cam?.dataset)delete cam.dataset.cameraSrc}return}
     $("#matchNotFound").hidden=true;$("#matchCard").hidden=false;
     const d=state.divisions.find(x=>x.id===m.divisionId),t=state.tournaments.find(x=>x.id===d?.tournamentId),c=state.courts.find(x=>x.id===m.courtId);
-    const q=m.status==="live"?"live":m.status==="done"?"done":m.courtState||"scheduled",meta=qMeta(q);
+    const q=m.status==="done"?"done":m.status==="paused"||m.courtState==="paused"?"paused":m.status==="live"?"live":m.courtState||"scheduled",meta=qMeta(q);
     $("#matchTournament").textContent=t?.name||"Giải đấu";
     const series=m.bracketSeries==="B"||String(m.bracketSlot||"").startsWith("B-SE-")?"B":"A";
     $("#matchStage").textContent=(m.bracketSlot?"Serie "+series+" · ":"")+(m.stage||d?.name||"Trận đấu");
@@ -46,6 +46,7 @@
     const scoreA=String(specialResult?"—":finalScore?finalScore[0]:Number(m.current?.[0]||0)),scoreB=String(specialResult?"—":finalScore?finalScore[1]:Number(m.current?.[1]||0));
     const scoreAEl=$("#matchScoreA"),scoreBEl=$("#matchScoreB");
     scoreAEl.textContent=scoreA;scoreBEl.textContent=scoreB;
+    scoreAEl.parentElement?.classList.toggle("is-lead",Number(scoreA)>Number(scoreB));scoreBEl.parentElement?.classList.toggle("is-lead",Number(scoreB)>Number(scoreA));
     for(const [element,side] of [[scoreAEl,"A"],[scoreBEl,"B"]])element.dataset.scoreKey="match:"+m.id+":"+(m.sets||[]).length+":"+side;
     scoreAEl.dataset.motionKey="match:"+m.id+":score:A";scoreBEl.dataset.motionKey="match:"+m.id+":score:B";
     const signature=JSON.stringify([m.version??null,scoreA,scoreB,m.sets||[],m.winner||null,m.status||""]),previous=renderedMatches.get(m.id);

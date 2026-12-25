@@ -42,7 +42,7 @@ const STATIC=[
   "/assets/court-camera.css?v=3",
   "/shared/stream-url.js",
   "/assets/court-board.css?v=3",
-  "/assets/match-live.js?v=9",
+  "/assets/match-live.js?v=10",
   "/assets/public-refresh.css?v=2",
   "/assets/public-refresh.css",
   "/assets/ranking.js?v=3",
