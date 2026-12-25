@@ -78,16 +78,76 @@ export function mountPlayer(host,rawUrl,{title="Camera sân"}={}){
   return {kind:"hls",video,destroy(){destroyed=true;try{hls?.destroy()}catch{}hls=null;video.removeAttribute("src");video.load();host.replaceChildren()}};
 }
 
+// ---------------------------------------------------------------- score overlay
+// data-camera-overlay='{"live":true,"court":"Sân 1","a":"…","b":"…","pa":7,"pb":5,"sets":[[11,8]]}'
+// The overlay is our own DOM laid over the frame (pointer-events:none). Updating it only touches
+// text nodes, so the iframe/<video> underneath is never recreated.
+function parseOverlay(host){
+  try{const o=JSON.parse(host.getAttribute("data-camera-overlay")||"null");return o&&typeof o==="object"?o:null}catch{return null}
+}
+function overlayRow(side,name,pts,sets,idx,lead){
+  const row=el("div",{class:"cam-score-row"+(lead?" is-lead":""),"data-score-side":true});
+  row.append(el("span",{class:"cam-score-name"},name||"—"));
+  for(const s of sets)row.append(el("span",{class:"cam-score-set"},String(s[idx])));
+  row.append(el("b",{class:"cam-score-pt","data-score-key":"cam:"+side},String(pts)));
+  return row;
+}
+function syncOverlay(host){
+  const frame=host.querySelector(".camera-frame");
+  if(!frame)return;
+  let layer=frame.querySelector(":scope > .camera-overlay");
+  const o=parseOverlay(host);
+  if(!o){layer?.remove();return}
+  if(!layer){
+    layer=el("div",{class:"camera-overlay"});
+    frame.append(layer);
+    const fs=el("button",{type:"button",class:"camera-fs","aria-label":"Toàn màn hình"},"⛶");
+    fs.addEventListener("click",()=>{if(document.fullscreenElement)document.exitFullscreen?.();else frame.requestFullscreen?.()});
+    frame.append(fs);
+  }
+  const pa=Number(o.pa)||0,pb=Number(o.pb)||0,sets=Array.isArray(o.sets)?o.sets.filter(s=>Array.isArray(s)):[];
+  const key=JSON.stringify([o.live,o.court,o.a,o.b,pa,pb,sets,o.court]);
+  if(layer.dataset.sig===key)return;
+  layer.dataset.sig=key;
+  const top=el("div",{class:"cam-tag"});
+  if(o.live)top.append(el("span",{class:"cam-live"},"LIVE"));
+  if(o.court)top.append(el("span",{class:"cam-court"},o.court));
+  const board=el("div",{class:"cam-score",role:"group","aria-label":"Tỉ số trực tiếp"});
+  board.append(overlayRow("A",o.a,pa,sets,0,pa>pb),overlayRow("B",o.b,pb,sets,1,pb>pa));
+  // Keep existing score nodes where possible so ui-motion can compare values; rebuild only the text.
+  const prev=layer.querySelector(".cam-score");
+  if(prev&&prev.children.length===2){
+    [[pa,pb,0],[pb,pa,1]].forEach(([p,q,i])=>{
+      const row=prev.children[i],nrow=board.children[i];
+      row.className=nrow.className;
+      row.querySelector(".cam-score-name").textContent=o[i?"b":"a"]||"—";
+      row.querySelectorAll(".cam-score-set").forEach(n=>n.remove());
+      nrow.querySelectorAll(".cam-score-set").forEach(n=>row.insertBefore(n,row.querySelector(".cam-score-pt")));
+      const pt=row.querySelector(".cam-score-pt");if(pt.textContent!==String(p))pt.textContent=String(p);
+    });
+    layer.querySelector(".cam-tag").replaceWith(top);
+  }else layer.replaceChildren(top,board);
+  window.PickleScoreMotion?.sync(layer);
+}
+
 // ---------------------------------------------------------------- auto slots
 const slots=new WeakMap();
 function syncSlot(host){
   const url=host.getAttribute("data-camera-src")||"";
   const current=slots.get(host);
-  if(current&&current.url===url)return;
+  if(current&&current.url===url){syncOverlay(host);return}
   current?.player.destroy();
-  if(!url){slots.delete(host);host.hidden=true;host.replaceChildren();return}
+  if(!url){
+    slots.delete(host);host.replaceChildren();
+    if(host.hasAttribute("data-camera-empty")){
+      host.hidden=false;
+      host.append(el("p",{class:"camera-empty"},"Sân này chưa có camera"));
+    }else host.hidden=true;
+    return;
+  }
   host.hidden=false;
   slots.set(host,{url,player:mountPlayer(host,url,{title:host.getAttribute("data-camera-title")||"Camera sân"})});
+  syncOverlay(host);
 }
 
 // ---------------------------------------------------------------- dialog
@@ -155,7 +215,7 @@ new MutationObserver(records=>{
     if(r.type==="attributes")syncSlot(r.target);
     else if(r.type==="childList")for(const n of r.addedNodes)if(n.nodeType===1){if(n.hasAttribute("data-camera-src"))syncSlot(n);scan(n)}
   }
-}).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["data-camera-src"]});
+}).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["data-camera-src","data-camera-overlay","data-camera-empty"]});
 scan();
 
 window.PickleCamera={normalize:normalizeStreamUrl,mountPlayer,openCameraDialog,toggleCourtCamera,loadHls};

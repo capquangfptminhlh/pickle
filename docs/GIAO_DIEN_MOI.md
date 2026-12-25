@@ -52,3 +52,8 @@ Mọi trang gốc đã nạp thêm `design-system.css` (lớp `ds-*`, không xun
 
 ## Việc còn tồn
 Xem `.agent/PROGRESS.md`.
+
+## Camera: lớp chồng tỉ số (run 5)
+- `assets/court-camera.js` (v=2): thuộc tính `data-camera-overlay` (JSON) dựng bảng tỉ số góc dưới trái + nhãn LIVE/tên sân góc trên + nút toàn màn hình; chỉ cập nhật chữ, không tạo lại iframe/video. `data-camera-empty` → khung gọn "Sân này chưa có camera". `match-live.js` (v=8) đặt các thuộc tính này; trận treo/đã xong không có LIVE.
+- Test mới: `scripts/camera-overlay.test.mjs` (đếm lần tạo iframe, tick chỉ số đổi, không LIVE khi tạm dừng, khung trống).
+- Test đã sửa vì ghim hình thức cũ: `scripts/registry-camera-ui.mjs` — sân không có camera trước đây ẩn hẳn `#matchCamera`; nay hiện khung trống gọn theo ticket.

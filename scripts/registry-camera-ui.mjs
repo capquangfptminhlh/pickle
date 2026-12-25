@@ -146,11 +146,12 @@ try{
       assert.equal(await s.page.locator("#matchCamera iframe").getAttribute("src"),"https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(FB)+"&show_text=false&autoplay=true&mute=true&width=1280");
       await s.context.close();
 
-      // Court without camera: no player at all.
+      // Court without camera: no player at all; redesign shows a compact "no camera" frame instead of hiding it.
       f.db.exec("UPDATE matches SET court_id='c3' WHERE id='m2'");
       s=await open(browser,f,"/match.html?id=m2");
       await s.page.locator("#matchCard").waitFor();
-      assert.equal(await s.page.locator("#matchCamera").isHidden(),true);
+      await s.page.locator("#matchCamera .camera-empty").waitFor();
+      assert.equal((await s.page.locator("#matchCamera .camera-empty").textContent()).trim(),"Sân này chưa có camera");
       assert.equal(await s.page.locator("#matchCamera iframe,#matchCamera video").count(),0);
       await s.context.close();
       f.db.exec("UPDATE matches SET court_id='c2' WHERE id='m2'");

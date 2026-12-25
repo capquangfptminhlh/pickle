@@ -33,3 +33,23 @@
 html[data-theme="light"] .court-stream-hint.is-error{color:#b91c1c}
 html[data-theme="light"] .court-stream-hint.is-ok{color:#166534}
 .court-stream-preview{margin-top:8px}
+
+/* Score overlay on the camera frame (bottom-left board, top-left LIVE + court tag).
+   pointer-events:none so video controls stay usable; only the fullscreen button takes clicks. */
+.camera-overlay{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:10px;font-family:var(--display,"Barlow Condensed",sans-serif)}
+.cam-tag{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cam-live,.cam-court{font:italic 800 13px/1 var(--display,"Barlow Condensed",sans-serif);text-transform:uppercase;letter-spacing:.06em;padding:5px 9px;border-radius:6px}
+.cam-live{background:var(--live,#D93226);color:#fff}
+.cam-court{background:rgba(0,0,0,.62);color:#fff}
+.cam-score{align-self:flex-start;min-width:min(240px,70%);max-width:100%;background:rgba(10,20,14,.82);color:#fff;border-radius:10px;overflow:hidden;margin-bottom:34px}
+.cam-score-row{position:relative;display:flex;align-items:center;gap:8px;padding:4px 10px}
+.cam-score-row+.cam-score-row{border-top:1px solid rgba(255,255,255,.16)}
+.cam-score-row.is-lead{background:rgba(200,241,53,.2)}
+.cam-score-name{flex:1;min-width:0;font:italic 800 16px/1.1 var(--display,"Barlow Condensed",sans-serif);text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cam-score-set{font:700 14px/1 var(--display,"Barlow Condensed",sans-serif);font-variant-numeric:tabular-nums;opacity:.7}
+.cam-score-pt{font:italic 800 26px/1 var(--display,"Barlow Condensed",sans-serif);font-variant-numeric:tabular-nums lining-nums;min-width:1.4ch;text-align:right;background:var(--lime,#C8F135);color:#0E1A12;border-radius:6px;padding:2px 6px}
+.cam-score-pt.is-tick{animation:ds-roll-in var(--t-slow,520ms) var(--ease-spring,cubic-bezier(.34,1.56,.64,1))}
+.camera-fs{position:absolute;right:8px;top:8px;pointer-events:auto;width:44px;height:44px;border-radius:10px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer}
+.camera-fs:focus-visible{outline:3px solid var(--lime,#C8F135)}
+.camera-empty{margin:0;padding:14px 16px;border:1px dashed var(--line,rgba(127,127,127,.5));border-radius:12px;font:italic 800 16px/1.2 var(--display,"Barlow Condensed",sans-serif);text-transform:uppercase;color:var(--ink-3,inherit);text-align:center}
+@media (prefers-reduced-motion:reduce){.cam-score-pt.is-tick{animation:none}}

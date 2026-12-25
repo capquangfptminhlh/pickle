@@ -32,6 +32,14 @@
       if(cameraUrl){camera.dataset.cameraTitle=c?.name||"Camera sân";camera.dataset.cameraSrc=cameraUrl}
       else{delete camera.dataset.cameraSrc;camera.hidden=true;camera.replaceChildren?.()}
     }
+    // Score overlay: attribute only, court-camera.js updates its own DOM (never recreates the player).
+    if(camera?.dataset){
+      if(c&&!locked&&!cameraUrl)camera.dataset.cameraEmpty="1";else delete camera.dataset.cameraEmpty;
+      if(cameraUrl){
+        const overlay=JSON.stringify({live:m.status==="live"&&m.courtState!=="paused"&&q==="live",court:c?.name||"",a:team(m.a),b:team(m.b),pa:Number(m.current?.[0]||0),pb:Number(m.current?.[1]||0),sets:m.sets||[]});
+        if(camera.dataset.cameraOverlay!==overlay)camera.dataset.cameraOverlay=overlay;
+      }else delete camera.dataset.cameraOverlay;
+    }
     const lineupA=window.PickleTeamLineup?.match(m.a,d,m.current?.[0],m.current?.[1],state,m),lineupB=window.PickleTeamLineup?.match(m.b,d,m.current?.[0],m.current?.[1],state,m);
     $("#matchTeamA").textContent=locked?team(m.a):(lineupA?.label||team(m.a));$("#matchTeamB").textContent=locked?team(m.b):(lineupB?.label||team(m.b));
     const specialResult=Boolean(m.winner&&m.resultReason),finalScore=m.winner&&!specialResult&&m.sets?.length?m.sets[m.sets.length-1]:null;
