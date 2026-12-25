@@ -1,4 +1,4 @@
-import {buildCourtTimeline,isLiveTimelineMatch,filterTimelineMatches} from "./court-timeline-model.mjs";
+import {buildCourtTimeline,isLiveTimelineMatch,isPausedTimelineMatch,filterTimelineMatches} from "./court-timeline-model.mjs?v=2";
 const $=id=>document.getElementById(id);
 const api=window.PickleAPI;
 let state=null,selected=new URLSearchParams(location.search).get("tournament")||"",view="all",seq=0,canSchedule=false;
@@ -8,6 +8,7 @@ const make=(tag,classes,text)=>{
  if(text!==undefined)el.textContent=String(text);return el;
 };
 const label=(m)=>{
+ if(isPausedTimelineMatch(m))return "TẠM DỪNG";
  if(isLiveTimelineMatch(m))return "ĐANG ĐẤU";
  return ({warming_up:"KHỞI ĐỘNG",on_deck:"SẮP VÀO",called:"GỌI VĐV",scheduled:"CHỜ ĐẤU"})[m.courtState||m.court_state]||"CHỜ";
 };
@@ -30,7 +31,7 @@ function movableMatch(m){
 }
 function matchCard(m,unplaced=false){
  const isLive=isLiveTimelineMatch(m);
- const el=make("article","match"+(isLive?" is-live":""));
+ const el=make("article","match"+(isLive?" is-live":isPausedTimelineMatch(m)?" is-paused":""));
  el.dataset.matchId=m.id;
  if(movableMatch(m)){
   el.draggable=true;
