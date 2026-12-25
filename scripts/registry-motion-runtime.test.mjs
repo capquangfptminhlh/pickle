@@ -77,7 +77,7 @@ test("root and preview service workers cache versioned and unversioned shared mo
     ]) {
       const url = `${prefix}${asset}`;
       assert.ok(source.includes(`"${url}"`), `${path} caches ${url}`);
-      const version = asset.endsWith("ui-motion.js") ? "39" : asset.includes("vendor/") ? null : "2";
+      const version = asset.endsWith("ui-motion.js") ? "40" : asset.includes("vendor/") ? null : "2";
       if (version) assert.ok(source.includes(`"${url}?v=${version}"`), `${path} caches ${url}?v=${version}`);
     }
   }

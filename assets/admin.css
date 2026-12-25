@@ -39,6 +39,11 @@ body.admin-sport { margin:0; min-height:100vh; background:var(--bg); color:var(-
 .topbar { position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:68px; padding:calc(10px + env(safe-area-inset-top,0px)) 24px 10px; border-bottom:1px solid var(--line); background:var(--surface); }
 .top-left { display:flex; flex:1; align-items:center; gap:12px; min-width:0; }
 .top-left > div { min-width:0; }
+@media (min-width:821px) and (max-width:1600px) {
+  .top-actions { gap:6px; }
+  .admin-sport .top-actions :is(.mini,.btn,.ops-launch) { padding-left:10px; padding-right:10px; font-size:14px; }
+  .top-actions kbd { display:none; }
+}
 .topbar h1 { font-size:26px; text-transform:uppercase; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .topbar p { margin:2px 0 0; color:var(--ink-3); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .top-actions { display:flex; align-items:center; gap:6px; }

@@ -1,7 +1,7 @@
 const VERSION="pickleup-preview-v56-full-motion-20261019-design-system";
 const CORE=[
   "../assets/typography.css?v=1",
-  "../assets/admin.css?v=1","../assets/admin.css","../assets/typography.css",
+  "../assets/admin.css?v=2","../assets/admin.css","../assets/typography.css",
   "../assets/fonts/barlow-400-vietnamese.woff2",
   "../assets/fonts/barlow-400-latin.woff2",
   "../assets/fonts/barlow-500-vietnamese.woff2",
@@ -32,9 +32,9 @@ const CORE=[
   // Offline templates request versioned URLs; cache those exact requests too.
   "../assets/theme.js?v=1",
   "../assets/ui-motion.js?v=40",
-  "../assets/design-system.css?v=10",
+  "../assets/design-system.css?v=11",
   "../assets/site.css?v=6",
-  "../assets/draw-reveal.css?v=1",
+  "../assets/draw-reveal.css?v=2",
   "../assets/tournament-detail.css?v=2",
   "../assets/tournament-gallery.css?v=2",
   "../assets/rule-sheet.css?v=2",
@@ -50,7 +50,7 @@ const CORE=[
   "../assets/match-format.js?v=7",
   "../assets/team-lineup.js?v=8",
   "../assets/team-lineup.css?v=5",
-  "../assets/timeout-clock.css?v=1",
+  "../assets/timeout-clock.css?v=3",
   "../assets/timeout-clock.js?v=1",
   "../assets/team-lineup.css",
   "../assets/theme.js",

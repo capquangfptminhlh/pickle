@@ -19,7 +19,7 @@
 
 /* Group draw reveal: server-generated results arrive one team at a time, A then B. */
 .draw-reveal-stage {
-  display:grid;gap:12px;min-width:0;padding:18px 12px 12px;color:var(--text,#effff4);
+  display:grid;gap:12px;min-width:0;padding:18px 12px 12px;border-radius:var(--r);background:var(--dark-surface);color:var(--on-dark);
 }
 .draw-reveal-kicker {display:flex;align-items:center;justify-content:center;gap:8px;color:#a8e8bd;font-size:11px;font-weight:850;letter-spacing:.12em}
 .draw-reveal-kicker i {width:9px;height:9px;border-radius:50%;background:#b9ff57;box-shadow:0 0 0 5px #b9ff5722,0 0 20px #b9ff57}

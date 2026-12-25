@@ -29,6 +29,7 @@ html[data-theme="dark"] .match-empty a{color:#04140B}
 .match-meta-row small,.match-meta-row strong{display:block}
 .match-meta-row small{color:var(--ink-3);font-size:12px;font-weight:700}
 .match-meta-row strong{font:italic 800 22px/1.15 var(--display);text-transform:uppercase}
+#matchStage{text-transform:none}
 .court-banner{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;padding:12px 18px;background:var(--dark-surface);color:var(--on-dark)}
 .court-banner span,.court-banner strong{font:italic 900 28px/1 var(--display);text-transform:uppercase}
 .court-banner span{display:none}
