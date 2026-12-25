@@ -151,9 +151,32 @@ function syncSlot(host){
   syncOverlay(host);
 }
 
+// Buttons that open a dialog/dock carry data-camera-key=<courtId> and, while a match is running,
+// data-camera-board=<overlay JSON>. Page re-renders replace the buttons, so copy the fresh board to
+// whatever player is open for that court (the player itself is left alone).
+function setBoard(host,board){
+  if(board)host.setAttribute("data-camera-overlay",board);else host.removeAttribute("data-camera-overlay");
+  syncOverlay(host);
+}
+// A court can have more than one button on a page; the one carrying a board wins.
+// undefined = no button for this court right now (keep what is shown).
+function boardFor(key){
+  const buttons=[...document.querySelectorAll("[data-camera-key]:is([data-camera-open],[data-camera-toggle])")].filter(x=>x.getAttribute("data-camera-key")===key);
+  if(!buttons.length)return undefined;
+  return buttons.map(x=>x.getAttribute("data-camera-board")).find(Boolean)??null;
+}
+function feedBoards(){
+  const open=dialog?.open&&dialog.querySelector(".camera-dialog-body");
+  for(const host of [open,...[...docked.values()].map(item=>item.body)]){
+    if(!host)continue;
+    const board=boardFor(host.dataset.cameraKey);
+    if(board!==undefined)setBoard(host,board);
+  }
+}
+
 // ---------------------------------------------------------------- dialog
 let dialog=null,dialogPlayer=null;
-export function openCameraDialog(url,title="Camera sân"){
+export function openCameraDialog(url,title="Camera sân",{key=""}={}){
   if(!dialog){
     dialog=el("dialog",{class:"camera-dialog","aria-labelledby":"cameraDialogTitle"});
     const head=el("div",{class:"camera-dialog-head"});
@@ -165,8 +188,11 @@ export function openCameraDialog(url,title="Camera sân"){
   }
   dialog.querySelector("#cameraDialogTitle").textContent=title;
   dialogPlayer?.destroy();
-  dialogPlayer=mountPlayer(dialog.querySelector(".camera-dialog-body"),url,{title});
+  const body=dialog.querySelector(".camera-dialog-body");
+  body.dataset.cameraKey=key;
+  dialogPlayer=mountPlayer(body,url,{title});
   if(!dialog.open)dialog.showModal();
+  setBoard(body,boardFor(key)??null);
   return dialog;
 }
 
@@ -192,9 +218,10 @@ export function toggleCourtCamera(courtId,url,title){
     const close=el("button",{type:"button",class:"camera-close","aria-label":"Tắt camera "+title},"✕");
     close.addEventListener("click",()=>toggleCourtCamera(courtId));
     head.append(el("b",{},title),close);
-    const body=el("div",{class:"camera-dock-body"});
+    const body=el("div",{class:"camera-dock-body","data-camera-key":courtId});
     node.append(head,body);dock().append(node);
-    docked.set(courtId,{node,player:mountPlayer(body,url,{title})});
+    docked.set(courtId,{node,body,player:mountPlayer(body,url,{title})});
+    setBoard(body,boardFor(courtId)??null);
   }
   dock().hidden=docked.size===0;
   syncToggles();
@@ -202,7 +229,7 @@ export function toggleCourtCamera(courtId,url,title){
 
 document.addEventListener("click",e=>{
   const open=e.target.closest?.("[data-camera-open]");
-  if(open){e.preventDefault();openCameraDialog(open.getAttribute("data-camera-url"),open.getAttribute("data-camera-title")||"Camera sân");return}
+  if(open){e.preventDefault();openCameraDialog(open.getAttribute("data-camera-url"),open.getAttribute("data-camera-title")||"Camera sân",{key:open.getAttribute("data-camera-key")||""});return}
   const toggle=e.target.closest?.("[data-camera-toggle]");
   if(toggle){e.preventDefault();e.stopPropagation();toggleCourtCamera(toggle.getAttribute("data-camera-toggle"),toggle.getAttribute("data-camera-url"),toggle.getAttribute("data-camera-title")||"Camera sân")}
 },true);
@@ -210,10 +237,11 @@ document.addEventListener("click",e=>{
 function scan(root=document){
   root.querySelectorAll?.("[data-camera-src],[data-camera-empty]").forEach(syncSlot);
   if(docked.size)syncToggles();
+  if(docked.size||dialog?.open)feedBoards();
 }
 new MutationObserver(records=>{
   for(const r of records){
-    if(r.type==="attributes")syncSlot(r.target);
+    if(r.type==="attributes"){if(r.attributeName==="data-camera-overlay")syncOverlay(r.target);else syncSlot(r.target)}
     else if(r.type==="childList")for(const n of r.addedNodes)if(n.nodeType===1){if(n.hasAttribute("data-camera-src")||n.hasAttribute("data-camera-empty"))syncSlot(n);scan(n)}
   }
 }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["data-camera-src","data-camera-overlay","data-camera-empty"]});

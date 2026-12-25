@@ -128,7 +128,10 @@ function render(){
      return '<article data-motion-key="match:'+esc(m.id)+'" class="court-match-card '+statusClass+'" style="--match-delay:'+((ci*90)+(mi*45))+'ms"><div class="court-match-meta"><span><b>'+esc(m.time||"--:--")+'</b> • '+esc(window.PickleBracket?.stageLabel(m)||m.stage||"Trận đấu")+'</span>'+badge(m.status)+'</div>'+courtTeamRow(m,0)+courtTeamRow(m,1)+'<footer>'+queueText+'</footer></article>';
    }).join("");
    const courtDef=courtDefs.find(c=>String(c.sortOrder||c.name?.replace(/\D+/g,"")||c.name||"—")===court)||courtDefs.find(c=>rows.some(m=>m.courtId===c.id));
-   const watch=courtDef?.streamUrl?'<button type="button" class="court-camera-btn" data-camera-open data-camera-url="'+esc(courtDef.streamUrl)+'" data-camera-title="'+esc(courtDef.name||("Sân "+court))+'">📹 Xem trực tiếp</button>':'';
+   const onAir=rows.find(m=>m.status==="live")||rows.find(m=>m.status==="paused");
+   const sideName=(m,id)=>window.PickleTeamLineup?.match(id,state.divisions.find(d=>d.id===m.divisionId),m.current?.[0],m.current?.[1],state,m)?.label||team(id);
+   const board=onAir?JSON.stringify({id:onAir.id,live:onAir.status==="live"&&onAir.courtState!=="paused",court:courtDef?.name||"Sân "+court,a:sideName(onAir,onAir.a),b:sideName(onAir,onAir.b),pa:Number(onAir.current?.[0]||0),pb:Number(onAir.current?.[1]||0),sets:onAir.sets||[]}):"";
+   const watch=courtDef?.streamUrl?'<button type="button" class="court-camera-btn" data-camera-key="'+esc(courtDef.id)+'"'+(board?' data-camera-board="'+esc(board)+'"':'')+' data-camera-open data-camera-url="'+esc(courtDef.streamUrl)+'" data-camera-title="'+esc(courtDef.name||("Sân "+court))+'">📹 Xem trực tiếp</button>':'';
    const empty='<div class="court-empty-slot"><span>🏟</span><b>Sân đang trống</b><small>Chưa có trận được xếp</small></div>';
    return '<section class="court-board court-tone-'+((ci%4)+1)+'" style="--court-delay:'+(ci*70)+'ms"><header class="court-board-head"><div><span>SÂN</span><h3>Sân '+esc(court)+'</h3></div><div class="court-board-actions">'+watch+'<b>'+(liveCount?'● '+liveCount+' LIVE':rows.length+' trận')+'</b></div></header><div class="court-match-stack">'+(cards||empty)+'</div></section>';
  }).join("")+'</div>':empty("🏓","Chưa có lịch đấu","Lịch thi đấu sẽ xuất hiện khi BTC xếp trận.");

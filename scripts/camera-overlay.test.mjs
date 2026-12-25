@@ -36,11 +36,11 @@ const mk=({current=[3,2],sets=[[11,8]],status="live",courtState="live",stream="h
   matches:[{id:"m1",divisionId:"d1",courtId:"c1",a:"a",b:"b",status,courtState,current,sets,stage:"Vòng bảng"}]
 });
 
-async function open(page,state){
+async function open(page,state,path="/match.html?id=m1"){
   await page.addInitScript(()=>{window.__iframes=0;const c=document.createElement.bind(document);document.createElement=(t,o)=>{if(String(t).toLowerCase()==="iframe")window.__iframes++;return c(t,o)}});
   await page.route("**/api/public/state",r=>r.fulfill({json:state.current}));
   await page.route(/youtube/,r=>r.fulfill({contentType:"text/html",body:"<html></html>"}));
-  await page.goto(base+"/match.html?id=m1",{waitUntil:"domcontentloaded"});
+  await page.goto(base+path,{waitUntil:"domcontentloaded"});
 }
 
 test("overlay shows score, updates without recreating iframe, ticks only the changed number",async()=>{
@@ -92,4 +92,28 @@ test("paused match shows no LIVE tag; court without link shows compact empty fra
     const h=await page.evaluate(()=>document.querySelector("#matchCamera").getBoundingClientRect().height);
     assert.ok(h<80,"empty frame is compact, got "+h);
   }finally{await ctx2.close()}
+});
+
+for(const [label,path,openSel,host] of [
+  ["TV board dock","/court-board.html?tournament=t1",'[data-camera-toggle="c1"]',"#cameraDock"],
+  ["tournament dialog","/tournament.html?id=t1",'[data-camera-open]',"dialog.camera-dialog"]
+])test(`${label}: score overlay follows live updates without recreating the iframe`,async()=>{
+  const ctx=await browser.newContext({viewport:{width:1280,height:800},serviceWorkers:"block"});
+  try{
+    const page=await ctx.newPage();const state={current:mk()};
+    await open(page,state,path);
+    await page.locator(openSel).first().click();
+    const pts=page.locator(host+" .cam-score-pt");
+    await pts.first().waitFor();
+    assert.deepEqual(await pts.allTextContents(),["3","2"]);
+    const made=await page.evaluate(()=>window.__iframes);
+    state.current=mk({current:[4,2]});
+    await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
+    await page.waitForFunction(sel=>document.querySelector(sel+" .cam-score-pt")?.textContent==="4",host);
+    assert.equal(await page.evaluate(()=>window.__iframes),made,"iframe must not be recreated");
+    state.current=mk({status:"done",courtState:"done"});
+    await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
+    await page.locator(host+" .camera-overlay").waitFor({state:"detached"});
+    assert.equal(await page.locator(host+" iframe").count(),1,"player stays open after the match ends");
+  }finally{await ctx.close()}
 });

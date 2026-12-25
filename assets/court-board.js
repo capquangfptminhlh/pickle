@@ -63,10 +63,12 @@
   }
 
   // Per-court camera toggle; court-camera.js owns the docked player so score re-renders never restart it.
-  const cameraButton=c=>c.streamUrl?'<button class="tv-camera" type="button" data-camera-toggle="'+esc(c.id)+'" data-camera-url="'+esc(c.streamUrl)+'" data-camera-title="'+esc(c.name)+'" aria-pressed="false">📹 Camera</button>':'';
+  // Score board shown over the camera: only while the court's match is running or paused.
+  const cameraBoard=(c,m)=>m&&["live","paused"].includes(m.status)?' data-camera-board="'+esc(JSON.stringify({id:m.id,live:m.status==="live"&&m.courtState!=="paused",court:c.name,a:matchTeam(m,m.a),b:matchTeam(m,m.b),pa:Number(m.current?.[0]||0),pb:Number(m.current?.[1]||0),sets:m.sets||[]}))+'"':'';
+  const cameraButton=(c,m)=>c.streamUrl?'<button class="tv-camera" type="button"'+cameraBoard(c,m)+' data-camera-key="'+esc(c.id)+'" data-camera-toggle="'+esc(c.id)+'" data-camera-url="'+esc(c.streamUrl)+'" data-camera-title="'+esc(c.name)+'" aria-pressed="false">📹 Camera</button>':'';
   function card(c){
     const m=activeForCourt(c.id),next=nextForCourt(c.id,m);
-    if(!m)return '<article data-motion-key="court:'+esc(c.id)+'" class="tv-court"><header class="tv-court-head"><div><span>SÂN</span><h2>'+esc(c.name)+'</h2></div><div class="tv-head-actions"><b class="tv-state">TRỐNG</b>'+cameraButton(c)+'</div></header><div class="tv-match"><div class="tv-team"><small>TRẠNG THÁI</small><strong>Sẵn sàng nhận trận</strong></div><div class="tv-vs">🏟</div><div class="tv-team right"><small>TIẾP THEO</small><strong>'+esc(next?team(next.a)+" vs "+team(next.b):"Chưa xếp")+'</strong></div></div><footer class="tv-court-foot"><span>Pickleup.vn</span><b>COURT READY</b><span></span></footer></article>';
+    if(!m)return '<article data-motion-key="court:'+esc(c.id)+'" class="tv-court"><header class="tv-court-head"><div><span>SÂN</span><h2>'+esc(c.name)+'</h2></div><div class="tv-head-actions"><b class="tv-state">TRỐNG</b>'+cameraButton(c,null)+'</div></header><div class="tv-match"><div class="tv-team"><small>TRẠNG THÁI</small><strong>Sẵn sàng nhận trận</strong></div><div class="tv-vs">🏟</div><div class="tv-team right"><small>TIẾP THEO</small><strong>'+esc(next?team(next.a)+" vs "+team(next.b):"Chưa xếp")+'</strong></div></div><footer class="tv-court-foot"><span>Pickleup.vn</span><b>COURT READY</b><span></span></footer></article>';
     const q=m.status==="live"?"live":m.status==="paused"?"paused":m.status==="done"?"done":m.courtState||"scheduled",meta=qMeta(q),isLive=m.status==="live";
     const d=division(m),serve=m.servingSide||"A",server=Number(m.serverNumber||2),mode=d?.scoringMode||"side_out";
     const isPaused=m.status==="paused",isDone=["done","completed"].includes(m.status);
@@ -78,7 +80,7 @@
     const serveText=isLive?'<span class="serve-dot"></span>'+(serve==="A"?matchTeam(m,m.a):matchTeam(m,m.b))+(mode==="side_out"?" · S"+server:""):'';
     const qr=isTournamentPublic()?'<button class="tv-qr" type="button" data-match-qr="'+esc(m.id)+'">▦ QR</button>':'';
     return '<article data-motion-key="match:'+esc(m.id)+'" class="tv-court '+(isLive?"live":"")+'">'+
-      '<header class="tv-court-head"><div><span>SÂN</span><h2>'+esc(c.name)+'</h2></div><div class="tv-head-actions"><b class="tv-state '+meta[1]+'">'+meta[0]+'</b>'+qr+cameraButton(c)+'</div></header>'+
+      '<header class="tv-court-head"><div><span>SÂN</span><h2>'+esc(c.name)+'</h2></div><div class="tv-head-actions"><b class="tv-state '+meta[1]+'">'+meta[0]+'</b>'+qr+cameraButton(c,m)+'</div></header>'+
       '<div class="tv-match"><div class="tv-team"><small>ĐỘI A</small><strong>'+esc(matchTeam(m,m.a))+'</strong>'+matchRoster(m,m.a)+'</div>'+score+'<div class="tv-team right"><small>ĐỘI B</small><strong>'+esc(matchTeam(m,m.b))+'</strong>'+matchRoster(m,m.b)+'</div></div>'+
       '<footer class="tv-court-foot"><span>'+esc(stage(m))+'</span><b>'+serveText+'</b><span class="tv-next">'+(next?"Tiếp: "+esc(matchTeam(next,next.a))+" vs "+esc(matchTeam(next,next.b)):"")+'</span></footer></article>';
   }
