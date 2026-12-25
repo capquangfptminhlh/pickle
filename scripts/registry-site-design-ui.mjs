@@ -53,6 +53,8 @@ const previews=["index","ranking","player","tournament","about","login","submit-
   `preview/${name}.html${name==="player"?"?id=p1":name==="tournament"?"?id=tour":""}`,
   name==="login"?"#loginForm":name==="admin"?"#content .club-home-hero":name==="ranking"?"#rankingRows a":name==="player"?"#playerName":name==="tournament"?"#tourName":"main"
 ]);
+// preview/ (except admin) loads the same shared design system as the live pages.
+migrated.push(...previews.map(([path])=>path).filter(path=>!path.startsWith("preview/admin")));
 const defaultViewports=[{width:1440,height:1000},{width:375,height:812},{width:844,height:390}];
 const viewports=process.env.SITE_WIDTH?[defaultViewports.find(v=>String(v.width)===process.env.SITE_WIDTH)||{width:Number(process.env.SITE_WIDTH),height:812}]:defaultViewports;
 const selectedPages=process.env.SITE_PAGES?.split(",");
@@ -118,7 +120,7 @@ try{
         if(await primary.count()){
           const s=await primary.evaluate(el=>{const c=getComputedStyle(el);return {bg:c.backgroundColor,fg:c.color,h:el.getBoundingClientRect().height}});
           checks(label+" primary",()=>{assert.ok(s.h>=44);assert.ok(contrast(s.fg,s.bg)>=4.5,"primary contrast")});
-          if(await primary.evaluate(el=>el.matches('.btn.primary,.tournament-register-cta')))checks(label+" lime action",()=>assert.equal(s.bg,!migrated.includes(path)?"rgb(217, 255, 99)":theme==="light"?"rgb(11, 122, 63)":"rgb(91, 211, 138)"));
+          if(await primary.evaluate(el=>el.matches('.btn.primary,.tournament-register-cta'))){const accent=await primary.evaluate(el=>el.matches(".tournament-register-cta"));checks(label+" lime action",()=>assert.equal(s.bg,!migrated.includes(path)?"rgb(217, 255, 99)":accent?"rgb(200, 241, 53)":theme==="light"?"rgb(11, 122, 63)":"rgb(91, 211, 138)"))};
         }
         if(path==="index.html"&&!process.env.SITE_BASELINE){
           const poster=page.locator("#publicTours .tour-poster-image").first();

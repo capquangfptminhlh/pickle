@@ -21,8 +21,6 @@ const CORE=[
   "../assets/fonts/barlow-condensed-900-italic-vietnamese.woff2",
   "../assets/fonts/barlow-condensed-900-italic-latin.woff2",
   "./preview-public.js?v=53",
-  "../assets/public-refresh.css?v=1",
-  "../assets/public-refresh.css",
   "../assets/ranking.js?v=3",
   "../assets/pickleup-logo-sport-v3.svg",
   "../assets/app-icon-sport-v3.svg",
@@ -40,7 +38,7 @@ const CORE=[
   "../assets/styles.css?v=4",
   "../assets/ui-motion.js?v=39",
   "../assets/design-system.css?v=8",
-  "../assets/site.css?v=4",
+  "../assets/site.css?v=5",
   "../assets/draw-reveal.css?v=1",
   "../assets/tournament-detail.css?v=2",
   "../assets/tournament-gallery.css?v=2",
@@ -69,7 +67,7 @@ const CORE=[
   "./index.html","./login.html","./admin.html","./ranking.html","./tournament.html","./player.html","./checkin.html","./about.html","./offline.html",
   "./preview-api.js","./preview-public.js","./preview-pwa.js","./preview-guard.js",
   "../assets/site-sport.css","../assets/admin-sport.css",
-  "../assets/login.js?v=3","../assets/styles.css","../assets/pickleup-ui.css","../assets/public.css","../assets/admin-app.js","../assets/team-lineup.js","../assets/player-avatar-input.js","../assets/admin-modules.js","../assets/admin-crud.js",
+  "../assets/login.js?v=3","../assets/styles.css","../assets/pickleup-ui.css","../assets/admin-app.js","../assets/team-lineup.js","../assets/player-avatar-input.js","../assets/admin-modules.js","../assets/admin-crud.js",
   "../assets/bracket-ui.js","../assets/bracket-motion.js","../assets/csv-import.js","../assets/ui-motion.js","../assets/player.js","../assets/ranking.js",
   "../assets/tournament.js","../assets/checkin.js","../assets/app-icon-v2.svg","../assets/pickleup-logo-v2.svg"
 ];

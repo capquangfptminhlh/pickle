@@ -53,6 +53,10 @@ Mọi trang gốc đã nạp thêm `design-system.css` (lớp `ds-*`, không xun
 - `registry-theme.test.mjs`: nền trang bản thật đổi sang `--bg` của hệ thiết kế (`#F3F5EF` / `#0A130E`); `preview/` (trừ `preview/admin.html`) dùng cùng màu sau khi chuyển.
 - `player.js`: nhãn "THẮNG" đổi từ đỏ (`live`) sang nhãn nhấn xanh; đỏ chỉ dành cho LIVE, trận tạm dừng dùng màu hổ phách.
 
+- `pwa-ios-safe-area.test.mjs` (run 16): vùng an toàn iPhone của trang công khai kiểm trên `site.css` thay cho `public-refresh.css` đã xoá (thanh dưới, thân trang, thanh trên).
+- `registry-site-design-ui.mjs` (run 16): `preview/` (trừ admin) vào danh sách `migrated`; nút "Đăng ký tham gia" trên trang giải là nút nhấn xanh bóng.
+- `registry-theme.test.mjs` (run 16): `preview/offline.html` dùng cùng màu nền với bản thật.
+
 ## Trang đã chuyển sang hệ thiết kế
 | Trang | CSS đang nạp | Đã gỡ |
 |---|---|---|
@@ -67,7 +71,8 @@ Mọi trang gốc đã nạp thêm `design-system.css` (lớp `ds-*`, không xun
 - `registry-one-dock.test.mjs`: ở 390px mỗi trang công khai (/, tournament, ranking, player, about) chỉ có đúng một thanh dưới trong DOM và hiển thị.
 
 ## File CSS đã xoá
-(chưa có)
+- `assets/arena-home-2026.css`, `home-v2.css`, `home-mobile.css`, `submit-mobile.css` (run 12), `courtside.css` (run 15).
+- `assets/public.css`, `assets/public-refresh.css` (run 16): không còn trang nào nạp; đã gỡ khỏi precache của hai service worker và bỏ `public.css` khỏi bước guard của `verify-local.mjs`. `.github/workflows/ci.yml` vẫn nhắc `public.css` trong lệnh `grep` cấm chuỗi cũ: file không còn thì lệnh chỉ in cảnh báo, không làm trượt (không sửa workflow).
 
 ## Việc còn tồn
 Xem `.agent/PROGRESS.md`.
