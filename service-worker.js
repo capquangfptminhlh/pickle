@@ -1,7 +1,8 @@
 // The Cloudflare asset builder replaces this source version with a content hash.
 const VERSION="pickleup-v86-source";
 const STATIC=[
-  "/assets/api.js?v=59",
+  "/assets/api.js?v=60",
+  "/assets/admin-registration.js?v=1",
   "/assets/tournament-gallery.js?v=1",
   "/assets/tournament-gallery.css?v=2",
   "/assets/referee-arena.css?v=8",
@@ -9,7 +10,7 @@ const STATIC=[
   "/assets/typography.css?v=2",
   "/assets/typography.css",
   "/assets/design-system.css?v=17",
-  "/assets/admin.css?v=5","/assets/admin.css","/assets/design-system.css",
+  "/assets/admin.css?v=6","/assets/admin.css","/assets/design-system.css",
   "/assets/fonts/barlow-400-vietnamese.woff2",
   "/assets/fonts/barlow-400-latin.woff2",
   "/assets/fonts/barlow-500-vietnamese.woff2",
@@ -60,7 +61,7 @@ const STATIC=[
   "/assets/tournament.js?v=64",
   "/assets/share.js?v=1",
   "/assets/player-avatar-input.js?v=1",
-  "/assets/admin-app.js?v=91",
+  "/assets/admin-app.js?v=92",
   "/assets/bracket-ui.js?v=41",
   "/assets/bracket-motion.js?v=3",
   "/assets/admin-crud.js?v=14",

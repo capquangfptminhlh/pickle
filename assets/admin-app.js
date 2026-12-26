@@ -195,6 +195,7 @@ function renderNav(){
     return heading+`<button class="nav-btn ${page===id?"active":""}" data-page="${id}"><span class="ico">${iconSvg(ico)}</span><span>${label}</span></button>`;
   }).join("");
   document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>switchAdminPage(b.dataset.page));
+  window.PickleRegistrationAdmin?.badge(state,user);
   // The header pill used to say LIVE even with nothing on court.
   const pill=$("#adminLivePill"),live=(state.matches||[]).filter(m=>m.status==="live").length;
   if(pill){pill.innerHTML=live?`<i></i> ${live} trận live`:"Chưa có trận live";pill.classList.toggle("is-idle",!live)}
@@ -918,13 +919,14 @@ async function accountsPage(){
 async function payments(){
   setHeader("Thanh toán","Đăng ký giải, phí tham dự và đối soát");
   if(!canFinance())return '<div class="panel empty">Bạn không có quyền quản lý thanh toán.</div>';
-  const rows=await API.registrations().catch(()=>[]);
-  return `<div class="panel">
+  const [rows,signups]=await Promise.all([API.registrations().catch(()=>[]),
+    window.PickleRegistrationAdmin?.section({state,user,toast,refresh})||{html:"",bind(){}}]);
+  return {bind:signups.bind,html:signups.html+`<div class="panel">
     <div class="panel-head"><div><h2>Đăng ký & thanh toán</h2><p>${rows.length} hồ sơ</p></div>${canManage()?'<button class="btn primary" data-action="newRegistration">Tạo đăng ký</button>':""}</div>
     <div class="table-wrap"><table class="table"><thead><tr><th>Giải</th><th>Nội dung</th><th>Đội</th><th>Số tiền</th><th>Đăng ký</th><th>Thanh toán</th><th>Thao tác</th></tr></thead><tbody>
     ${rows.map(r=>`<tr><td>${escHtml(r.tournament_name)}</td><td>${escHtml(r.division_name)}</td><td><b>${escHtml(r.team_name||"—")}</b></td><td>${r.amount?Number(r.amount).toLocaleString("vi-VN")+" đ":"—"}</td><td>${escHtml(r.status)}</td><td>${escHtml(r.payment_status)}</td><td><div class="actions">${r.receipt_url?`<button class="mini" data-view-receipt="${escHtml(r.receipt_url)}">Xem biên nhận</button>`:""}${!r.payment_id?`<button class="mini" data-add-payment="${r.id}">Ghi nhận CK</button>`:""}${r.payment_id&&r.payment_review_status==="pending"?`<button class="mini" data-review-payment="${r.payment_id}" data-status="approved">Duyệt</button><button class="mini" data-review-payment="${r.payment_id}" data-status="rejected">Từ chối</button>`:""}</div></td></tr>`).join("")}
     </tbody></table></div>
-  </div>`;
+  </div>`};
 }
 function auditPage(){setHeader("Nhật ký hệ thống","Theo dõi mọi thay đổi điểm và quản trị");return `<div class="panel">${state.audit.map(a=>`<div style="padding:13px 0;border-bottom:1px solid var(--line)"><b>${a.action}</b><div style="font-size:12px;color:var(--ink-3);margin-top:4px">${a.time} • ${a.user} • ${a.detail}</div></div>`).join("")||'<div class="empty">Chưa có log.</div>'}</div>`}
 function settings(){

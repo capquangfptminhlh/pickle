@@ -347,7 +347,7 @@ async function handleApi(request,env,ctx){
   }
 
   if(path==="/api/admin/state"&&method==="GET"){
-    const user=await userRequired(request,env);return ok(await loadAdminState(env,user),request,env);
+    const user=await userRequired(request,env);return ok({...await loadAdminState(env,user),features:{registration:true}},request,env);
   }
 
   if(path==="/api/players"&&method==="GET"){

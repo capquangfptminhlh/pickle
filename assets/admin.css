@@ -487,3 +487,23 @@ dialog.draw-setup-overlay:not([open]) { display:none; }
 @media (prefers-reduced-motion:reduce) {
   .admin-sport *,.admin-sport *::before,.admin-sport *::after { animation:none !important; transition:none !important; }
 }
+/* Player sign-ups (assets/admin-registration.js). */
+.nav-count { margin-left:auto; min-width:22px; padding:2px 6px; border-radius:var(--r-pill); background:var(--lime); color:var(--lime-ink); font-size:13px; text-align:center; }
+.reg-filters,.reg-link { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:12px; margin-bottom:12px; }
+.reg-link { grid-template-columns:minmax(0,1fr) auto; margin-top:12px; }
+.reg-link input,.reg-panel .field :is(input,select,textarea) { width:100%; min-width:0; }
+.reg-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr)); gap:12px; margin:0; padding:0; list-style:none; }
+.reg-card { min-width:0; padding:12px; border:1px solid var(--line); border-radius:var(--r); overflow-wrap:anywhere; }
+.reg-card p { margin:6px 0; }
+.reg-card-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.reg-card .actions { display:flex; flex-wrap:wrap; gap:8px; }
+.reg-members { margin:8px 0; padding-left:18px; }
+.reg-note { white-space:pre-wrap; color:var(--ink-2); }
+.reg-contact a { display:inline-flex; align-items:center; min-height:var(--tap); font-weight:800; color:var(--green); }
+.reg-warning { padding:10px 12px; border-radius:var(--r-sm); background:var(--pause-bg); color:var(--pause); font-weight:700; }
+.reg-division { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); align-items:end; gap:12px; min-width:0; margin:0 0 12px; padding:12px; border:1px solid var(--line); border-radius:var(--r); }
+.reg-division legend { padding:0 6px; font-weight:800; overflow-wrap:anywhere; }
+.reg-check { display:flex; align-items:center; gap:8px; min-height:var(--tap); font-weight:700; }
+.reg-check input { width:22px; height:22px; }
+.form-grid > .reg-check.full,.form-grid > .reg-warning.full { grid-column:1/-1; }
+@media (max-width:760px) { .reg-filters,.reg-link { grid-template-columns:minmax(0,1fr); } }
