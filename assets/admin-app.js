@@ -305,16 +305,16 @@ async function dashboard(){
     <article><span class="metric-icon checkin">${iconSvg("checkin")}</span><div><small>ĐIỂM DANH HÔM NAY</small><strong>${Number(report.attendanceToday||0)}</strong><p>Lượt có mặt</p></div></article>
     <article><span class="metric-icon payment">${iconSvg("payment")}</span><div><small>SỐ DƯ QUỸ</small><strong>${Number(report.clubBalance||0).toLocaleString("vi-VN")}<em> đ</em></strong><p>Thu trừ chi</p></div></article>
     <article><span class="metric-icon calendar">${iconSvg("calendar")}</span><div><small>HOẠT ĐỘNG SẮP TỚI</small><strong>${Number(report.upcomingActivities||0)}</strong><p>Lịch CLB</p></div></article>`;
-  const scheduleHtml=clubRole?events.filter(e=>e.status!=="cancelled").slice(0,5).map(e=>`<button class="club-event-home-row" data-home-event="${e.id}"><span class="club-event-date"><b>${new Date(e.start_at).toLocaleDateString("vi-VN",{day:"2-digit"})}</b><small>${new Date(e.start_at).toLocaleDateString("vi-VN",{month:"2-digit"})}</small></span><span><strong>${e.title}</strong><small>${new Date(e.start_at).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})} • ${e.venue||e.club_name||"CLB"}</small></span><em>${Number(e.participants||0)} người</em></button>`).join(""):state.matches.filter(m=>m.status!=="done").slice(0,5).map(matchCard).join("");
+  const scheduleHtml=clubRole?events.filter(e=>e.status!=="cancelled").slice(0,5).map(e=>`<button class="club-event-home-row" data-home-event="${e.id}"><span class="club-event-date"><b>${new Date(e.start_at).toLocaleDateString("vi-VN",{day:"2-digit"})}</b><small>${new Date(e.start_at).toLocaleDateString("vi-VN",{month:"2-digit"})}</small></span><span><strong>${escHtml(e.title)}</strong><small>${new Date(e.start_at).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})} • ${escHtml(e.venue||e.club_name||"CLB")}</small></span><em>${Number(e.participants||0)} người</em></button>`).join(""):state.matches.filter(m=>m.status!=="done").slice(0,5).map(matchCard).join("");
   return `<section class="club-home-hero">
-    <div><span class="admin-app-overline">PICKLEUP.VN • CLUB OPERATIONS</span><h2>${user?.name||"Quản trị viên"}</h2><p>${nextEvent?`${nextEvent.title} • ${new Date(nextEvent.start_at).toLocaleString("vi-VN",{dateStyle:"short",timeStyle:"short"})}`:nextMatch?`${nextMatch.stage} • ${nextMatch.time} • Sân ${nextMatch.court}`:"Hệ thống sẵn sàng vận hành"}</p></div>
+    <div><span class="admin-app-overline">PICKLEUP.VN • CLUB OPERATIONS</span><h2>${escHtml(user?.name||"Quản trị viên")}</h2><p>${nextEvent?`${escHtml(nextEvent.title)} • ${new Date(nextEvent.start_at).toLocaleString("vi-VN",{dateStyle:"short",timeStyle:"short"})}`:nextMatch?`${escHtml(nextMatch.stage)} • ${nextMatch.time} • Sân ${escHtml(nextMatch.court)}`:"Hệ thống sẵn sàng vận hành"}</p></div>
     <div class="club-home-live"><i></i><strong>${live}</strong><span>LIVE</span></div>
   </section>
   <div class="club-home-actions">${quick.map(([id,ico,label,sub])=>`<button data-goto="${id}"><span>${iconSvg(ico)}</span><b>${label}</b><small>${sub}</small></button>`).join("")||'<div class="empty">Không có thao tác nhanh cho vai trò này.</div>'}</div>
   <div class="club-home-metrics">${metricHtml}</div>
   <div class="grid-2 club-home-grid">
     <div class="panel app-section-card"><div class="panel-head"><div><h2>${clubRole?"Lịch CLB sắp tới":"Lịch thi đấu"}</h2><p>${clubRole?"Hoạt động của thành viên":"Trận đang diễn ra và chờ thi đấu"}</p></div>${allowed.has(clubRole?"club_events":"matches")?`<button class="mini" data-goto="${clubRole?"club_events":"matches"}">Xem tất cả</button>`:""}</div>${scheduleHtml||'<div class="empty">Chưa có lịch.</div>'}</div>
-    <div class="panel app-section-card"><div class="panel-head"><div><h2>Hoạt động gần đây</h2><p>Nhật ký hệ thống</p></div></div><div class="activity-feed">${state.audit.slice(0,7).map(a=>`<div class="activity-item"><i></i><div><strong>${a.action}</strong><small>${a.time} • ${a.user}</small><p>${a.detail}</p></div></div>`).join("")||'<div class="empty">Không có log quản trị trong phạm vi tài khoản.</div>'}</div></div>
+    <div class="panel app-section-card"><div class="panel-head"><div><h2>Hoạt động gần đây</h2><p>Nhật ký hệ thống</p></div></div><div class="activity-feed">${state.audit.slice(0,7).map(a=>`<div class="activity-item"><i></i><div><strong>${escHtml(a.action)}</strong><small>${escHtml(a.time)} • ${escHtml(a.user)}</small><p>${escHtml(a.detail)}</p></div></div>`).join("")||'<div class="empty">Không có log quản trị trong phạm vi tài khoản.</div>'}</div></div>
   </div>`;
 }
 function rankTournamentGroup(did,g){
@@ -767,13 +767,13 @@ async function players(){
 function matchesPage(scoreOnly=false){
   setHeader(scoreOnly?"Nhập điểm":"Lịch & trận đấu",scoreOnly?"Giao diện courtside cho BTC/trọng tài":"Điều phối sân, giờ đấu và trạng thái");
   const arr=scoreOnly?state.matches.filter(m=>m.status!=="cancelled"):state.matches;
-  return `<div class="filters"><select id="courtFilter"><option value="">Tất cả sân</option>${state.courts.map(c=>`<option value="${c.id}">${c.name}</option>`).join("")}</select>
+  return `<div class="filters"><select id="courtFilter"><option value="">Tất cả sân</option>${state.courts.map(c=>`<option value="${c.id}">${escHtml(c.name)}</option>`).join("")}</select>
     <select id="statusFilter"><option value="">Tất cả trạng thái</option><option value="live">Đang đấu</option><option value="wait">Chờ</option><option value="done">Kết thúc</option></select>${canManage()?'<button class="btn secondary" data-action="autoSchedule">🏟 Xếp sân tự động</button><button class="btn primary" data-action="newMatch">Tạo trận</button>':""}</div>
     <div class="grid-2"><div class="panel"><div class="panel-head"><div><h2>${scoreOnly?"Các trận cần nhập":"Lịch thi đấu"}</h2><p id="matchCount">${arr.length} trận</p></div></div>
       <div id="matchList">${arr.map(matchCard).join("")||'<div class="empty">Không có trận.</div>'}<div class="empty" id="matchFilterEmpty" hidden>Không có trận phù hợp bộ lọc.</div></div>
     </div>
     <div class="panel"><div class="panel-head"><div><h2>Tình trạng sân</h2><p>Live court monitor</p></div></div>
-      ${state.courts.length?state.courts.map(c=>{const live=state.matches.find(x=>x.courtId===c.id&&x.status==="live"),queued=state.matches.filter(x=>x.courtId===c.id&&x.status==="wait"&&x.courtState&&x.courtState!=="scheduled").sort((a,b)=>({warming_up:0,on_deck:1,called:2}[a.courtState]??9)-({warming_up:0,on_deck:1,called:2}[b.courtState]??9))[0],m=live||queued,meta=courtStateMeta(live?"live":queued?.courtState||"scheduled");return `<div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)"><div><strong>${c.name}</strong><div style="font-size:12px;color:var(--ink-3);margin-top:4px">${m?teamName(m.a)+" vs "+teamName(m.b):"Đang trống"}</div></div>${m?`<span class="court-state-chip ${meta[1]}">${meta[0]}</span>`:'<span class="badge done">TRỐNG</span>'}</div>`}).join(""):'<div class="empty">Chưa khai báo sân.</div>'}
+      ${state.courts.length?state.courts.map(c=>{const live=state.matches.find(x=>x.courtId===c.id&&x.status==="live"),queued=state.matches.filter(x=>x.courtId===c.id&&x.status==="wait"&&x.courtState&&x.courtState!=="scheduled").sort((a,b)=>({warming_up:0,on_deck:1,called:2}[a.courtState]??9)-({warming_up:0,on_deck:1,called:2}[b.courtState]??9))[0],m=live||queued,meta=courtStateMeta(live?"live":queued?.courtState||"scheduled");return `<div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)"><div><strong>${escHtml(c.name)}</strong><div style="font-size:12px;color:var(--ink-3);margin-top:4px">${m?escHtml(teamName(m.a))+" vs "+escHtml(teamName(m.b)):"Đang trống"}</div></div>${m?`<span class="court-state-chip ${meta[1]}">${meta[0]}</span>`:'<span class="badge done">TRỐNG</span>'}</div>`}).join(""):'<div class="empty">Chưa khai báo sân.</div>'}
     </div></div>`;
 }
 function calcGroup(did,g){
@@ -804,7 +804,7 @@ function standings(){
     return content;
   }).join("")||'<div class="panel empty">Chưa có bảng đấu.</div>';
 }
-function bracketMatch(m){if(!m)return"";return `<div class="bracket-match"><div class="bracket-team ${m.winner===m.a?"win":""}"><span>${teamName(m.a)}</span><b>${m.sets?.filter(s=>s[0]>s[1]).length||""}</b></div><div class="bracket-team ${m.winner===m.b?"win":""}"><span>${teamName(m.b)}</span><b>${m.sets?.filter(s=>s[1]>s[0]).length||""}</b></div>${m.status!=="cancelled"&&m.a!=="TBD"&&m.b!=="TBD"?`<button class="mini" style="margin-top:7px" data-score-match="${m.id}">Nhập điểm</button>`:""}</div>`}
+function bracketMatch(m){if(!m)return"";return `<div class="bracket-match"><div class="bracket-team ${m.winner===m.a?"win":""}"><span>${escHtml(teamName(m.a))}</span><b>${m.sets?.filter(s=>s[0]>s[1]).length||""}</b></div><div class="bracket-team ${m.winner===m.b?"win":""}"><span>${escHtml(teamName(m.b))}</span><b>${m.sets?.filter(s=>s[1]>s[0]).length||""}</b></div>${m.status!=="cancelled"&&m.a!=="TBD"&&m.b!=="TBD"?`<button class="mini" style="margin-top:7px" data-score-match="${m.id}">Nhập điểm</button>`:""}</div>`}
 function bracket(){
   setHeader("Bracket","Single elimination, double elimination và tự routing nhánh");
   const html=window.PickleBracket?.render(state.matches,teamName,{admin:true,showChampions:true,divisionNames:Object.fromEntries(state.divisions.map(d=>[d.id,d.name]))})||'<div class="empty">Bracket renderer chưa tải.</div>';
@@ -888,7 +888,7 @@ function bindCourtStreams(){
 function courts(){
   setHeader("Sân thi đấu","Theo dõi và cấu hình sân theo giải");
   const activeCourts=state.courts.filter(c=>c.active!==false);
-  const cards=activeCourts.map(c=>{const live=state.matches.find(m=>m.courtId===c.id&&m.status==="live"),waiting=state.matches.filter(m=>m.courtId===c.id&&m.status==="wait").sort((a,b)=>({warming_up:0,on_deck:1,called:2,scheduled:3}[a.courtState||"scheduled"]??4)-({warming_up:0,on_deck:1,called:2,scheduled:3}[b.courtState||"scheduled"]??4)||String(a.scheduledAt||"").localeCompare(String(b.scheduledAt||""))),active=live||waiting.find(m=>(m.courtState||"scheduled")!=="scheduled"),next=waiting.find(m=>m.id!==active?.id),meta=courtStateMeta(live?"live":active?.courtState||"scheduled");return `<div class="panel" data-court-card="${escHtml(c.id)}"><div class="panel-head"><h2>${escHtml(c.name)}</h2>${active?`<span class="court-state-chip ${meta[1]}">${meta[0]}</span>`:'<span class="badge done">TRỐNG</span>'}</div><p style="font-size:13px"><b>Hiện tại:</b> ${active?teamName(active.a)+" vs "+teamName(active.b):"Không có trận"}</p><p style="font-size:12px;color:var(--ink-3)"><b>Tiếp theo:</b> ${next?next.time+" • "+teamName(next.a)+" vs "+teamName(next.b):"Chưa xếp"}</p>${canManage()?courtStreamField(c):""}</div>`});
+  const cards=activeCourts.map(c=>{const live=state.matches.find(m=>m.courtId===c.id&&m.status==="live"),waiting=state.matches.filter(m=>m.courtId===c.id&&m.status==="wait").sort((a,b)=>({warming_up:0,on_deck:1,called:2,scheduled:3}[a.courtState||"scheduled"]??4)-({warming_up:0,on_deck:1,called:2,scheduled:3}[b.courtState||"scheduled"]??4)||String(a.scheduledAt||"").localeCompare(String(b.scheduledAt||""))),active=live||waiting.find(m=>(m.courtState||"scheduled")!=="scheduled"),next=waiting.find(m=>m.id!==active?.id),meta=courtStateMeta(live?"live":active?.courtState||"scheduled");return `<div class="panel" data-court-card="${escHtml(c.id)}"><div class="panel-head"><h2>${escHtml(c.name)}</h2>${active?`<span class="court-state-chip ${meta[1]}">${meta[0]}</span>`:'<span class="badge done">TRỐNG</span>'}</div><p style="font-size:13px"><b>Hiện tại:</b> ${active?escHtml(teamName(active.a))+" vs "+escHtml(teamName(active.b)):"Không có trận"}</p><p style="font-size:12px;color:var(--ink-3)"><b>Tiếp theo:</b> ${next?next.time+" • "+escHtml(teamName(next.a))+" vs "+escHtml(teamName(next.b)):"Chưa xếp"}</p>${canManage()?courtStreamField(c):""}</div>`});
   return `<div class="panel-head"><div><h2>Danh sách sân</h2><p>${activeCourts.length} sân hoạt động • mặc định 6 sân / giải</p><a class="mini" href="/court-timeline.html" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:none;margin-top:8px">Xem timeline & hàng chờ chưa phân sân →</a></div>${canManage()?'<div class="actions"><button class="btn secondary" data-action="courtCount">Cấu hình số sân</button><button class="btn primary" data-action="newCourt">Thêm sân</button></div>':""}</div><div class="page-grid">${cards.join("")||'<div class="panel empty">Chưa khai báo sân.</div>'}</div>`;
 }
 async function refereesPage(){
@@ -928,7 +928,7 @@ async function payments(){
     </tbody></table></div>
   </div>`};
 }
-function auditPage(){setHeader("Nhật ký hệ thống","Theo dõi mọi thay đổi điểm và quản trị");return `<div class="panel">${state.audit.map(a=>`<div style="padding:13px 0;border-bottom:1px solid var(--line)"><b>${a.action}</b><div style="font-size:12px;color:var(--ink-3);margin-top:4px">${a.time} • ${a.user} • ${a.detail}</div></div>`).join("")||'<div class="empty">Chưa có log.</div>'}</div>`}
+function auditPage(){setHeader("Nhật ký hệ thống","Theo dõi mọi thay đổi điểm và quản trị");return `<div class="panel">${state.audit.map(a=>`<div style="padding:13px 0;border-bottom:1px solid var(--line)"><b>${escHtml(a.action)}</b><div style="font-size:12px;color:var(--ink-3);margin-top:4px">${escHtml(a.time)} • ${escHtml(a.user)} • ${escHtml(a.detail)}</div></div>`).join("")||'<div class="empty">Chưa có log.</div>'}</div>`}
 function settings(){
   setHeader("Cấu hình","Luật theo vòng, thể thức chung kết và bảo mật tài khoản");
   return `<div class="panel" style="margin-bottom:16px"><div class="panel-head"><div><h2>Bảo mật tài khoản</h2><p>Đổi mật khẩu đăng nhập hiện tại</p></div><button class="btn secondary" data-action="changePassword">Đổi mật khẩu</button></div></div><div class="page-grid">${state.divisions.map(d=>`<div class="panel"><div class="panel-head"><div><h2>${escHtml(d.name)}</h2><p>${window.PickleMatchFormat.eventLabel(d.eventType)} • ${window.PickleMatchFormat.formatLabel(d.format)}</p></div></div>
@@ -1292,7 +1292,7 @@ function openPasswordModal(){
 function selectDivisionDialog(title,buttonText,onSubmit){
   if(!state.divisions.length)return toast("Chưa có nội dung thi đấu.");
   $("#genericTitle").textContent=title;
-  $("#genericBody").innerHTML=`<div class="form-grid"><label class="field full">Nội dung<select id="autoDivision">${state.divisions.map(d=>`<option value="${d.id}">${d.name}</option>`).join("")}</select></label><div class="field full"><button type="button" class="btn primary" id="autoSubmit">${buttonText}</button></div></div>`;
+  $("#genericBody").innerHTML=`<div class="form-grid"><label class="field full">Nội dung<select id="autoDivision">${state.divisions.map(d=>`<option value="${d.id}">${escHtml(d.name)}</option>`).join("")}</select></label><div class="field full"><button type="button" class="btn primary" id="autoSubmit">${buttonText}</button></div></div>`;
   $("#genericDialog").showModal();$("#autoSubmit").onclick=()=>onSubmit($("#autoDivision").value);
 }
 function scheduleError(e){
@@ -1322,16 +1322,16 @@ async function openMatchModal(){
   const refs=canManage()?await API.referees().catch(()=>[]):[];
   $("#genericTitle").textContent="Tạo trận đấu";
   $("#genericBody").innerHTML=`<div class="form-grid">
-    <label class="field full">Nội dung<select id="mDivision">${state.divisions.map(d=>`<option value="${d.id}">${d.name}</option>`).join("")}</select></label>
+    <label class="field full">Nội dung<select id="mDivision">${state.divisions.map(d=>`<option value="${d.id}">${escHtml(d.name)}</option>`).join("")}</select></label>
     <label class="field full">Đội A<select id="mTeamA"></select></label>
     <label class="field full">Đội B<select id="mTeamB"></select></label>
     <label class="field">Vòng / Stage<input id="mStage" value="Vòng bảng"></label>
     <label class="field">Giờ đấu<input id="mTime" type="datetime-local"></label>
-    <label class="field">Sân<select id="mCourt"><option value="">Chưa gán</option>${state.courts.map(x=>`<option value="${x.id}">${x.name}</option>`).join("")}</select></label>
+    <label class="field">Sân<select id="mCourt"><option value="">Chưa gán</option>${state.courts.map(x=>`<option value="${x.id}">${escHtml(x.name)}</option>`).join("")}</select></label>
     <label class="field">Trọng tài<select id="mRef"><option value="">Chưa gán</option>${refs.filter(r=>r.active).map(r=>`<option value="${r.id}">${escHtml(r.display_name)}</option>`).join("")}</select></label>
     <div class="field full"><button type="button" class="btn primary" id="saveMatch">Tạo trận</button></div>
   </div>`;
-  const syncTeams=()=>{const did=$("#mDivision").value,ts=state.teams.filter(t=>t.divisionId===did),opts=ts.map(t=>`<option value="${t.id}">${t.name}</option>`).join("");$("#mTeamA").innerHTML=opts;$("#mTeamB").innerHTML=opts;if(ts.length>1)$("#mTeamB").selectedIndex=1};
+  const syncTeams=()=>{const did=$("#mDivision").value,ts=state.teams.filter(t=>t.divisionId===did),opts=ts.map(t=>`<option value="${t.id}">${escHtml(t.name)}</option>`).join("");$("#mTeamA").innerHTML=opts;$("#mTeamB").innerHTML=opts;if(ts.length>1)$("#mTeamB").selectedIndex=1};
   $("#genericDialog").showModal();syncTeams();$("#mDivision").onchange=syncTeams;
   $("#saveMatch").onclick=async()=>{
     const teamAId=$("#mTeamA").value,teamBId=$("#mTeamB").value;
@@ -1345,7 +1345,7 @@ async function openMatchDetail(id){
   const refs=canManage()?await API.referees().catch(()=>[]):[];
   $("#genericTitle").textContent="Chi tiết trận";
   const assignment=canManage()?`<div class="form-grid">
-    <label class="field">Sân<select id="detailCourt"><option value="">Chưa gán</option>${state.courts.map(x=>`<option value="${x.id}" ${x.id===m.courtId?"selected":""}>${x.name}</option>`).join("")}</select></label>
+    <label class="field">Sân<select id="detailCourt"><option value="">Chưa gán</option>${state.courts.map(x=>`<option value="${x.id}" ${x.id===m.courtId?"selected":""}>${escHtml(x.name)}</option>`).join("")}</select></label>
     <label class="field">Trọng tài<select id="detailRef"><option value="">Chưa gán</option>${refs.filter(r=>r.active||r.id===m.refereeId).map(r=>`<option value="${r.id}" ${r.id===m.refereeId?"selected":""}>${escHtml(r.display_name)}${r.active?"":" (đã khóa)"}</option>`).join("")}</select></label>
     <label class="field full">Đổi giờ<input id="detailTime" type="datetime-local"></label>
     <div class="field full"><button type="button" class="btn primary" id="saveAssignment">Lưu điều phối</button></div>
@@ -1353,14 +1353,14 @@ async function openMatchDetail(id){
   const special=!["done","completed","walkover","cancelled"].includes(m.status)&&m.a!=="TBD"&&m.b!=="TBD"?`<div class="special-result-box">
     <div class="panel-head"><div><h2>Kết quả đặc biệt</h2><p>Walkover / No-show / Retired / DQ, không cần nhập điểm giả</p></div></div>
     <div class="form-grid">
-      <label class="field full">Đội thắng<select id="specialWinner"><option value="${m.a}">${teamName(m.a)}</option><option value="${m.b}">${teamName(m.b)}</option></select></label>
+      <label class="field full">Đội thắng<select id="specialWinner"><option value="${m.a}">${escHtml(teamName(m.a))}</option><option value="${m.b}">${escHtml(teamName(m.b))}</option></select></label>
       <label class="field">Lý do<select id="specialReason"><option value="walkover">Walkover</option><option value="no_show">No-show</option><option value="retired">Retired</option><option value="injury">Chấn thương</option><option value="disqualified">Disqualified</option></select></label>
       <label class="field full">Ghi chú<textarea id="specialNote" rows="2"></textarea></label>
       <div class="field full"><button type="button" class="btn danger" id="saveSpecialResult">Chốt kết quả đặc biệt</button></div>
     </div>
   </div>`:"";
   $("#genericBody").innerHTML=`<div class="panel" style="box-shadow:none;border:0;padding:0">
-    <div class="match-detail-summary"><div><small>${m.stage}</small><h3>${teamName(m.a)} <span>vs</span> ${teamName(m.b)}</h3><p>${m.time} • Sân ${m.court}</p></div>${statusBadge(m.status)}</div>
+    <div class="match-detail-summary"><div><small>${escHtml(m.stage)}</small><h3>${escHtml(teamName(m.a))} <span>vs</span> ${escHtml(teamName(m.b))}</h3><p>${m.time} • Sân ${escHtml(m.court)}</p></div>${statusBadge(m.status)}</div>
     ${m.resultReason?`<div class="result-reason"><b>${m.resultReason}</b><span>${m.resultNote||""}</span></div>`:""}
     ${assignment}
     ${special}
@@ -1404,7 +1404,7 @@ function openDivisionModal(){
   if(!state.tournaments.length)return toast("Cần tạo giải trước.");
   $("#genericTitle").textContent="Thêm nội dung thi đấu";
   $("#genericBody").innerHTML=`<div class="form-grid">
-    <label class="field full">Giải<select id="dTournament">${state.tournaments.map(t=>`<option value="${t.id}">${t.name}</option>`).join("")}</select></label>
+    <label class="field full">Giải<select id="dTournament">${state.tournaments.map(t=>`<option value="${t.id}">${escHtml(t.name)}</option>`).join("")}</select></label>
     <label class="field full">Tên nội dung<input id="dName" placeholder="VD: Đôi nam 3.0–3.5"></label>
     <label class="field">Loại<select id="dType"><option value="doubles">Doubles</option><option value="mixed_doubles">Mixed Doubles</option><option value="singles">Singles</option><option value="team">Team</option></select></label>
     <label class="field">Thể thức<select id="dFormat"><option value="pool_to_knockout">Vòng bảng + loại trực tiếp</option><option value="round_robin">Vòng tròn (không có knockout)</option><option value="single_elimination">Loại trực tiếp</option><option value="double_elimination">Loại kép</option></select></label>
@@ -1424,7 +1424,7 @@ function openDivisionModal(){
 function openCourtModal(){
   if(!state.tournaments.length)return toast("Cần tạo giải trước.");
   $("#genericTitle").textContent="Thêm sân";
-  $("#genericBody").innerHTML=`<div class="form-grid"><label class="field full">Giải<select id="cTournament">${state.tournaments.map(t=>`<option value="${t.id}">${t.name}</option>`).join("")}</select></label><label class="field full">Tên sân<input id="cName" placeholder="VD: Sân 1"></label><div class="field full"><button type="button" class="btn primary" id="saveCourt">Thêm sân</button></div></div>`;
+  $("#genericBody").innerHTML=`<div class="form-grid"><label class="field full">Giải<select id="cTournament">${state.tournaments.map(t=>`<option value="${t.id}">${escHtml(t.name)}</option>`).join("")}</select></label><label class="field full">Tên sân<input id="cName" placeholder="VD: Sân 1"></label><div class="field full"><button type="button" class="btn primary" id="saveCourt">Thêm sân</button></div></div>`;
   $("#genericDialog").showModal();
   $("#saveCourt").onclick=async()=>{try{await API.createCourt($("#cTournament").value,{name:$("#cName").value});$("#genericDialog").close();await refresh();toast("Đã thêm sân.")}catch(e){toast("Không thể thêm sân: "+e.message)}};
 }
@@ -1513,7 +1513,7 @@ function openCsvImportModal(){
   $("#genericTitle").textContent="Import VĐV / Hội viên (Hỗ trợ Zalo)";
   $("#genericBody").innerHTML=`<div class="form-grid">
     <label class="field">Loại dữ liệu<select id="csvType"><option value="players">VĐV / Hội viên</option><option value="teams">Đội / cặp</option></select></label>
-    <label class="field" id="csvDivisionWrap" style="display:none">Nội dung<select id="csvDivision">${state.divisions.filter(d=>d.active!==false).map(d=>`<option value="${d.id}">${d.name}</option>`).join("")}</select></label>
+    <label class="field" id="csvDivisionWrap" style="display:none">Nội dung<select id="csvDivision">${state.divisions.filter(d=>d.active!==false).map(d=>`<option value="${d.id}">${escHtml(d.name)}</option>`).join("")}</select></label>
     <label class="field full">Tải lên file CSV<input id="csvFile" type="file" accept=".csv,text/csv,.json"></label>
     <label class="field full">Hoặc dán trực tiếp (CSV / JSON quét từ Zalo)<textarea id="csvPaste" rows="3" placeholder="Dán dữ liệu CSV hoặc JSON danh sách hội viên Zalo vào đây..."></textarea></label>
     <div class="field full" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
@@ -1648,14 +1648,14 @@ function openClubModal(){
 }
 function openAvatarModal(playerId,name){
   $("#genericTitle").textContent="Cập nhật avatar";
-  $("#genericBody").innerHTML=`<div class="form-grid"><div class="field full"><b>${name}</b><span>JPG, PNG hoặc WebP, tối đa 3MB.</span></div><label class="field full">Chọn ảnh<input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"></label><div class="field full"><button type="button" class="btn primary" id="saveAvatar">Tải avatar lên</button></div></div>`;
+  $("#genericBody").innerHTML=`<div class="form-grid"><div class="field full"><b>${escHtml(name)}</b><span>JPG, PNG hoặc WebP, tối đa 3MB.</span></div><label class="field full">Chọn ảnh<input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"></label><div class="field full"><button type="button" class="btn primary" id="saveAvatar">Tải avatar lên</button></div></div>`;
   $("#genericDialog").showModal();
   $("#saveAvatar").onclick=async()=>{const file=$("#avatarFile").files?.[0];if(!file)return toast("Chọn ảnh trước.");if(file.size>3*1024*1024)return toast("Ảnh tối đa 3MB.");try{await API.uploadPlayerAvatar(playerId,file);$("#genericDialog").close();await render();toast("Đã cập nhật avatar.")}catch(e){toast("Không thể tải avatar: "+e.message)}};
 }
 function openRatingModal(playerId,name,current){
   $("#genericTitle").textContent="Điều chỉnh rating";
   $("#genericBody").innerHTML=`<div class="form-grid">
-    <div class="field full"><b>${name}</b><span>Rating hiện tại: <strong>${fmtRating(current)}</strong></span></div>
+    <div class="field full"><b>${escHtml(name)}</b><span>Rating hiện tại: <strong>${fmtRating(current)}</strong></span></div>
     <div class="field full" style="display:flex;gap:8px">
       <button type="button" class="mini" id="quickChampion" style="background:var(--surface-2);border:1px solid var(--green);color:var(--green);font-weight:700;cursor:pointer">+0.2 (Vô địch)</button>
       <button type="button" class="mini" id="quickEliminated" style="background:var(--danger-bg);border:1px solid var(--danger);color:var(--danger);font-weight:700;cursor:pointer">-0.2 (Loại vòng bảng)</button>
@@ -1673,7 +1673,7 @@ function openAutoSeedModal(){
   if(!state.divisions.length)return toast("Chưa có nội dung thi đấu.");
   $("#genericTitle").textContent="Chia bảng tự động";
   $("#genericBody").innerHTML=`<div class="form-grid">
-    <label class="field full">Nội dung<select id="seedDivision">${state.divisions.filter(d=>d.active!==false).map(d=>`<option value="${d.id}">${d.name}</option>`).join("")}</select></label>
+    <label class="field full">Nội dung<select id="seedDivision">${state.divisions.filter(d=>d.active!==false).map(d=>`<option value="${d.id}">${escHtml(d.name)}</option>`).join("")}</select></label>
     <label class="field full">Số bảng<input id="seedGroups" type="number" min="2" max="26" value="2"></label>
     <div class="field full"><p style="font-size:11px;color:var(--ink-3);margin:0">Phân phối đội theo thứ tự hạt giống. Nếu đã có lịch thi đấu, hãy đặt lại bảng trước khi chia lại.</p></div>
     <div class="field full"><button type="button" class="btn primary" id="runAutoSeed">Chia bảng</button></div>
@@ -1689,7 +1689,7 @@ async function openTeamModal(presetDivisionId=null,autoRegister=false){
   const roster=(await API.players().catch(()=>[])).filter(player=>player.active!==false&&player.active!==0);
   $("#genericTitle").textContent="Thêm cặp / đội";
   $("#genericBody").innerHTML=`<div class="form-grid">
-    <label class="field full">Nội dung<select id="teamDivision">${state.divisions.filter(d=>d.active!==false).map(d=>`<option value="${d.id}" ${d.id===presetDivisionId?"selected":""}>${d.name}</option>`).join("")}</select></label>
+    <label class="field full">Nội dung<select id="teamDivision">${state.divisions.filter(d=>d.active!==false).map(d=>`<option value="${d.id}" ${d.id===presetDivisionId?"selected":""}>${escHtml(d.name)}</option>`).join("")}</select></label>
     <div class="field full" id="teamPlayerPicker"></div><small class="field full field-hint">MLP 3 người: đủ một người trình A/B/C thì dùng nhóm trình; nếu trình trùng hoặc chưa nhập, thứ tự thành viên 1/2/3 tương ứng vị trí A/B/C. Trình chuyên môn giữ nguyên.</small>
     <label class="field full">Tên cặp / đội<input id="teamName" placeholder="Để trống sẽ lấy tên VĐV đã chọn"></label>
     <label class="field">CLB<input id="teamClub" placeholder="Có thể để trống"></label>
@@ -1793,11 +1793,11 @@ async function saveRules(id){
 function openRegistrationModal(){
   if(!state.divisions.length||!state.teams.length)return toast("Chưa có nội dung hoặc đội.");
   $("#genericTitle").textContent="Tạo đăng ký";
-  $("#genericBody").innerHTML=`<div class="form-grid"><label class="field full">Nội dung<select id="regDivision">${state.divisions.map(d=>`<option value="${d.id}">${d.name}</option>`).join("")}</select></label><label class="field full">Đội<select id="regTeam"></select></label><label class="field full">Lệ phí<input id="regAmount" type="number" min="0" placeholder="VD: 500000"></label><div class="field full"><button type="button" class="btn primary" id="saveRegistration">Tạo đăng ký</button></div></div>`;
+  $("#genericBody").innerHTML=`<div class="form-grid"><label class="field full">Nội dung<select id="regDivision">${state.divisions.map(d=>`<option value="${d.id}">${escHtml(d.name)}</option>`).join("")}</select></label><label class="field full">Đội<select id="regTeam"></select></label><label class="field full">Lệ phí<input id="regAmount" type="number" min="0" placeholder="VD: 500000"></label><div class="field full"><button type="button" class="btn primary" id="saveRegistration">Tạo đăng ký</button></div></div>`;
   $("#genericDialog").showModal();
   const syncRegistrationTeams=()=>{
     const did=$("#regDivision").value,teams=state.teams.filter(t=>t.divisionId===did);
-    $("#regTeam").innerHTML=teams.map(t=>`<option value="${t.id}">${t.name}</option>`).join("");
+    $("#regTeam").innerHTML=teams.map(t=>`<option value="${t.id}">${escHtml(t.name)}</option>`).join("");
     $("#saveRegistration").disabled=!teams.length;
   };
   $("#regDivision").onchange=syncRegistrationTeams;syncRegistrationTeams();

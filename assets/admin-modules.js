@@ -1,6 +1,10 @@
 (()=>{
-  const API=window.PickleAPI;
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  // These screens build HTML strings from server data, and club, team and player
+  // names can be typed by a player: escape everything that is read, once.
+  const safe=v=>typeof v==="string"?esc(v):Array.isArray(v)?v.map(safe):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,safe(x)])):v;
+  const READS=new Set(["registrations","clubs","players","bookings","sponsors","posts","reportOverview","branding","clubEvents","clubAttendance","clubTransactions","checkinQr"]);
+  const API=new Proxy(window.PickleAPI,{get:(api,key)=>READS.has(key)?async(...args)=>safe(await api[key](...args)):api[key]});
   const money=v=>v==null||v===""?"—":Number(v).toLocaleString("vi-VN")+" đ";
   const date=v=>v?new Date(v).toLocaleString("vi-VN",{dateStyle:"short",timeStyle:"short"}):"—";
   const badge=(text,type="neutral")=>'<span class="status-chip '+type+'">'+text+'</span>';
@@ -29,7 +33,7 @@
       '<div class="panel pro-panel"><div class="module-toolbar"><div><h2>Danh sách đăng ký</h2><p>Check-in thủ công hoặc QR tại quầy</p></div>'+
       (ctx.canManage()?'<button class="btn primary" data-module-action="new-registration">Thêm đăng ký</button>':'')+
       '</div><div class="table-wrap"><table class="table pro-table"><thead><tr><th>Đội</th><th>Giải / Nội dung</th><th>Thanh toán</th><th>Check-in</th><th>Thao tác</th></tr></thead><tbody>'+
-      rows.map(r=>'<tr><td><b>'+ esc(r.team_name||"—") +'</b><small class="muted-block">'+money(r.amount)+'</small></td><td>'+esc(r.tournament_name)+'<small class="muted-block">'+esc(r.division_name)+'</small></td><td>'+badge(r.payment_status==="paid"?"Đã thanh toán":r.payment_status==="pending"?"Chờ duyệt":"Chưa thanh toán",r.payment_status==="paid"?"success":r.payment_status==="pending"?"warning":"neutral")+'</td><td>'+ (r.checked_in_at?badge("Đã check-in","success")+"<small class='muted-block'>"+date(r.checked_in_at)+"</small>":badge("Chưa check-in","warning")) +'</td><td><div class="actions">'+
+      rows.map(r=>'<tr><td><b>'+ (r.team_name||"—") +'</b><small class="muted-block">'+money(r.amount)+'</small></td><td>'+r.tournament_name+'<small class="muted-block">'+r.division_name+'</small></td><td>'+badge(r.payment_status==="paid"?"Đã thanh toán":r.payment_status==="pending"?"Chờ duyệt":"Chưa thanh toán",r.payment_status==="paid"?"success":r.payment_status==="pending"?"warning":"neutral")+'</td><td>'+ (r.checked_in_at?badge("Đã check-in","success")+"<small class='muted-block'>"+date(r.checked_in_at)+"</small>":badge("Chưa check-in","warning")) +'</td><td><div class="actions">'+
         (r.checked_in_at?'<button class="mini" data-undo-checkin="'+r.id+'">Hoàn tác</button>':'<button class="mini primary-mini" data-checkin="'+r.id+'">Check-in</button>')+
         '<button class="mini" data-qr="'+r.id+'">QR</button><button class="mini danger-mini" data-cancel-registration="'+r.id+'">Hủy</button></div></td></tr>').join("")+
       '</tbody></table></div></div>';
@@ -45,11 +49,11 @@
       const add=document.querySelector('[data-module-action="new-registration"]');
       if(add)add.onclick=()=>{
         if(!ctx.state.divisions.length||!ctx.state.teams.length)return ctx.toast("Cần có nội dung và đội trước.");
-        modal("Thêm đăng ký",'<div class="form-grid"><label class="field full">Nội dung<select id="modRegDivision">'+ctx.state.divisions.map(d=>'<option value="'+d.id+'">'+esc(d.name)+'</option>').join("")+'</select></label><label class="field full">Đội<select id="modRegTeam"></select></label><label class="field full">Lệ phí<input id="modRegAmount" type="number" min="0"></label><div class="field full"><button class="btn primary" type="button" id="modSaveReg">Tạo đăng ký</button></div></div>');
+        modal("Thêm đăng ký",'<div class="form-grid"><label class="field full">Nội dung<select id="modRegDivision">'+ctx.state.divisions.map(d=>'<option value="'+d.id+'">'+d.name+'</option>').join("")+'</select></label><label class="field full">Đội<select id="modRegTeam"></select></label><label class="field full">Lệ phí<input id="modRegAmount" type="number" min="0"></label><div class="field full"><button class="btn primary" type="button" id="modSaveReg">Tạo đăng ký</button></div></div>');
         const div=document.querySelector("#modRegDivision"),team=document.querySelector("#modRegTeam"),save=document.querySelector("#modSaveReg");
         const syncTeams=()=>{
           const teams=ctx.state.teams.filter(t=>t.divisionId===div.value);
-          team.innerHTML=teams.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join("");
+          team.innerHTML=teams.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join("");
           save.disabled=!teams.length;
         };
         div.onchange=syncTeams;syncTeams();
@@ -242,5 +246,6 @@
     }};
   }
 
-  window.AdminModules={registrations,clubs,clubEvents,clubAttendance,treasury,bookings,sponsors,content,reports,settings};
+  const screens={registrations,clubs,clubEvents,clubAttendance,treasury,bookings,sponsors,content,reports,settings};
+  window.AdminModules=Object.fromEntries(Object.entries(screens).map(([name,screen])=>[name,ctx=>screen({...ctx,state:safe(ctx.state)})]));
 })();

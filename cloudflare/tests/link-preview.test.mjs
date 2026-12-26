@@ -201,7 +201,7 @@ test("security and cache headers are unchanged; conditional requests get fresh t
 });
 
 test("operator pages are untouched and marked noindex",async()=>{
-  for(const name of ["admin","referee","open-play-admin","open-play-referee","login","checkin","legacy-migrate"]){
+  for(const name of ["admin","referee","open-play-admin","open-play-referee","login","checkin","legacy-migrate","register","registration"]){
     const {html,head}=await page("/"+name+".html");
     assert.equal(html,readFileSync(new URL("../../"+name+".html",import.meta.url),"utf8"),name);
     assert.match(head.one("robots")||"",/noindex/,name);
@@ -253,7 +253,7 @@ test("robots.txt blocks private areas and points to the sitemap",async()=>{
   const response=await rt.get("/robots.txt"),text=await response.text();
   assert.equal(response.status,200);assert.match(response.headers.get("Content-Type"),/^text\/plain/);
   const lines=text.split("\n");
-  for(const line of ["User-agent: *","Allow: /","Allow: /api/media/","Disallow: /api/","Disallow: /admin","Disallow: /referee","Disallow: /open-play-admin","Disallow: /open-play-referee","Disallow: /login","Disallow: /checkin","Disallow: /legacy-migrate","Sitemap: "+ORIGIN+"/sitemap.xml"])assert.ok(lines.includes(line),line);
+  for(const line of ["User-agent: *","Allow: /","Allow: /api/media/","Disallow: /api/","Disallow: /admin","Disallow: /referee","Disallow: /open-play-admin","Disallow: /open-play-referee","Disallow: /login","Disallow: /checkin","Disallow: /legacy-migrate","Disallow: /register","Disallow: /registration","Sitemap: "+ORIGIN+"/sitemap.xml"])assert.ok(lines.includes(line),line);
 });
 
 test("sitemap.xml lists static pages and public tournaments only",async()=>{
@@ -264,6 +264,7 @@ test("sitemap.xml lists static pages and public tournaments only",async()=>{
   const locs=[...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map(m=>m[1]);
   for(const path of ["/","/ranking.html","/open-play.html","/about.html","/tournament.html?id=open","/tournament.html?id=plain","/tournament.html?id=evil"])assert.ok(locs.includes(ORIGIN+path),path);
   assert.ok(!xml.includes("secret"));
+  assert.ok(!/\/regist(er|ration)\b/.test(xml),"sign-up pages stay out of the sitemap");
   assert.match(xml,/tournament\.html\?id=open<\/loc><lastmod>2026-10-12<\/lastmod>/);
   assert.equal(parseTags(xml.slice(xml.indexOf("<urlset"))).filter(t=>t.name==="url").length,locs.length);
 });

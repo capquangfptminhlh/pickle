@@ -64,6 +64,7 @@ function render(){
  const sm=statusMeta(t.status),status=$("#tourStatus");status.innerHTML='<span class="badge '+sm[1]+'">'+sm[0]+'</span>';
  const fee=t.entryFee||"Liên hệ BTC",phone=String(t.contactPhone||"").trim(),digits=phone.replace(/\D/g,"");
  const register=$("#tourRegisterLink");if(register){register.hidden=["past","completed","cancelled"].includes(t.status);register.hidden?register.style.setProperty("display","none","important"):register.style.removeProperty("display")}if(register&&!register.hidden){register.href=digits?"https://zalo.me/"+digits:"#participants";register.target=digits?"_blank":"";register.rel=digits?"noopener noreferrer":""}
+ window.PickleSignup?.render(t.id);
  const contactName=$("#tourContactName"),contactPhone=$("#tourContactPhone"),prize=$("#tourPrizePool");
  if(contactName)contactName.textContent=t.contactName||"BTC giải đấu";if(contactPhone)contactPhone.textContent=phone||"Thông tin liên hệ đang cập nhật";if(prize)prize.textContent=t.prizePool||"Cơ cấu giải thưởng đang cập nhật.";
  const facts=$("#tourEventFacts");if(facts)facts.innerHTML=[
