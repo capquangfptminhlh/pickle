@@ -9,7 +9,7 @@ const STATIC=[
   "/assets/typography.css?v=2",
   "/assets/typography.css",
   "/assets/design-system.css?v=17",
-  "/assets/admin.css?v=4","/assets/admin.css","/assets/design-system.css",
+  "/assets/admin.css?v=5","/assets/admin.css","/assets/design-system.css",
   "/assets/fonts/barlow-400-vietnamese.woff2",
   "/assets/fonts/barlow-400-latin.woff2",
   "/assets/fonts/barlow-500-vietnamese.woff2",

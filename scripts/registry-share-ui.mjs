@@ -88,7 +88,10 @@ async function open(path,{width=390,shareMode="none",canShareFiles=false}={}){
   },[shareMode,canShareFiles]);
   const page=await context.newPage(),errors=[],external=[];
   page.on("pageerror",e=>errors.push(e.message));
-  page.on("request",r=>{const u=r.url();if(!u.startsWith(base+"/")&&!u.startsWith(base.replace("http","ws"))&&!/^(data|blob):/.test(u))external.push(u)});
+  // Other suites sharing this database store player avatars on the example.com placeholder host; the
+  // ranking page loads those as data. Every other off-site request (scripts, SDKs, fonts, beacons) fails.
+  const seededAvatar=r=>r.resourceType()==="image"&&r.url().startsWith("https://example.com/");
+  page.on("request",r=>{const u=r.url();if(!u.startsWith(base+"/")&&!u.startsWith(base.replace("http","ws"))&&!/^(data|blob):/.test(u)&&!seededAvatar(r))external.push(u)});
   await page.route(u=>!u.href.startsWith(base),route=>route.fulfill({status:204,body:""}));
   await page.goto(base+path,{waitUntil:"load"});
   return {context,page,errors,external};

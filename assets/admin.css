@@ -440,6 +440,8 @@ dialog.draw-setup-overlay:not([open]) { display:none; }
   .table tbody td::before { content:attr(data-label); flex:0 0 34%; color:var(--ink-3); font-size:12px; font-weight:800; text-align:left; text-transform:uppercase; }
   .table tbody td:last-child::before,.table tbody td[colspan]::before { display:none; }
   .table tbody td[colspan] { display:block; text-align:center; }
+  /* A team or player name without spaces must wrap inside its card, not push the page sideways. */
+  .table tbody td > * { min-width:0; overflow-wrap:anywhere; }
   .standing-row { grid-template-columns:30px minmax(110px,1fr) repeat(4,34px) minmax(100px,.8fr); min-width:460px; }
   .booking-card { grid-template-columns:78px minmax(0,1fr); }
   .club-event-home-row { grid-template-columns:44px minmax(0,1fr); }
