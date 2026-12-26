@@ -118,6 +118,23 @@ snapshot. Restoring this file does not certify the project's launch completeness
   Facebook only, `media-src`/`connect-src https:` for HLS); `script-src` is `'self'` plus the Cloudflare Web Analytics beacon (`static.cloudflareinsights.com`).
 - Operator guide (Vietnamese, non-technical): [`docs/CAMERA_LIVE.md`](docs/CAMERA_LIVE.md).
 
+## Run the app locally (xem thử)
+
+`cloudflare/.dev.vars` cần 4 biến (tự đặt giá trị thử, không commit): `SESSION_SECRET`, `BOOTSTRAP_ADMIN_EMAIL`,
+`BOOTSTRAP_ADMIN_PASSWORD`, `BOOTSTRAP_ADMIN_NAME`.
+
+```powershell
+npm ci --ignore-scripts
+cd cloudflare
+npm ci --ignore-scripts
+npm run build:assets
+npx wrangler d1 migrations apply DB --local
+npx wrangler dev --local --port 8787
+```
+
+Mở `http://127.0.0.1:8787/`, đăng nhập ở `/login.html`. Kiểm tra cổng còn trống trước
+(`Get-NetTCPConnection -LocalPort 8787`): Windows có thể cho hai máy chủ cùng nghe một cổng.
+
 ## Local verification (Windows/macOS/Linux)
 Runs everything CI runs, without Postgres or a Cloudflare account:
 
@@ -131,7 +148,7 @@ node scripts/verify-local.mjs --only camera --jobs 2
 
 It runs `node --check` on every JS file, `cloudflare` `npm test`, every `node --test scripts/*.test.mjs`, every
 browser suite of `ci.yml`/`cloudflare.yml` (including the `SITE_THEME`/`SITE_WIDTH`/… variants), the page sweep
-(`scripts/registry-page-sweep.mjs`: public + admin/referee pages at 375/390/1440, light/dark), the HLS camera test
+(`scripts/registry-page-sweep.mjs`: public + admin/referee pages at 320/375/390/768/1440, light/dark), the HLS camera test
 (needs ffmpeg: `FFMPEG_PATH` or `C:\ffmpeg\ffmpeg-8.1.1-essentials_build\bin\ffmpeg.exe`), and the integration
 smoke: a temporary `.dev.vars` with the CI test values, `wrangler d1 migrations apply --local`, `wrangler dev --local`,
 the `registry-*-api.mjs`, `smoke.mjs` and `permissions-v2.mjs` scripts, then wrangler is stopped and `.dev.vars`

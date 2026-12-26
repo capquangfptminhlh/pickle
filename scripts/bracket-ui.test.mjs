@@ -186,3 +186,41 @@ test("running and paused matches show the current game points, roll only on a re
     assert.deepEqual(changed,{tick:["7"],scored:1});
   }finally{await ctx.close()}
 });
+
+test("390px: live updates rebuild the bracket without losing the scroll position",async()=>{
+  const ctx=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:"block"});
+  try{
+    const page=await ctx.newPage();
+    await page.goto(base+"/tournament.html",{waitUntil:"domcontentloaded"});
+    await page.waitForLoadState("load");await page.waitForFunction(()=>window.PickleBracket);
+    await page.evaluate(()=>{
+      const mk=(r,i,o={})=>({id:`k${r}_${i}`,divisionId:"d",bracketSlot:`SE-R${r}-M${i+1}`,a:"t"+i,b:"u"+i,status:"wait",sets:[],current:[0,0],...o});
+      const host=document.createElement("div");host.id="tourBracket";document.body.innerHTML="";document.body.appendChild(host);
+      window.matches_=[mk(1,0,{status:"done",winner:"t0",sets:[[11,3]]}),mk(1,1,{status:"done",winner:"t1",sets:[[11,3]]}),mk(2,0,{status:"live"})];
+      window.draw_=()=>{host.innerHTML=PickleBracket.render(window.matches_,id=>id||"Chờ xác định",{})};
+      window.draw_();
+    });
+    const left=()=>page.evaluate(async()=>{await new Promise(d=>requestAnimationFrame(()=>requestAnimationFrame(d)));return document.querySelector("#tourBracket .bracket").scrollLeft});
+    const centred=await left();
+    assert.ok(centred>0,"live final is brought into view");
+    await page.evaluate(()=>{window.matches_[2].current=[1,0];window.draw_()});
+    assert.ok(Math.abs(await left()-centred)<=2,"position survives a re-render");
+    await page.evaluate(()=>{document.querySelector("#tourBracket .bracket").scrollLeft=0});
+    await left();
+    await page.evaluate(()=>{window.matches_[2].current=[2,0];window.draw_()});
+    assert.equal(await left(),0,"a viewer who swiped back is not pulled away");
+  }finally{await ctx.close()}
+});
+
+test("a bye shows no score and a dimmed empty slot; unplayed matches have no winner row",async()=>{
+  const {ctx,page}=await draw({size:8,width:1440,bye:true,live:false});
+  try{
+    const r=await page.evaluate(()=>{
+      const m=document.querySelector('[data-bracket-match="m1_0"]'),later=document.querySelector('[data-bracket-match="m3_0"]');
+      return {label:m.querySelector(".bracket-match-meta b").textContent,pts:[...m.querySelectorAll(".bracket-team > b")].map(b=>b.textContent),
+        other:m.querySelectorAll(".bracket-team > span")[1].textContent,wins:later.querySelectorAll(".bracket-team.win").length,
+        dim:getComputedStyle(later.querySelector(".bracket-team")).opacity};
+    });
+    assert.deepEqual(r,{label:"SUẤT MIỄN",pts:["",""],other:"Không có đối thủ",wins:0,dim:"0.75"});
+  }finally{await ctx.close()}
+});

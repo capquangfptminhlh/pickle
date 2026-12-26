@@ -38,7 +38,10 @@ for(const file of readdirSync(root).filter(f=>f.endsWith(".html"))){
         const sample="Nguyễn Trọng Tài ĐƯỜNG ĐẾN CHỨC VÔ ĐỊCH 0123456789",faces=[];
         for(const weight of [800,900])faces.push(...await document.fonts.load(`italic ${weight} 32px "Barlow Condensed"`,sample));
         const wrong=[];let checked=0;
-        for(const el of document.querySelectorAll("h1,h2,h3,.btn,.mini,.ds-btn,.badge,.ds-chip,.op-chip,.op-btn,.ref-btn,.public-nav nav a,.op-nav a,.board-brand strong,.match-topbar .brand b")){
+        // Camera buttons are drawn by script from live data; add one of each where their stylesheet is linked.
+        if(document.querySelector('link[href*="court-camera.css"]'))for(const cls of ["court-camera-btn","tv-camera","camera-close"])
+          document.body.insertAdjacentHTML("beforeend",'<button type="button" class="'+cls+'">📹 Xem trực tiếp</button>');
+        for(const el of document.querySelectorAll("h1,h2,h3,.btn,.mini,.ds-btn,.badge,.ds-chip,.op-chip,.op-btn,.ref-btn,.public-nav nav a,.court-camera-btn,.tv-camera,.camera-close,.op-nav a,.board-brand strong,.match-topbar .brand b")){
           if(!el.textContent.trim())continue;
           const s=getComputedStyle(el);checked++;
           if(!s.fontFamily.startsWith('"Barlow Condensed"')||s.fontStyle!=="italic"||Number(s.fontWeight)<800)wrong.push(`${el.tagName}.${el.className} "${el.textContent.trim().slice(0,30)}" ${s.fontStyle} ${s.fontWeight} ${s.fontFamily.slice(0,30)}`);

@@ -41,6 +41,9 @@ const stamp=Date.now().toString(36);
 const admin=(await api("/api/auth/login",{method:"POST",body:{email:adminEmail,password:adminPassword}})).token;
 const tour=await api("/api/tournaments",{method:"POST",token:admin,body:{name:"Giải quét giao diện "+stamp,venue:"Cụm sân Bình Lợi",startAt:new Date().toISOString(),format:"pool_to_knockout",stageRulesEnabled:false}});
 await api("/api/tournaments/"+tour.id,{method:"PATCH",token:admin,body:{status:"live",publicVisible:true}});
+// A second public tournament with a very long name: selects and headers must still fit a phone.
+const longTour=await api("/api/tournaments",{method:"POST",token:admin,body:{name:"XÉ TÚI MÙ – MLP CHỊ ĐẸP 20/10 GIẢI GIAO HỮU MỞ RỘNG CỤM SÂN BÌNH LỢI "+stamp,venue:"Cụm sân Bình Lợi",startAt:new Date().toISOString(),format:"pool_to_knockout",stageRulesEnabled:false}});
+await api("/api/tournaments/"+longTour.id,{method:"PATCH",token:admin,body:{status:"live",publicVisible:true}});
 let state=await api("/api/admin/state",{token:admin});
 const division=state.divisions.find(d=>d.tournamentId===tour.id);
 const courts=[];

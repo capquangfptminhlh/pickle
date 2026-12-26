@@ -194,3 +194,13 @@ Test đã sửa vì ghim lớp giao diện cũ:
 - **Camera:** chú thích YouTube/Facebook là "Nguồn: …", không còn "Đang phát từ …".
 - **PWA:** lần cài service worker đầu tiên không tải lại trang; bản cập nhật vẫn tải lại như cũ.
 - **Test thêm:** `bracket-ui.test.mjs`, `pwa-registration-ui.test.mjs`, `registry-camera-ui.mjs`.
+
+## Sửa sau QA vòng 1 (26/12)
+- Bảng gọi sân: ô chọn giải co theo màn hình, tên giải dài không còn đẩy trang tràn ngang; page-sweep thêm một giải tên rất dài.
+- "Thể thức & cách chơi": bỏ qua nội dung không có đội/trận; các nội dung khác luật hiện thành từng khối có tên, trùng luật thì gộp (`howToGroups`).
+- Sơ đồ nhánh: giữ vị trí cuộn ngang khi vẽ lại; chỉ tự cuộn lại khi trận live sang vòng khác.
+- Suất miễn: nhãn "Suất miễn", không còn 0–0; đội chưa xác định hiện mờ; trận chưa đấu không còn hàng bị tô "thắng".
+- Nút "Xem trực tiếp"/"Camera" dùng phông thể thao nghiêng.
+- Test thêm vào: `bracket-ui.test.mjs`, `howto-play.test.mjs`, `display-font.test.mjs`, `registry-page-sweep.mjs`.
+- `audit-production-release.mjs` cũng đã sửa: kiểm `design-system.css`/`site.css` thay cho hai file CSS `arena-*` đã xoá.
+- Còn tồn: `.github/workflows/ci.yml` vẫn `grep` hai file CSS đã xoá (chỉ in cảnh báo của grep, không làm trượt CI); không sửa vì ticket chỉ cho sửa workflow khi thêm test.

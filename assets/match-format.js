@@ -170,7 +170,26 @@
     if(note)steps.push({title:"Lưu ý từ BTC",text:note.slice(0,220)});
     return steps;
   }
+  // One block per distinct rule set. Divisions nobody plays in (the empty default one) are left out;
+  // divisions sharing the same rules are listed together. `names` is empty when no label is needed.
+  function howToGroups(divs=[],t={},activeIds=new Set()){
+    const active=divs.filter(d=>activeIds.has(d.id)),used=active.length?active:divs;
+    const groups=new Map();
+    for(const d of used){
+      const steps=howToSteps(d,{});
+      if(!steps.length)continue;
+      const key=JSON.stringify(steps);
+      if(!groups.has(key))groups.set(key,{names:[],steps});
+      groups.get(key).names.push(String(d.name||eventLabel(d.eventType)));
+    }
+    const out=[...groups.values()];
+    if(out.length===1&&used.length===divs.length)out[0].names=[];
+    const note=howToSteps(used[0],t).find(s=>s.title==="Lưu ý từ BTC");
+    if(note&&out.length===1)out[0].steps=[...out[0].steps,note];
+    else if(note&&out.length)out.push({names:["Chung cho cả giải"],steps:[note]});
+    return out;
+  }
   const formatLabel=f=>FORMATS[f]||"Thể thức đang cập nhật";
   const eventLabel=e=>EVENTS[e]||"Nội dung";
-  window.PickleMatchFormat={esc,gameWon,timeoutLimit,ruleSheet,howToSteps,MLP_RELAY,relayPairs,pointOptions,relayOptions,teamSizeOptions,extraFieldsHtml,readExtra,relayLeg,legName,legText,teamGameLabels,rulesSummary,formatLabel,eventLabel};
+  window.PickleMatchFormat={esc,gameWon,timeoutLimit,ruleSheet,howToSteps,howToGroups,MLP_RELAY,relayPairs,pointOptions,relayOptions,teamSizeOptions,extraFieldsHtml,readExtra,relayLeg,legName,legText,teamGameLabels,rulesSummary,formatLabel,eventLabel};
 })();

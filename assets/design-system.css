@@ -264,6 +264,7 @@ html[data-theme="dark"] .is-scored::after { mix-blend-mode:screen; }
 /* Thể thức & cách chơi (tournament.html) */
 .ds-howto { margin-bottom:var(--s6); }
 .ds-steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.ds-steps__division { grid-column:1/-1; margin:var(--s2) 0 0; font:italic 800 20px/1.1 var(--display); text-transform:uppercase; overflow-wrap:anywhere; }
 .ds-step__pts { display:flex; gap:6px; margin-top:10px; }
 .ds-step__pts i { font:italic 800 20px/1 var(--display); font-variant-numeric:tabular-nums; background:var(--ink); color:var(--lime); border-radius:8px; padding:6px 10px; }
 .ds-step h3, .ds-step p { overflow-wrap:anywhere; }

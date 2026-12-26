@@ -7,7 +7,7 @@
 .match-camera{margin:0 0 14px}
 .match-camera[hidden]{display:none!important}
 
-.court-camera-btn,.tv-camera,.camera-close{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.court-camera-btn,.tv-camera,.camera-close{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:inherit;font:italic 800 16px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;cursor:pointer;white-space:nowrap}
 .court-camera-btn:hover,.tv-camera:hover,.camera-close:hover{border-color:var(--lime)}
 .tv-camera[aria-pressed="true"]{background:var(--lime);color:var(--lime-ink);border-color:transparent}
 .court-board-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
