@@ -115,12 +115,15 @@
     }
     return '<div class="bracket-plan-wrap"><div class="bracket-section-title"><span>SƠ ĐỒ DỰ KIẾN • '+qualifiers.length+' CẶP VÀO KNOCKOUT</span><h3>'+rounds.map(r=>r.title).join(" → ")+'</h3></div><div class="bracket bracket-plan">'+rounds.map((r,ri)=>{const isFinal=/chung kết/i.test(r.title);return '<div class="round bracket-round-pro bracket-round-'+(ri+1)+(isFinal?' is-final-round':'')+'" data-round-index="'+ri+'" data-round-title="'+esc(r.title)+'" style="--round-index:'+ri+'"><h3>'+(isFinal?'<span class="final-cup" aria-hidden="true">🏆</span><span>'+esc(r.title)+'</span>':esc(r.title))+'</h3><div class="bracket-round-matches">'+r.matches.map((m,i)=>'<div class="bracket-match-wrap" data-match-index="'+i+'" style="--bracket-delay:'+((ri*110)+(i*55))+'ms">'+planMatch(m.a,m.b,m.label)+'</div>').join("")+'</div></div>'}).join("")+'</div><div class="bracket-plan-note">Số vòng tự thay đổi theo số cặp vào loại trực tiếp. Nhất và Nhì cùng bảng được tách hai nửa nhánh để chỉ có thể gặp lại ở Chung kết.</div>'+thirdNote+'</div>';
   }
-  function champion(matches,team,{series="A"}={}){
+  function finalMatch(matches,series="A"){
     matches=matches.filter(m=>seriesOf(m)===series);
-    const final=matches.find(m=>/^DE-GF(?:-|$)/.test(m.bracketSlot||""))||
+    return matches.find(m=>/^DE-GF(?:-|$)/.test(m.bracketSlot||""))||
       [...matches.filter(m=>/^SE-R\d+-/.test(slotOf(m)))].sort((a,b)=>slotOf(b).localeCompare(slotOf(a),undefined,{numeric:true}))[0]||
       matches.find(m=>/^chung kết(?: tổng)?$/i.test(m.stage||""));
+  }
+  function champion(matches,team,{series="A"}={}){
+    const final=finalMatch(matches,series);
     return final?.winner?team(final.winner):"Chưa xác định";
   }
-  window.PickleBracket={render,renderPlan,champion,seriesOf,stageLabel:m=>(m.bracketSlot?"Serie "+seriesOf(m)+" · ":"")+(m.stage||"Trận đấu")};
+  window.PickleBracket={render,renderPlan,champion,finalMatch,seriesOf,stageLabel:m=>(m.bracketSlot?"Serie "+seriesOf(m)+" · ":"")+(m.stage||"Trận đấu")};
 })();

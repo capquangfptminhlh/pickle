@@ -170,3 +170,11 @@ then repeat the audit, Worker build and local runtime tests.
 
 ## Deployment status
 The repository contains the production backend/auth stack, but a public secure admin deployment still requires a server runtime + PostgreSQL + HTTPS. GitHub Pages is used only for the public/static presentation and intentionally does not provide a fake secured admin session.
+
+## Chia sẻ & SEO
+
+- Dán link giải, trận, VĐV vào Zalo/Facebook sẽ hiện thẻ có tiêu đề, mô tả, ảnh (Worker ghi thẻ `og:*` từ dữ liệu công khai).
+- Trang giải, trận, VĐV, bảng xếp hạng có nút **Chia sẻ**.
+- Trận đã xong và nội dung đã có nhà vô địch có nút **Tải ảnh kết quả** (PNG 1080×1350).
+- Worker trả `/robots.txt`, `/sitemap.xml`; trang giải có JSON-LD `SportsEvent`.
+- Chi tiết, cách thử và giới hạn: [docs/CHIA_SE.md](docs/CHIA_SE.md).

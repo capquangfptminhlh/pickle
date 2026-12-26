@@ -168,7 +168,7 @@ const integrationScripts=[
   ["scripts/registry-gallery-api.mjs"],["scripts/registry-court-safety-api.mjs"]
 ];
 // Extra Worker-backed suites added by this project (run after the CI list).
-const extraIntegration=["scripts/registry-page-sweep.mjs","scripts/registry-camera-live-ui.mjs"].filter(f=>existsSync(join(root,f)));
+const extraIntegration=["scripts/registry-page-sweep.mjs","scripts/registry-camera-live-ui.mjs","scripts/registry-share-ui.mjs"].filter(f=>existsSync(join(root,f)));
 
 const postgresOnly=[
   "ci.yml integration: npm run migrate / npm run seed / npm start (Node + Postgres server)",
@@ -223,7 +223,7 @@ steps.sort((a,b)=>heavy(a.name)-heavy(b.name));
 await pool(steps,jobs);
 
 // ---------------------------------------------------------------- 3. static build
-if(wanted("build")||wanted("integration")||wanted("sweep")||wanted("camera")){
+if(wanted("build")||wanted("integration")||extraIntegration.some(wanted)||wanted("sweep")||wanted("camera")){
   const b=await run({section:"build",name:"cloudflare build:assets",args:["scripts/build-assets.mjs"],cwd:cfDir,timeoutMs:300_000});
   if(b.ok){
     try{

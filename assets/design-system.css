@@ -333,3 +333,14 @@ html[data-theme="dark"] .is-scored::after { mix-blend-mode:screen; }
 .share-dialog .share-url { box-sizing:border-box; width:100%; margin-bottom:var(--s3); }
 .share-actions { display:grid; gap:var(--s2); }
 .share-status { min-height:1.4em; margin:var(--s3) 0 0; font-weight:700; color:var(--green); text-align:center; }
+
+/* ---------- Result pictures (assets/result-card.js) ---------- */
+.result-actions { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2); }
+.result-actions[hidden],.result-champions[hidden] { display:none; }
+.result-status { margin:0; flex:1 1 100%; font-weight:700; color:var(--ink-2); }
+.result-status:empty { display:none; }
+#matchResult { justify-content:center; padding:var(--s3) var(--s4) 0; }
+.result-champions { display:grid; gap:var(--s3); margin-top:var(--s4); margin-bottom:var(--s2); }
+.champion-card { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--s3); padding:var(--s4) var(--s5); }
+.champion-card > div:first-child { display:grid; gap:var(--s1); min-width:0; flex:1 1 220px; }
+.champion-name { font:italic 900 28px/1.05 var(--display); text-transform:uppercase; overflow-wrap:anywhere; }

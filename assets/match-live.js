@@ -68,6 +68,7 @@
     $("#matchUpdated").textContent="Cập nhật "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
     $("#tournamentLink").href=t?"tournament.html?id="+encodeURIComponent(t.id):"/";
     document.title=(team(m.a)+" vs "+team(m.b))+" | Pickleup.vn";
+    window.PickleResultCard?.syncMatch(state,m.id);
   }
   async function refresh(){
     const version=++refreshVersion;
