@@ -40,8 +40,8 @@ const TEAMS=[
 for(const name of TEAMS)assert.ok(name.length>=60,name);
 
 let imports=0;
-async function tournament(name,{publicVisible=true}={}){
-  const tour=await api("/api/tournaments",{method:"POST",token,body:{name,venue:"Cụm sân Bình Lợi",startAt:"2026-10-10T01:00:00Z",format:"single_elimination",divisionName:"Đôi nam nữ mở rộng",stageRulesEnabled:false}});
+async function tournament(name,{publicVisible=true,divisionName="Đôi nam nữ mở rộng"}={}){
+  const tour=await api("/api/tournaments",{method:"POST",token,body:{name,venue:"Cụm sân Bình Lợi",startAt:"2026-10-10T01:00:00Z",format:"single_elimination",divisionName,stageRulesEnabled:false}});
   await api("/api/tournaments/"+tour.id,{method:"PATCH",token,body:{status:"live",publicVisible}});
   const division=(await api("/api/admin/state",{token})).divisions.find(d=>d.tournamentId===tour.id);
   const roster=(await api("/api/import/players",{method:"POST",token,body:{rows:TEAMS.flatMap((_,i)=>[1,2].map(n=>({fullName:"VĐV "+i+"."+n+" "+stamp+" "+(++imports),gender:n===1?"male":"female",rating:3})))}})).ids;
@@ -64,6 +64,12 @@ const running=await tournament("Giải đang đấu "+stamp);
 const [doneSemi,openSemi]=playable(await running.matches());
 await score(doneSemi,[[11,3],[11,4]]);
 const hidden=await tournament("Giải Bí Mật "+stamp,{publicVisible:false});
+// A long tournament and division name push the champion card towards the footer.
+const wordy=await tournament("Giải Pickleball Các Câu Lạc Bộ Thành Phố Mở Rộng Tranh Cúp Mùa Xuân Lần 2 "+stamp,
+  {divisionName:"Đôi nam nữ mở rộng trình độ 3.5 trở xuống dành cho câu lạc bộ phong trào"});
+for(const m of playable(await wordy.matches()))await score(m,[[11,7],[9,11],[11,5]]);
+const wordyFinal=playable(await wordy.matches())[0];
+await score(wordyFinal,[[11,8],[9,11],[15,13]]);
 const player=(await api("/api/import/players",{method:"POST",token,body:{rows:[{fullName:"NGUYỄN HOÀNG PHƯƠNG MINH KHÁNH VÂN THỊ NGỌC ÁNH TUYẾT "+stamp,gender:"female",rating:3.5}]}})).ids[0];
 const playerName="NGUYỄN HOÀNG PHƯƠNG MINH KHÁNH VÂN THỊ NGỌC ÁNH TUYẾT "+stamp;
 
@@ -226,6 +232,8 @@ try{
       if(b.role!=="brand"&&b.role!=="date")ok(b.y+b.height<=1224,where+" runs into the footer");
       ok(b.painted>.03,where+" region is a flat colour");
     }
+    for(const [i,a] of result.entries())for(const b of result.slice(i+1))
+      ok(a.x+a.width<=b.x+.5||b.x+b.width<=a.x+.5||a.y+a.height<=b.y+.5||b.y+b.height<=a.y+.5,label+" text overlaps: "+a.text+" / "+b.text);
     return result;
   }
   const squash=s=>s.replace(/\s+/g,"");
@@ -279,6 +287,14 @@ try{
     equal(view.errors,[]);equal(view.external,[]);
     await view.context.close();
   }
+
+  view=await open("/tournament.html?id="+wordy.id);
+  await view.page.locator("#tourChampions .champion-card").waitFor();
+  await inspect(view.page,{tournament:wordy.id},"long champion");
+  await inspect(view.page,{match:wordyFinal.id},"long match");
+  await download(view.page,view.page.locator("#tourChampions").getByRole("button",{name:/tải ảnh kết quả/i}),"champion-long.png");
+  equal(view.errors,[]);
+  await view.context.close();
 
   view=await open("/tournament.html?id="+running.id);
   await view.page.waitForFunction(()=>document.querySelector("#tourName")?.textContent!=="Đang tải...");

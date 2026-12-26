@@ -85,6 +85,15 @@ test("missing poster falls back to the default 1200×630 image",async()=>{
   assert.equal(image.status,200);assert.equal(image.headers.get("Content-Type"),"image/png");
 });
 
+test("a path on this site outside assets and media is not trusted as a picture",async()=>{
+  for(const poster of ["/assets/../../secret.png","secret.jpg",ORIGIN+"/secret.png"]){
+    await rt.sql("UPDATE tournaments SET poster_url='"+poster+"' WHERE id='plain'");
+    const {head}=await page("/tournament.html?id=plain");
+    assert.equal(head.one("og:image"),DEFAULT_IMAGE,poster);assertOneOfEach(head);
+  }
+  await rt.sql("UPDATE tournaments SET poster_url=NULL WHERE id='plain'");
+});
+
 test("an https poster elsewhere is used without guessing its size",async()=>{
   await rt.sql("UPDATE tournaments SET poster_url='https://cdn.example.com/p.jpg' WHERE id='plain'");
   const {head}=await page("/tournament.html?id=plain");

@@ -81,6 +81,15 @@
     return {lines,size,font:font(size),lineHeight:Math.round(size*1.08),height:lines.length*Math.round(size*1.08)};
   }
 
+  // Long names add lines, so the whole column (not only each block) has to fit
+  // above the footer: scale every block down together until it does.
+  function shrinkToFit(build){
+    for(let k=1;;k-=.04){
+      const layout=build(k,n=>Math.round(n*k));
+      if(layout.fits||k<=.4)return layout;
+    }
+  }
+
   // ------------------------------------------------------------ drawing
   function colors(){
     const style=getComputedStyle(document.documentElement),read=(name,fallback)=>style.getPropertyValue(name).trim()||fallback;
@@ -128,16 +137,25 @@
     ctx.fillStyle=c.lime;ctx.fillRect(0,0,WIDTH,16);
 
     let y=76;
+    const fitAt=(size,text,options)=>fit(ctx,text,{...options,size:size(options.size),min:size(options.min)});
     if(data.kind==="match"){
       ctx.font=display(52,800);write("eyebrow","KẾT QUẢ TRẬN ĐẤU",PAD,y,INNER,c.lime);y+=80;
-      y=block("tournament",fit(ctx,upper(data.tournament),{font:s=>display(s,900),size:80,min:44,maxWidth:INNER,maxLines:3}),PAD,y,INNER,c.ink)+18;
-      y=block("stage",fit(ctx,data.stage,{font:s=>body(s,600),size:40,min:28,maxWidth:INNER,maxLines:2}),PAD,y,INNER,c.muted)+40;
-      const bottom=1190,gap=28,height=(bottom-y-gap)/2;
+      const bottom=1190,gap=28,width=INNER-80;
+      const layout=shrinkToFit((k,size)=>{
+        const tournament=fitAt(size,upper(data.tournament),{font:s=>display(s,900),size:80,min:44,maxWidth:INNER,maxLines:3});
+        const stage=fitAt(size,data.stage,{font:s=>body(s,600),size:40,min:28,maxWidth:INNER,maxLines:2});
+        const names=data.teams.map(team=>fitAt(size,upper(team.name),{font:s=>display(s,800),size:68,min:36,maxWidth:width,maxLines:2}));
+        const height=(bottom-y-tournament.height-18-stage.height-40-gap)/2;
+        // 190: padding above the name, a clear gap, and the score row below it.
+        return {tournament,stage,names,height,fits:height>=Math.max(...names.map(n=>n.height))+190};
+      });
+      y=block("tournament",layout.tournament,PAD,y,INNER,c.ink)+18;
+      y=block("stage",layout.stage,PAD,y,INNER,c.muted)+40;
+      const height=layout.height;
       data.teams.forEach((team,i)=>{
-        const top=y+i*(height+gap),x=PAD+40,width=INNER-80,ink=team.winner?c.limeInk:c.ink;
+        const top=y+i*(height+gap),x=PAD+40,ink=team.winner?c.limeInk:c.ink;
         rounded(PAD,top,INNER,height,team.winner?c.lime:"",team.winner?"":c.muted);
-        const name=fit(ctx,upper(team.name),{font:s=>display(s,800),size:68,min:36,maxWidth:width,maxLines:2});
-        block("team",name,x,top+28,width,ink);
+        block("team",layout.names[i],x,top+28,width,ink);
         const lower=top+height-150;
         if(team.scores.length){
           const column=Math.min(170,width/team.scores.length);
@@ -148,16 +166,25 @@
         }
       });
     }else{
-      ctx.font=display(220,900);write("eyebrow","VÔ ĐỊCH",WIDTH/2,y,INNER,c.lime,"center");y+=270;
-      y=block("division",fit(ctx,upper(data.division),{font:s=>display(s,800),size:64,min:36,maxWidth:INNER,maxLines:2}),WIDTH/2,y,INNER,c.ink,"center")+36;
-      const name=fit(ctx,upper(data.team),{font:s=>display(s,900),size:132,min:56,maxWidth:INNER-96,maxLines:3});
-      const height=Math.max(280,name.height+96);
-      rounded(PAD,y,INNER,height,c.lime);
-      block("team",name,WIDTH/2,y+(height-name.height)/2,INNER-96,c.limeInk,"center");
-      y+=height+40;
-      y=block("tournament",fit(ctx,data.tournament,{font:s=>body(s,700),size:46,min:30,maxWidth:INNER,maxLines:3}),WIDTH/2,y,INNER,c.ink,"center")+28;
-      if(data.score||data.reason)y=block("score",fit(ctx,"Chung kết: "+(data.score||data.reason),{font:s=>display(s,800),size:54,min:30,maxWidth:INNER,maxLines:2}),WIDTH/2,y,INNER,c.lime,"center")+8;
-      if(data.opponent)block("opponent",fit(ctx,"Gặp "+data.opponent,{font:s=>body(s,500),size:32,min:24,maxWidth:INNER,maxLines:2}),WIDTH/2,y,INNER,c.muted,"center");
+      const layout=shrinkToFit((k,size)=>{
+        const division=fitAt(size,upper(data.division),{font:s=>display(s,800),size:64,min:36,maxWidth:INNER,maxLines:2});
+        const team=fitAt(size,upper(data.team),{font:s=>display(s,900),size:132,min:56,maxWidth:INNER-96,maxLines:3});
+        const tournament=fitAt(size,data.tournament,{font:s=>body(s,700),size:46,min:30,maxWidth:INNER,maxLines:3});
+        const score=data.score||data.reason?fitAt(size,"Chung kết: "+(data.score||data.reason),{font:s=>display(s,800),size:54,min:30,maxWidth:INNER,maxLines:2}):null;
+        const opponent=data.opponent?fitAt(size,"Gặp "+data.opponent,{font:s=>body(s,500),size:32,min:24,maxWidth:INNER,maxLines:2}):null;
+        const card=Math.max(size(280),team.height+size(96));
+        const end=y+size(270)+division.height+size(36)+card+size(40)+tournament.height+size(28)+(score?score.height+size(8):0)+(opponent?opponent.height:0);
+        return {size,division,team,tournament,score,opponent,card,fits:end<=1206};
+      });
+      const {size}=layout;
+      ctx.font=display(size(220),900);write("eyebrow","VÔ ĐỊCH",WIDTH/2,y,INNER,c.lime,"center");y+=size(270);
+      y=block("division",layout.division,WIDTH/2,y,INNER,c.ink,"center")+size(36);
+      rounded(PAD,y,INNER,layout.card,c.lime);
+      block("team",layout.team,WIDTH/2,y+(layout.card-layout.team.height)/2,INNER-96,c.limeInk,"center");
+      y+=layout.card+size(40);
+      y=block("tournament",layout.tournament,WIDTH/2,y,INNER,c.ink,"center")+size(28);
+      if(layout.score)y=block("score",layout.score,WIDTH/2,y,INNER,c.lime,"center")+size(8);
+      if(layout.opponent)block("opponent",layout.opponent,WIDTH/2,y,INNER,c.muted,"center");
     }
 
     ctx.fillStyle=c.muted;ctx.fillRect(PAD,1226,INNER,2);

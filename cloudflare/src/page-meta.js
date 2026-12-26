@@ -108,7 +108,8 @@ async function publicImage(raw,env,origin){
       return size?{url:origin+path,...size}:null;
     }
   }catch{return null}
-  return url.protocol==="https:"&&/\.(?:jpe?g|png)$/i.test(url.pathname)?{url:url.href}:null;
+  // Any other path on this site is not a picture we can vouch for.
+  return url.origin!==origin&&url.protocol==="https:"&&/\.(?:jpe?g|png)$/i.test(url.pathname)?{url:url.href}:null;
 }
 
 // ------------------------------------------------------------------ records
