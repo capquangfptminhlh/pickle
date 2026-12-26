@@ -8,6 +8,9 @@ const adminPassword=process.env.ADMIN_PASSWORD||"ci-password-123";
 
 const browser=await chromium.launch({headless:true});
 const failures=[];
+// innerText returns text as rendered: headings, buttons and round titles are uppercase
+// through CSS, so label checks compare without case.
+const hasText=(text,needle)=>String(text).toLocaleLowerCase("vi").includes(String(needle).toLocaleLowerCase("vi"));
 
 async function inspect(page,label){
   const errs=[];
@@ -199,7 +202,7 @@ await page.setViewportSize({width:390,height:844});
 await page.waitForTimeout(150);
 if(!(await page.locator(".mobile-dock").isVisible()))failures.push({label:"mobile admin dock",errors:["mobile dock not visible"]});
 const dockScores=page.locator('[data-dock-page="scores"]');
-if(await dockScores.count()){await dockScores.click();await page.waitForTimeout(100);if(!(await page.locator("#content").innerText()).includes("Nhập điểm"))failures.push({label:"mobile admin dock",errors:["scores dock navigation failed"]});}
+if(await dockScores.count()){await dockScores.click();await page.waitForTimeout(100);if(!hasText(await page.locator("#content").innerText(),"Nhập điểm"))failures.push({label:"mobile admin dock",errors:["scores dock navigation failed"]});}
 
 await goto(page,prod+"/referee.html","prod referee courtside");
 if(!(await page.locator(".courtside-brand").isVisible()))failures.push({label:"prod referee courtside",errors:["courtside shell not visible"]});
@@ -337,7 +340,7 @@ if(JSON.stringify(draw16.koSlots)!==JSON.stringify(expectedSlots))failures.push(
 await mkdir("ui-artifacts",{recursive:true});
 await goto(ppage,preview+"/tournament.html?id="+encodeURIComponent(draw16.tournamentId),"preview 16-pair bracket");
 const bracketText=(await ppage.locator("#tourBracket").innerText()).replace(/\s+/g," ");
-for(const label of ["Tứ kết","Bán kết","Chung kết"])if(!bracketText.includes(label))failures.push({label:"16-pair bracket UI",errors:["missing "+label+" in rendered bracket: "+bracketText.slice(0,500)]});
+for(const label of ["Tứ kết","Bán kết","Chung kết"])if(!hasText(bracketText,label))failures.push({label:"16-pair bracket UI",errors:["missing "+label+" in rendered bracket: "+bracketText.slice(0,500)]});
 await ppage.screenshot({path:"ui-artifacts/16-pairs-bracket.png",fullPage:true});
 await goto(ppage,preview+"/admin.html","preview admin after 16-pair bracket");
 
@@ -379,7 +382,7 @@ await goto(ppage,preview+"/index.html","preview populated home return");
 const playerHref=await ppage.locator(".top-player-card").first().getAttribute("href").catch(()=>null);
 if(playerHref){
   await goto(ppage,preview+"/"+playerHref,"preview player detail");
-  if(!(await ppage.locator("#playerName").innerText()).includes("UI Player"))failures.push({label:"preview player detail",errors:["player route shows wrong record"]});
+  if(!hasText(await ppage.locator("#playerName").innerText(),"UI Player"))failures.push({label:"preview player detail",errors:["player route shows wrong record"]});
 }
 await goto(ppage,preview+"/ranking.html","preview populated ranking");
 for(const mode of ["player","club","area"]){
@@ -394,8 +397,8 @@ await goto(ppage,preview+"/admin.html","preview populated admin return");
 await ppage.locator('[data-page="players"]').click();
 await ppage.locator('#content h2').filter({hasText:"Bảng VĐV / Rating hệ thống"}).waitFor({state:"visible"});
 const registryText=await ppage.locator("#content").innerText();
-if(!registryText.includes("Bảng VĐV / Rating hệ thống"))failures.push({label:"player registry label",errors:["system registry heading missing"]});
-if(!(await ppage.locator('[data-action="newPlayer"]').innerText()).includes("Tạo hồ sơ VĐV"))failures.push({label:"player registry action",errors:["profile action label missing"]});
+if(!hasText(registryText,"Bảng VĐV / Rating hệ thống"))failures.push({label:"player registry label",errors:["system registry heading missing"]});
+if(!hasText(await ppage.locator('[data-action="newPlayer"]').innerText(),"Tạo hồ sơ VĐV"))failures.push({label:"player registry action",errors:["profile action label missing"]});
 await ppage.locator('[data-action="newTeam"]').click();
 if(!(await ppage.locator("[data-player-picker]").count())){
   failures.push({label:"team player picker",errors:["searchable picker missing"]});
