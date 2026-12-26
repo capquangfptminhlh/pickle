@@ -12,6 +12,7 @@ import {CAMERA_PAGE_CSP} from "./camera-csp.js";
 import {handleRelayDraw} from "./relay-draw.js";
 import {withPageMeta} from "./page-meta.js";
 import {handleSeo} from "./seo.js";
+import {handlePublicRegistration} from "./public-registration.js";
 import {parseRelayOrder} from "../../shared/relay-draw.js";
 import {drawResetSnapshot,resetGroupDraw,guardedDivisionBatch,knockoutResetSnapshot,resetKnockout} from "./draw-reset.js";
 import {scheduleDivisionCourts} from "./court-scheduling.js";
@@ -243,6 +244,9 @@ async function handleApi(request,env,ctx){
   const url=new URL(request.url),path=url.pathname,method=request.method.toUpperCase();
 
   if(method==="OPTIONS")return new Response(null,{status:204,headers:corsHeaders(request,env)});
+  // Before the generic JSON pre-parse: these public writes cap the body size themselves.
+  const signup=await handlePublicRegistration(request,env);
+  if(signup)return signup;
   if(["POST","PUT","PATCH","DELETE"].includes(method)&&request.body!==null&&/^application\/json(?:\s*;|$)/i.test(request.headers.get("Content-Type")||""))await bodyJson(request.clone());
   const relayDraw=await handleRelayDraw(request,env,ctx);
   if(relayDraw)return relayDraw;
