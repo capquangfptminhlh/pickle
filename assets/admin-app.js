@@ -977,9 +977,11 @@ async function render(){
   const fn=map[page]||dashboard;
   const result=await fn();
   const html=typeof result==="string"?result:result.html;
+  const restore=window.PickleRegistrationAdmin?.hold();
   $("#content").innerHTML=html;
   bindDynamic();
   if(result&&typeof result==="object"&&typeof result.bind==="function")result.bind();
+  restore?.();
   await window.AdminCrud?.decorate({page,state,user,refresh,toast});
 }
 function applyMatchFilters(){

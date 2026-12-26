@@ -2,7 +2,7 @@
 const VERSION="pickleup-v86-source";
 const STATIC=[
   "/assets/api.js?v=60",
-  "/assets/admin-registration.js?v=1",
+  "/assets/admin-registration.js?v=2",
   "/assets/signup.css?v=1",
   "/assets/signup-common.js?v=1",
   "/assets/tournament-signup.js?v=1",
@@ -66,7 +66,7 @@ const STATIC=[
   "/assets/tournament.js?v=65",
   "/assets/share.js?v=1",
   "/assets/player-avatar-input.js?v=1",
-  "/assets/admin-app.js?v=92",
+  "/assets/admin-app.js?v=93",
   "/assets/bracket-ui.js?v=41",
   "/assets/bracket-motion.js?v=3",
   "/assets/admin-crud.js?v=14",

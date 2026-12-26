@@ -74,11 +74,44 @@
       '<div class="actions">'+actions(r)+"</div></li>";
   }
   function listHtml(requests){
-    const needle=fold(view.search).trim(),digits=needle.replace(/[\s.\-+()]/g,"").replace(/^84/,"0");
+    // "84…" is either the middle of a number or the country code typed for a leading 0.
+    const needle=fold(view.search).trim(),digits=needle.replace(/[\s.\-+()]/g,"");
+    const phoneMatch=phone=>/^\d+$/.test(digits)&&(phone.includes(digits)||(digits.startsWith("84")&&phone.startsWith("0"+digits.slice(2))));
     const found=requests.filter(r=>statusOf(r)===view.status&&(!needle||
       fold([r.contactName,...r.members.map(m=>m.fullName)].join("\n")).includes(needle)||
-      (/^\d+$/.test(digits)&&r.contactPhone.includes(digits))));
+      phoneMatch(r.contactPhone)));
     return found.length?'<ul class="reg-list">'+found.map(card).join("")+"</ul>":'<div class="empty">Không có đơn nào.</div>';
+  }
+
+  // The admin page is redrawn on every live update (a score entered elsewhere), so
+  // the settings panel is carried across redraws: unsaved typing stays in place.
+  let keptPanel=null;
+  function hold(){
+    keptPanel=document.querySelector("#regSettings");
+    const active=document.activeElement;
+    if(!active?.closest?.(".reg-panel"))return ()=>{keptPanel=null};
+    const id=active.id,start=active.selectionStart,end=active.selectionEnd;
+    return ()=>{
+      keptPanel=null;
+      const target=active.isConnected?active:id&&document.getElementById(id);
+      if(!target)return;
+      target.focus({preventScroll:true});
+      if(typeof start==="number"&&target!==active)try{target.setSelectionRange(start,end)}catch{}
+    };
+  }
+  const shape=data=>JSON.stringify([data.tournamentId,data.publicVisible,data.divisions.filter(d=>d.active).map(d=>[d.id,d.name])]);
+  // Bring the form up to date with the server, leaving edited fields alone.
+  function fill(body,data){
+    if(body.dataset.shape!==shape(data)){body.innerHTML=settingsHtml(data);body.dataset.shape=shape(data);body.dataset.tournament=data.tournamentId;return}
+    const set=(el,value)=>{if(!el||el.dataset.dirty)return;if(el.type==="checkbox")el.checked=value;else if(el.value!==value)el.value=value};
+    for(const d of data.divisions.filter(x=>x.active)){
+      const box=[...body.querySelectorAll("[data-reg-division]")].find(el=>el.dataset.regDivision===d.id);
+      set(box.querySelector('[data-field="open"]'),Boolean(d.open));
+      set(box.querySelector('[data-field="deadline"]'),vnInput(d.deadline));
+      set(box.querySelector('[data-field="maxTeams"]'),String(d.maxTeams??""));
+      box.querySelector("small").textContent="Đã duyệt: "+d.approved;
+    }
+    set(body.querySelector("#regNote"),String(data.registrationNote??""));
   }
 
   function settingsHtml(data){
@@ -116,6 +149,9 @@
       const list=document.querySelector("#regList");
       if(!list)return;
       const redraw=()=>{list.innerHTML=listHtml(data.requests)};
+      // The organizer may have kept typing while this redraw was loading.
+      const search=document.querySelector("#regSearch");
+      if(search.value!==view.search){search.value=view.search;redraw()}
       document.querySelector("#regStatus").onchange=e=>{view.status=e.target.value;redraw()};
       document.querySelector("#regSearch").oninput=e=>{view.search=e.target.value;redraw()};
       list.onclick=async event=>{
@@ -141,14 +177,33 @@
   }
 
   function bindSettings(ctx){
-    const select=document.querySelector("#regTournament"),body=document.querySelector("#regSettingsBody");
-    if(!select)return;
+    let panel=document.querySelector("#regSettings");
+    if(!panel)return;
+    if(keptPanel){
+      // Keep the previous nodes; only the tournament list comes from this redraw.
+      const options=panel.querySelector("#regTournament").innerHTML;
+      panel.replaceWith(keptPanel);panel=keptPanel;keptPanel=null;
+      const list=panel.querySelector("#regTournament");
+      if(list.innerHTML!==options)list.innerHTML=options;
+    }
+    const select=panel.querySelector("#regTournament"),body=panel.querySelector("#regSettingsBody");
+    select.value=view.tournamentId;
     const load=async()=>{
       const id=select.value;view.tournamentId=id;
-      try{const data=await API.registrationSettings(id);if(select.value===id)body.innerHTML=settingsHtml(data)}
-      catch(e){body.innerHTML='<p class="reg-warning" role="alert">'+esc(message(e))+"</p>"}
+      if(body.dataset.tournament!==id){body.innerHTML="";delete body.dataset.shape;delete body.dataset.tournament}
+      try{const data=await API.registrationSettings(id);if(select.value===id)fill(body,data)}
+      catch(e){
+        if(select.value!==id)return;
+        if(body.dataset.tournament===id)ctx.toast(message(e));
+        else body.innerHTML='<p class="reg-warning" role="alert">'+esc(message(e))+"</p>";
+      }
     };
     select.onchange=load;
+    const dirty=event=>{if(event.target.matches("[data-field],#regNote"))event.target.dataset.dirty="1"};
+    body.oninput=dirty;body.onchange=dirty;
+    const read=el=>el.type==="checkbox"?el.checked:el.value;
+    // Saved fields follow the server again, unless they were edited while saving.
+    const settle=sent=>{for(const [el,value] of sent)if(read(el)===value)delete el.dataset.dirty};
     body.onclick=async event=>{
       const button=event.target.closest("button");
       if(!button||button.disabled)return;
@@ -158,16 +213,23 @@
         catch{input.select();ctx.toast("Hãy giữ vào ô link để sao chép.")}
         return;
       }
+      const id=body.dataset.tournament;
       button.disabled=true;
       try{
+        let saved;
         if(button.hasAttribute("data-reg-note")){
-          await API.saveRegistrationNote(view.tournamentId,body.querySelector("#regNote").value);
+          const note=body.querySelector("#regNote"),sent=[[note,note.value]];
+          saved=await API.saveRegistrationNote(id,note.value);
+          settle(sent);
           ctx.toast("Đã lưu ghi chú đăng ký.");
         }else{
           const box=button.closest("[data-reg-division]"),field=name=>box.querySelector('[data-field="'+name+'"]');
-          const saved=await API.saveDivisionRegistration(box.dataset.regDivision,{open:field("open").checked,deadline:field("deadline").value||null,maxTeams:field("maxTeams").value||null});
+          const sent=[...box.querySelectorAll("[data-field]")].map(el=>[el,read(el)]);
+          saved=await API.saveDivisionRegistration(box.dataset.regDivision,{open:field("open").checked,deadline:field("deadline").value||null,maxTeams:field("maxTeams").value||null});
+          settle(sent);
           ctx.toast(saved.divisions.find(d=>d.id===box.dataset.regDivision)?.open?"Đã mở đăng ký.":"Đã lưu. Nội dung đang đóng đăng ký.");
         }
+        if(select.value===id&&saved?.divisions)fill(body,saved);
       }catch(e){ctx.toast(message(e))}
       button.disabled=false;
     };
@@ -235,5 +297,5 @@
     };
   }
 
-  window.PickleRegistrationAdmin={section,badge};
+  window.PickleRegistrationAdmin={section,badge,hold};
 })();

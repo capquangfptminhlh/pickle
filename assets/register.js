@@ -129,7 +129,7 @@
       '<div class="signup-link"><label for="signupLink">Link trạng thái riêng của bạn</label><input id="signupLink" readonly value="'+esc(link)+'">'+
       '<button type="button" class="btn primary" id="signupCopy">Sao chép link</button><p><b>Lưu link này để xem kết quả duyệt.</b> Ai có link đều xem được đơn, đừng đăng vào nhóm chung.</p>'+
       '<p id="signupCopied" role="status"></p></div>'+
-      '<p><a class="btn secondary" href="'+esc(link)+'">Xem trạng thái</a> <a class="btn secondary" href="tournament.html?id='+encodeURIComponent(tournamentId)+'">Về trang giải</a></p>';
+      '<p class="signup-actions"><a class="btn secondary" href="'+esc(link)+'">Xem trạng thái</a> <a class="btn secondary" href="tournament.html?id='+encodeURIComponent(tournamentId)+'">Về trang giải</a></p>';
     document.querySelector("#signupCopy").onclick=()=>copy(link);
     document.querySelector("#signupDone").focus();
     scrollTo(0,0);

@@ -115,6 +115,37 @@ try{
     assert.match(await organizer.page.locator("#regLink").inputValue(),new RegExp("/tournament\\.html\\?id="+tour.id+"#dang-ky$"));
     await layout(organizer.page,"admin settings "+width,{touch:false});
 
+    // Unsaved typing survives saving a division and live updates from elsewhere.
+    const note=organizer.page.locator("#regNote"),max=box.locator('[data-field="maxTeams"]'),search=organizer.page.locator("#regSearch");
+    const redrawn=async action=>{
+      await organizer.page.locator("#regRequests").evaluate(el=>{el.dataset.before="1"});
+      await action();
+      await organizer.page.waitForFunction(()=>{const el=document.querySelector("#regRequests");return el&&!el.dataset.before});
+    };
+    const elsewhere=maxTeams=>api("/api/divisions/"+tour.division+"/registration-settings",{method:"PATCH",token:admin,body:{open:true,maxTeams}});
+    await note.fill("Ghi chú đang gõ dở");
+    await redrawn(()=>box.locator("[data-reg-save]").click());
+    assert.equal(await note.inputValue(),"Ghi chú đang gõ dở");
+    await max.fill("12");
+    await note.focus();await note.evaluate(el=>el.setSelectionRange(3,3));
+    await redrawn(()=>elsewhere(8));
+    await organizer.page.keyboard.type("X");
+    assert.equal(await note.inputValue(),"GhiX chú đang gõ dở");
+    assert.equal(await max.inputValue(),"12");
+    await search.fill("abc");
+    await redrawn(()=>elsewhere(8));
+    await organizer.page.keyboard.type("d");
+    assert.equal(await search.inputValue(),"abcd");
+    await search.fill("");
+    // Untouched fields still follow the server.
+    await max.fill("8");await redrawn(()=>box.locator("[data-reg-save]").click());
+    await redrawn(()=>elsewhere(9));
+    await organizer.page.waitForFunction(id=>document.querySelector('[data-reg-division="'+id+'"] [data-field="maxTeams"]').value==="9",tour.division);
+    assert.equal(await note.inputValue(),"GhiX chú đang gõ dở");
+    await note.fill("Nộp phí cho BTC thử");
+    await organizer.page.locator("[data-reg-note]").click();
+    await organizer.page.locator(".toast").filter({hasText:"Đã lưu ghi chú"}).first().waitFor();
+
     // Player: tournament page, form errors, lost connection, success.
     const player=await open(width),page=player.page;
     await tournamentReady(page,tour.id);
@@ -205,7 +236,7 @@ try{
   await api("/api/divisions/"+tour.division+"/registration-settings",{method:"PATCH",token:admin,body:{open:true}});
   const hostile=['"><script>alert(1)</script>'+stamp,'</script><img src=x onerror=alert(2)>'+stamp];
   const sent=await api("/api/public/divisions/"+tour.division+"/register",{method:"POST",body:{members:hostile.map(fullName=>({fullName})),
-    contactName:'<img src=x onerror=alert(3)>',contactPhone:"0900000777",clubName:'<img src=x onerror=alert(4)>'+stamp,note:'</textarea><script>alert(5)</script>',consent:true}});
+    contactName:'<img src=x onerror=alert(3)>',contactPhone:"0900084567",clubName:'<img src=x onerror=alert(4)>'+stamp,note:'</textarea><script>alert(5)</script>',consent:true}});
   const injected=page=>page.evaluate(()=>document.querySelectorAll('img[src="x"],img[onerror],script:not([src]):not([type])').length);
   const viewer=await open(390),reviewer=await open(1440,{token:admin});
   await viewer.page.goto(base+"/registration.html#"+sent.statusToken);
@@ -215,6 +246,12 @@ try{
   await goPayments(reviewer.page);
   const card=reviewer.page.locator(".reg-card").filter({hasText:hostile[0]});
   await card.waitFor();
+  // Part of a number may start with "84"; "+84…" still means the leading 0.
+  for(const [typed,count] of [["84567",1],["+84 900 084 567",1],["84900084",1],["0900 084",1],["84111",0]]){
+    await reviewer.page.locator("#regSearch").fill(typed);
+    assert.equal(await card.count(),count,"search "+typed);
+  }
+  await reviewer.page.locator("#regSearch").fill("");
   assert.equal(await injected(reviewer.page),0);
   await card.locator('[data-reg-act="approve"]').click();
   await reviewer.page.locator("#regConfirm").waitFor();

@@ -20,6 +20,7 @@
 .signup-alert { margin:8px 0; color:var(--danger); font-weight:700; }
 .signup-alert:empty { margin:0; }
 .signup-submit { width:100%; }
+.signup-actions { display:flex; flex-wrap:wrap; gap:10px; }
 .signup-notice { padding:10px 12px; border-radius:var(--r-sm); background:var(--pause-bg); color:var(--pause); }
 .signup-note { margin:12px 0; padding:12px; border:1px solid var(--line); border-radius:var(--r); }
 .signup-note p { margin:6px 0 0; white-space:pre-wrap; }
