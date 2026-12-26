@@ -30,7 +30,7 @@ function scoreLabel(m){return !m.sets?.length?'—':m.sets.map(s=>s.join('–'))
 function render(data){
   const p=data.profile,s=data.stats;
   const priorMetrics=previousPlayerMetrics;
-  document.title=p.fullName+' | Pickle Tour';
+  document.title=p.fullName+' | Pickleup.vn';
   $('#playerName').textContent=p.fullName;
   $('#playerMeta').textContent=[p.nickname?'"'+p.nickname+'"':null,p.clubName,p.clubCity].filter(Boolean).join(' • ')||'VĐV tự do';
   $('#playerRating').textContent=fmtRating(p.rating);$('#playerRating').dataset.motionKey='player:'+esc(p.id||id);
@@ -47,6 +47,6 @@ function render(data){
   if(priorMetrics)metrics.forEach((value,index)=>{if(value!==priorMetrics[index]){const el=index===0?$('#playerRating'):metricElements[index-1];window.PickleMotion?.count?.(el,priorMetrics[index],value);setTimeout(()=>{if(el?.isConnected)el.textContent=metricDisplays[index]},520)}});
   previousPlayerMetrics=metrics;animateNewPlayerCards();
 }
-async function load(){if(!id){$('#playerName').textContent='Thiếu mã VĐV';return}try{render(await PickleAPI.publicPlayer(id))}catch(e){$('#playerName').textContent='Không tìm thấy VĐV';$('#playerMeta').textContent='Hồ sơ không tồn tại hoặc đã ẩn.'}}
+async function load(){if(!id){$('#playerName').textContent='Thiếu mã VĐV';return}try{render(await PickleAPI.publicPlayer(id))}catch(e){$('#playerName').textContent='Không tìm thấy VĐV';document.querySelector('.player-hero [data-share]')?.setAttribute('hidden','');$('#playerMeta').textContent='Hồ sơ không tồn tại hoặc đã ẩn.'}}
 load();
 if(window.io){const socket=io();socket.on('public:state',()=>load().catch(()=>{}));}

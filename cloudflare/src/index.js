@@ -10,6 +10,8 @@ import {handleStaleOperations} from "./stale-operations.js";
 import {normalizeStreamUrl} from "../../shared/stream-url.js";
 import {CAMERA_PAGE_CSP} from "./camera-csp.js";
 import {handleRelayDraw} from "./relay-draw.js";
+import {withPageMeta} from "./page-meta.js";
+import {handleSeo} from "./seo.js";
 import {parseRelayOrder} from "../../shared/relay-draw.js";
 import {drawResetSnapshot,resetGroupDraw,guardedDivisionBatch,knockoutResetSnapshot,resetKnockout} from "./draw-reset.js";
 import {scheduleDivisionCourts} from "./court-scheduling.js";
@@ -1174,15 +1176,19 @@ export default {
         return Response.redirect(url.toString(),308);
       }
       if(url.pathname!=="/api"&&!url.pathname.startsWith("/api/")&&env.ASSETS){
-        if(url.pathname.endsWith(".html")){
-          const clean=new URL(request.url);
-          if(url.pathname==="/index.html")clean.pathname="/";
-          else if(url.pathname.endsWith("/index.html"))clean.pathname=url.pathname.slice(0,-10)||"/";
-          else clean.pathname=url.pathname.slice(0,-5);
-          const res=await env.ASSETS.fetch(new Request(clean.toString(),request));
-          if(res.status===200||res.status===304)return withCameraCsp(url,res);
-        }
-        return withCameraCsp(url,await env.ASSETS.fetch(request));
+        const seo=await handleSeo(request,env,url);
+        if(seo)return seo;
+        return withCameraCsp(url,await withPageMeta(request,env,url,async req=>{
+          if(url.pathname.endsWith(".html")){
+            const clean=new URL(req.url);
+            if(url.pathname==="/index.html")clean.pathname="/";
+            else if(url.pathname.endsWith("/index.html"))clean.pathname=url.pathname.slice(0,-10)||"/";
+            else clean.pathname=url.pathname.slice(0,-5);
+            const res=await env.ASSETS.fetch(new Request(clean.toString(),req));
+            if(res.status===200||res.status===304)return res;
+          }
+          return env.ASSETS.fetch(req);
+        }));
       }
       return await handleApi(request,env,ctx);
     }catch(e){

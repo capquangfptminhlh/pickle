@@ -45,7 +45,7 @@ function render(){
  $("#tourUnavailable")?.remove();
  document.querySelectorAll(".tournament-app-main>section,.tournament-tabs").forEach(x=>x.hidden=false);
  window.TournamentGallery?.loadPublic(t.id);
- document.title=t.name+" | Pickle Tour";
+ document.title=t.name+" | Pickleup.vn";
  $("#tourName").textContent=t.name;
  $("#tourMeta").textContent=[t.date,t.venue,t.format].filter(Boolean).join(" • ");
  const boardLink=$("#tourBoardLink");if(boardLink)boardLink.href="court-board.html?tournament="+encodeURIComponent(t.id);
