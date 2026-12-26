@@ -4,7 +4,8 @@ const val=x=>String(x??"");
 const time=m=>Date.parse(m.scheduledAt||m.scheduled_at||"");
 // Use the same live predicate for counters, filters, queue order and badges.
 // D1/legacy snapshots can expose court_state while browser data uses courtState.
-export const isLiveTimelineMatch=m=>m?.status==="live"||m?.courtState==="live"||m?.court_state==="live";
+export const isPausedTimelineMatch=m=>m?.status==="paused"||m?.courtState==="paused"||m?.court_state==="paused";
+export const isLiveTimelineMatch=m=>!isPausedTimelineMatch(m)&&(m?.status==="live"||m?.courtState==="live"||m?.court_state==="live");
 export function filterTimelineMatches(items,view="all"){
   if(view==="live")return items.filter(isLiveTimelineMatch);
   if(view==="pending")return items.filter(m=>!isLiveTimelineMatch(m));

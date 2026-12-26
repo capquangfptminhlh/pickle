@@ -2,17 +2,26 @@
   const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
   const setWins=(m,side)=>(m.sets||[]).filter(s=>side==="A"?s[0]>s[1]:s[1]>s[0]).length;
   const match=(m,team,{admin=false,divisionId=""}={})=>{
-    const ready=m.a&&m.b&&m.a!=="TBD"&&m.b!=="TBD";
+    const known_=id=>Boolean(id)&&id!=="TBD",ready=known_(m.a)&&known_(m.b);
     const series=seriesOf(m),slot=slotOf(m),motionBase='bracket:'+divisionId+':'+series+':'+slot;
     const special=m.resultReason?'<small class="bracket-reason">'+esc(m.resultReason.replaceAll("_"," "))+'</small>':"";
     const action=admin&&m.status!=="done"&&ready?'<button class="mini" data-score-match="'+esc(m.id)+'">Nhập điểm</button>':"";
-    const statusLabel=m.status==="live"?"LIVE":(m.status==="done"||m.status==="completed"?"KẾT THÚC":"SẮP ĐẤU");
-    const statusClass=m.status==="live"?"is-live":(m.status==="done"||m.status==="completed"?"is-done":"is-wait");
+    const paused=m.status==="paused"||(m.status==="live"&&m.courtState==="paused"),live=m.status==="live"&&!paused,finished=m.status==="done"||m.status==="completed";
+    // A bye is a closed match with a single team: nothing was played, so no score and no "finished".
+    const bye=finished&&known_(m.a)!==known_(m.b);
+    const statusLabel=live?"LIVE":paused?"TẠM DỪNG":bye?"SUẤT MIỄN":finished?"KẾT THÚC":"SẮP ĐẤU";
+    const statusClass=live?"is-live":paused?"is-paused":finished?"is-done":"is-wait";
+    // Running or paused: current game points (rolls on change via data-score-key). Finished: games won.
+    const score=(side,i)=>live||paused?'<b data-score-key="'+esc('bracket:'+m.id+':'+(m.sets||[]).length+':'+side)+'">'+esc(Number(m.current?.[i]||0))+'</b>':'<b>'+(m.status==="done"&&!bye?setWins(m,side):"")+'</b>';
+    const row=(id,side,i,key)=>'<div class="bracket-team bracket-team-slot '+(known_(id)&&m.winner===id?"win":"")+'" data-team-id="'+esc(known_(id)?id:"")+'" data-score-side data-motion-key="'+esc(motionBase+key)+'"><span>'+esc(bye&&!known_(id)?"Không có đối thủ":team(id))+'</span>'+score(side,i)+'</div>';
+    // The public state uses "—" for a missing time or court: drop that part instead of printing a dash.
+    const known=v=>{const t=String(v??"").trim();return /^[-–—:]*$/.test(t)?"":t},court=known(m.court);
+    const meta=[known(m.time),court&&(/^sân/i.test(court)?court:"Sân "+court)].filter(Boolean).join(" • ");
     const setScores=!m.resultReason&&["done","completed"].includes(m.status)&&(m.sets||[]).length?'<div class="bracket-set-scores muted">'+m.sets.map((s,i)=>'<small>Set '+(i+1)+': '+esc(s[0])+'–'+esc(s[1])+'</small>').join(' · ')+'</div>':"";
     return '<div class="bracket-match bracket-match-pro '+statusClass+'" data-bracket-match="'+esc(m.id)+'" data-bracket-slot="'+esc(slot)+'" data-division-id="'+esc(divisionId||m.divisionId||'')+'" data-motion-key="'+esc(motionBase+':match')+'" data-match-id="'+esc(m.id)+'" data-confirmed-winner="'+esc(['done','completed'].includes(m.status)?m.winner||'':'')+'">'+
-      '<div class="bracket-match-meta"><span>'+esc(m.time||"")+' • Sân '+esc(m.court||"—")+'</span><b>'+statusLabel+'</b></div>'+
-      '<div class="bracket-team bracket-team-slot '+(m.winner===m.a?"win":"")+'" data-team-id="'+esc(m.a||'')+'" data-motion-key="'+esc(motionBase+':team-a')+'"><span>'+esc(team(m.a))+'</span><b>'+(m.status==="done"?setWins(m,"A"):"")+'</b></div>'+
-      '<div class="bracket-team bracket-team-slot '+(m.winner===m.b?"win":"")+'" data-team-id="'+esc(m.b||'')+'" data-motion-key="'+esc(motionBase+':team-b')+'"><span>'+esc(team(m.b))+'</span><b>'+(m.status==="done"?setWins(m,"B"):"")+'</b></div>'+
+      '<div class="bracket-match-meta"><span>'+esc(meta)+'</span><b>'+statusLabel+'</b></div>'+
+      row(m.a,"A",0,':team-a')+
+      row(m.b,"B",1,':team-b')+
       setScores+special+action+'</div>';
   };
   const round=(title,matches,team,opts,idx=0)=>{

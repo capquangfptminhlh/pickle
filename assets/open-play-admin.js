@@ -243,7 +243,7 @@ async function loadGameDay(id){
   const card=item("article","","op-card");
   const title=item("h3","Vòng "+m.round+" · "+(m.physicalCourtName||"Sân mô phỏng "+m.court));
   const teams=item("p",m.teamA.map(x=>names.get(x)||x).join(" + ")+"  VS  "+m.teamB.map(x=>names.get(x)||x).join(" + "),"op-small");
-  const state=item("span",m.status==="completed"?"Đã kết thúc":m.status==="live"?"Đang đánh":"Chờ thi đấu","op-chip "+(m.status==="completed"?"is-registered":"is-open"));
+  const state=item("span",m.status==="completed"?"Đã kết thúc":m.status==="live"?"Đang đánh":"Chờ thi đấu","op-chip "+(m.status==="completed"?"is-registered":m.status==="live"?"is-live":"is-open"));
   const score=item("div","","op-form-grid"),fields=[];
   for(const [label,id,value] of [["Đội A","a",m.scoreA],["Đội B","b",m.scoreB]]){
    const wrap=document.createElement("div"),lab=item("label",label),input=document.createElement("input");

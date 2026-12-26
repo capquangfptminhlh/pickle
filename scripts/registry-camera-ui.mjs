@@ -138,19 +138,22 @@ try{
       await iframe.waitFor();
       assert.equal(await iframe.getAttribute("src"),"https://www.youtube-nocookie.com/embed/"+YT+"?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1");
       assert.match(await iframe.getAttribute("sandbox"),/allow-scripts/);
+      assert.equal(await s.page.locator("#matchCamera .camera-status").textContent(),"Nguồn: YouTube","the page cannot know whether YouTube is on air");
       assert.equal(await s.page.locator("#matchCamera video").count(),0);
       assert.deepEqual(s.errors,[]);await s.context.close();
 
       s=await open(browser,f,"/match.html?id=m2");
       await s.page.locator("#matchCamera iframe").waitFor();
       assert.equal(await s.page.locator("#matchCamera iframe").getAttribute("src"),"https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(FB)+"&show_text=false&autoplay=true&mute=true&width=1280");
+      assert.equal(await s.page.locator("#matchCamera .camera-status").textContent(),"Nguồn: Facebook");
       await s.context.close();
 
-      // Court without camera: no player at all.
+      // Court without camera: no player at all; redesign shows a compact "no camera" frame instead of hiding it.
       f.db.exec("UPDATE matches SET court_id='c3' WHERE id='m2'");
       s=await open(browser,f,"/match.html?id=m2");
       await s.page.locator("#matchCard").waitFor();
-      assert.equal(await s.page.locator("#matchCamera").isHidden(),true);
+      await s.page.locator("#matchCamera .camera-empty").waitFor();
+      assert.equal((await s.page.locator("#matchCamera .camera-empty").textContent()).trim(),"Sân này chưa có camera");
       assert.equal(await s.page.locator("#matchCamera iframe,#matchCamera video").count(),0);
       await s.context.close();
       f.db.exec("UPDATE matches SET court_id='c2' WHERE id='m2'");
@@ -186,6 +189,8 @@ try{
       assert.match(await dialogFrame.getAttribute("src"),/^https:\/\/www\.facebook\.com\/plugins\/video\.php\?href=/);
       await s.page.locator("dialog.camera-dialog [data-camera-close]").click();
       assert.equal(await s.page.locator("dialog.camera-dialog[open]").count(),0);
+      // The dialog "close" event is queued, so wait for the player to be torn down.
+      await s.page.locator("dialog.camera-dialog iframe").waitFor({state:"detached"});
       assert.equal(await s.page.locator("dialog.camera-dialog iframe").count(),0,"closing stops the stream");
       assert.deepEqual(s.errors,[]);await s.context.close();
 
@@ -207,6 +212,8 @@ try{
       await s.page.locator('[data-page="courts"]').click();
       const input=s.page.locator('[data-court-stream="c1"]'),hint=s.page.locator('[data-court-stream-hint="c1"]');
       await input.waitFor();
+      const status=s.page.locator('[data-court-stream-status="c1"]');
+      assert.equal((await status.textContent()).trim(),"Chưa kết nối");
       await input.fill("javascript:alert(1)");
       await hint.filter({hasText:"Chỉ nhận link https://"}).waitFor();
       assert.equal(await input.getAttribute("aria-invalid"),"true");
@@ -223,12 +230,32 @@ try{
       await s.page.locator(".toast").filter({hasText:"Đã lưu link camera cho Sân 1"}).last().waitFor();
       assert.equal(f.db.prepare("SELECT stream_url FROM courts WHERE id='c1'").get().stream_url,"https://www.youtube.com/watch?v="+YT);
       await s.page.locator('[data-court-stream="c1"]').evaluate(el=>el.value).then(v=>assert.equal(v,"https://www.youtube.com/watch?v="+YT));
+      // Honest status: YouTube can only be "connected", never "playing" (the page cannot know).
+      assert.equal((await status.textContent()).trim(),"Đã kết nối");
+      assert.equal(await s.page.locator('[data-court-stream-source="c1"]').textContent(),"YouTube");
+      assert.doesNotMatch(await s.page.locator('[data-court-card="c1"]').textContent(),/Đang phát|Tín hiệu tốt/);
       s.page.once("dialog",d=>d.accept());
       await s.page.locator('[data-court-stream-clear="c1"]').click();
       await s.page.locator(".toast").filter({hasText:"Đã gỡ camera"}).last().waitFor();
       assert.equal(f.db.prepare("SELECT stream_url FROM courts WHERE id='c1'").get().stream_url,null);
       assert.deepEqual(s.errors,[]);await s.context.close();
       console.log("PASS admin camera field",width);
+    }finally{f.db.close()}
+  }
+  // 4. Admin checks an HLS link with hls.js (Chromium has no native HLS): real stream "Đang phát", dead link "Không có tín hiệu".
+  {
+    const f=await fixture();
+    try{
+      await f.setStream("c1",HLS_URL);
+      await f.setStream("c2",HLS_HOST+"/live/offline/missing.txt.m3u8");
+      const s=await open(browser,f,"/admin.html",{width:1440,token:f.tokens.organizer});
+      await s.page.locator('[data-page="courts"]').click();
+      const status=id=>s.page.locator(`[data-court-stream-status="${id}"]`);
+      await status("c1").filter({hasText:"Đang phát"}).waitFor();
+      await status("c2").filter({hasText:"Không có tín hiệu"}).waitFor({timeout:30000});
+      assert.equal(await s.page.locator("video").count(),0,"the probe leaves no player behind");
+      assert.deepEqual(s.errors,[]);await s.context.close();
+      console.log("PASS admin HLS signal check");
     }finally{f.db.close()}
   }
 }finally{await browser.close();server.close();await rm(hlsDir,{recursive:true,force:true})}

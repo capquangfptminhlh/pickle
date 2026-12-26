@@ -13,96 +13,50 @@
   <title>Pickleup.vn — Cộng đồng & Giải đấu Pickleball</title>
   <meta name="description" content="Cộng đồng pickleball: giải đấu, live score, bảng xếp hạng, người chơi và hoạt động thể thao trong một ứng dụng.">
   <script src="assets/theme.js?v=1"></script>
-  <link rel="stylesheet" href="assets/styles.css?v=3">
-  <link rel="stylesheet" href="assets/public.css?v=39">
-  <link rel="stylesheet" href="assets/pickleup-ui.css?v=8">
-  <link rel="stylesheet" href="assets/site-sport.css?v=10">
-  <link rel="stylesheet" href="assets/site-light.css?v=1">
-  <link rel="stylesheet" href="assets/theme.css?v=2">
-<link rel="stylesheet" href="assets/public-refresh.css?v=2">
 <link rel="preload" href="assets/fonts/barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/typography.css?v=1">
-  <link rel="stylesheet" href="assets/competition-studio.css?v=1">
+<link rel="stylesheet" href="assets/typography.css?v=2">
+<link rel="stylesheet" href="assets/design-system.css?v=16">
+  <link rel="stylesheet" href="assets/draw-reveal.css?v=2">
+  <link rel="stylesheet" href="assets/site.css?v=7">
   <link rel="stylesheet" href="assets/motion-system.css?v=2">
-  <link rel="stylesheet" href="assets/arena-home-2026.css?v=1">
   <script src="assets/vendor/gsap-3.15.0.min.js"></script>
   <script src="assets/motion-system.js?v=2"></script>
-  <script src="assets/bracket-motion.js?v=2"></script>
-  <link rel="stylesheet" href="assets/arena-suite-2026.css?v=1">
+  <script src="assets/bracket-motion.js?v=3"></script>
 </head>
-<body class="public-body site-sport public-refresh arena-home-2026 arena-360 arena-public">
+<body class="public-body site-sport">
 <a class="site-skip-link" href="#site-main">Đến nội dung chính</a>
   <header class="public-header">
     <div class="public-container public-nav">
-      <a class="public-brand" href="/" aria-label="Pickleup.vn"><img class="brand-logo" src="assets/pickleup-logo-sport-v3.svg" alt="Pickleup.vn"></a>
+      <a class="public-brand" href="/" aria-label="Pickleup.vn"><b>Pickleup.vn</b></a>
       <nav aria-label="Điều hướng chính"><a href="/open-play-discover.html">Open Play</a><a href="#tournaments">Giải đấu</a><a href="#live">Trực tiếp</a><a href="/ranking.html">BXH</a><a href="/submit-tournament.html">Đăng giải</a></nav>
       <a class="btn primary" href="#tournaments">Khám phá giải</a><a class="public-login" href="/login">Đăng nhập</a>
     </div>
   </header>
 
+  <div id="scoreTicker" class="ds-ticker" aria-hidden="true" hidden></div>
+
   <main id="site-main" tabindex="-1">
-    <section class="desktop-app-hub" aria-label="Tổng quan Pickleup.vn">
-      <div class="public-container">
-        <div class="desktop-commandbar">
-          <div class="desktop-command-title"><span class="desktop-online-dot"></span><b>PICKLEUP ARENA</b><span>Điểm hẹn của người chơi pickleball</span></div>
-          <div class="desktop-command-actions">
-            <a href="/open-play-discover.html">Buổi chơi</a><a href="#tournaments">Giải đấu</a><a href="#live">Live Score</a><a href="/ranking.html">Bảng xếp hạng</a><a class="desktop-submit" href="/submit-tournament.html">＋ Tổ chức giải</a>
+    <section class="home-hub" aria-label="Tổng quan Pickleup.vn">
+      <div class="public-container home-bento">
+        <article class="home-hero">
+          <span class="eyebrow">PICKLEUP • YOUR GAME STARTS HERE</span>
+          <h1>Ra sân hôm nay.<br><em>Chơi hết mình.</em></h1>
+          <p>Tìm buổi chơi, đăng ký giải và theo dõi từng điểm số. Một ứng dụng cho cộng đồng và người tổ chức pickleball.</p>
+          <div class="home-actions"><a class="btn accent" href="/open-play-discover.html">Tìm Open Play →</a><a class="btn" href="#tournaments">Khám phá giải</a><a class="btn" href="#live">Xem Live Score</a></div>
+          <a id="mobileNextUp" class="home-next" hidden></a>
+        </article>
+        <aside class="home-today">
+          <div class="home-today-head"><div><span class="eyebrow">Hôm nay</span><h2>Nhịp sân</h2></div><span class="badge live" id="desktopLiveBadge" hidden>LIVE</span></div>
+          <div class="home-stats">
+            <a href="#live"><strong id="desktopLiveCount">0</strong>Trận đang đá</a>
+            <a href="#tournaments"><strong id="desktopTournamentCount">0</strong>Giải đấu</a>
+            <a href="#top-players"><strong id="desktopPlayerCount">0</strong>Người chơi</a>
+            <a href="#news"><strong id="desktopPostCount">0</strong>Bài viết</a>
           </div>
-        </div>
-        <div class="desktop-bento">
-          <article class="desktop-hero-card">
-            <div class="desktop-hero-copy">
-              <span class="desktop-kicker">PICKLEUP • YOUR GAME STARTS HERE</span>
-              <h1>Ra sân hôm nay.<br><em>Chơi hết mình.</em></h1>
-              <p>Tìm buổi chơi, đăng ký giải và theo dõi từng điểm số. Một ứng dụng cho cộng đồng và người tổ chức pickleball.</p>
-              <div class="desktop-hero-actions"><a href="/open-play-discover.html">Tìm Open Play →</a><a href="#tournaments">Khám phá giải</a><a href="#live">Xem Live Score</a></div>
-              <div class="arena-hero-foot"><span>Check-in nhanh</span><span>Ghép cặp nhiều vòng</span><span>Tỷ số trực tiếp</span></div>
-            </div>
-          </article>
-          <aside class="desktop-today-card">
-            <div class="desktop-today-head"><div><small>PICKLEUP INSIGHTS</small><h2>Nhịp sân hôm nay</h2></div><span class="desktop-live-badge" id="desktopLiveBadge" hidden><i></i> LIVE</span></div>
-            <div class="desktop-stat-grid">
-              <a href="#live"><span>Đang live</span><strong id="desktopLiveCount">0</strong><small>trận</small></a>
-              <a href="#tournaments"><span>Giải đấu</span><strong id="desktopTournamentCount">0</strong><small>giải</small></a>
-              <a href="#top-players"><span>Người chơi</span><strong id="desktopPlayerCount">0</strong><small>hồ sơ</small></a>
-              <a href="#news"><span>Bài viết</span><strong id="desktopPostCount">0</strong><small>cập nhật</small></a>
-            </div>
-            <a class="desktop-featured-row" href="#tournaments"><span><small>GIẢI NỔI BẬT</small><strong id="desktopFeaturedName">Chưa có giải đang mở</strong></span><b>›</b></a>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <section class="mobile-app-dashboard">
-      <div class="public-container">
-        <div class="mobile-app-status-card">
-          <div>
-            <span class="eyebrow">PICKLEUP.VN</span>
-            <h2>Ra sân. Thi đấu.</h2>
-            <p><span class="status-dot"></span><strong id="mobileLiveCount">0</strong> trận đang live</p>
-            <a id="mobileNextUp" class="mobile-next-up" hidden></a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="public-hero">
-      <div class="public-container public-hero-grid">
-        <div>
-          <span class="eyebrow">MATCHDAY • LIVE CENTER</span>
-          <h1>Không bỏ lỡ<br><em>một điểm số.</em></h1>
-          <p>Theo dõi diễn biến trên sân, lịch thi đấu và kết quả ngay khi trọng tài cập nhật.</p>
-          <div class="hero-actions"><a class="btn primary" href="/court-timeline.html">Bảng sân trực tiếp</a><a class="btn secondary" href="#live">Tất cả trận đấu</a></div>
-        </div>
-        <div class="hero-media-stage">
-          <div class="hero-pickle-visual" aria-hidden="true"><span class="hero-ball"></span><span class="hero-paddle">P</span><span class="hero-court-line"></span></div>
-          <div class="hero-media-glow"></div>
-          <div class="hero-live-card">
-            <div class="hero-live-top"><span><i></i> LIVE CENTER</span><small id="liveCount">0 trận</small></div>
-            <div id="heroLive"></div>
-          </div>
-          <div class="hero-float-stat"><span>LIVE DATA</span><strong>REAL-TIME</strong><small>Score • Court • Bracket</small></div>
-        </div>
+          <a class="home-featured" href="#tournaments"><span><small>GIẢI NỔI BẬT</small><b id="desktopFeaturedName">Chưa có giải đang mở</b></span><b aria-hidden="true">›</b></a>
+          <div class="home-livenow"><small>Đang trên sân • <span id="liveCount">0 trận</span></small><div id="heroLive" class="home-livenow"></div></div>
+          <a class="text-link" href="/court-timeline.html">Bảng sân trực tiếp →</a>
+        </aside>
       </div>
     </section>
 
@@ -121,7 +75,7 @@
     </section>
     <section id="tournaments" class="public-section">
       <div class="public-container">
-        <div class="section-title"><div><span class="eyebrow">LỊCH GIẢI</span><h2>Giải đấu</h2><button id="eventMobileFilter" type="button" class="cs-mobile-filter" aria-controls="eventDiscovery" aria-expanded="false">☷ Tìm &amp; lọc</button></div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><p style="margin:0">Đang diễn ra, sắp mở và đã kết thúc.</p><a href="/submit-tournament.html" class="btn primary mini" style="text-decoration:none">+ Đăng giải đấu</a></div></div>
+        <div class="section-title"><div><span class="eyebrow">LỊCH GIẢI</span><h2>Giải đấu</h2><button id="eventMobileFilter" type="button" class="cs-mobile-filter" aria-controls="eventDiscovery" aria-expanded="false">☷ Tìm &amp; lọc</button></div><div class="section-actions"><p>Đang diễn ra, sắp mở và đã kết thúc.</p><a href="/submit-tournament.html" class="btn mini">+ Đăng giải đấu</a></div></div>
         <div id="eventDiscovery" class="cs-discovery" role="search" aria-label="Tìm giải đấu">
           <div class="cs-discovery-heading"><strong>Khám phá giải đấu</strong><span id="eventResultCount" role="status" aria-live="polite">Đang tải giải đấu…</span></div>
           <div class="cs-discovery-controls">
@@ -187,11 +141,12 @@
   
   <script src="/socket.io/socket.io.js"></script>
   <script src="assets/api.js?v=57"></script>
-  <script src="assets/bracket-ui.js?v=38"></script>
+  <script src="assets/bracket-ui.js?v=40"></script>
   <script src="assets/draw-reveal.js?v=1"></script>
-  <script src="assets/public.js?v=55"></script>
+  <script src="assets/score-ticker.js?v=1"></script>
+  <script src="assets/public.js?v=57"></script>
   <script defer src="assets/tournament-discovery.js?v=1"></script>
   <script src="/assets/pwa.js"></script>
-  <script src="assets/ui-motion.js?v=36"></script>
+  <script src="assets/ui-motion.js?v=40"></script>
 </body>
 </html>

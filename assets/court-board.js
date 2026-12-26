@@ -16,7 +16,7 @@
   const stage=m=>(m?.bracketSlot?"Serie "+(m.bracketSeries==="B"||String(m.bracketSlot).startsWith("B-")?"B":"A")+" · ":"")+(m?.stage||"Trận đấu");
   const division=m=>state.divisions.find(d=>d.id===m.divisionId);
   const queueRank=m=>m.status==="live"?0:m.courtState==="warming_up"?1:m.courtState==="on_deck"?2:m.courtState==="called"?3:m.status==="wait"?4:5;
-  const qMeta=s=>({live:["ĐANG ĐẤU","live"],warming_up:["KHỞI ĐỘNG","warming_up"],on_deck:["ON DECK","on_deck"],called:["ĐANG GỌI VĐV","called"],scheduled:["CHỜ","scheduled"],done:["HOÀN TẤT","done"],paused:["TẠM DỪNG","scheduled"]}[s]||["CHỜ","scheduled"]);
+  const qMeta=s=>({live:["ĐANG ĐẤU","live"],warming_up:["KHỞI ĐỘNG","warming_up"],on_deck:["ON DECK","on_deck"],called:["ĐANG GỌI VĐV","called"],scheduled:["CHỜ","scheduled"],done:["HOÀN TẤT","done"],paused:["TẠM DỪNG","paused"]}[s]||["CHỜ","scheduled"]);
   const matchLineup=(m,id)=>window.PickleTeamLineup?.match(id,division(m),Number(m.current?.[0]||0),Number(m.current?.[1]||0),state,m);
   const matchTeam=(m,id)=>m.winner||["done","completed","walkover","cancelled"].includes(m.status)?team(id):(matchLineup(m,id)?.label||team(id));
   const matchRoster=(m,id)=>{const lineup=matchLineup(m,id);return lineup?.relay&&lineup.text?'<small class="tv-team-roster">Đội: '+esc(lineup.text)+'</small>':''};
@@ -63,17 +63,24 @@
   }
 
   // Per-court camera toggle; court-camera.js owns the docked player so score re-renders never restart it.
-  const cameraButton=c=>c.streamUrl?'<button class="tv-camera" type="button" data-camera-toggle="'+esc(c.id)+'" data-camera-url="'+esc(c.streamUrl)+'" data-camera-title="'+esc(c.name)+'" aria-pressed="false">📹 Camera</button>':'';
+  // Score board shown over the camera: only while the court's match is running or paused.
+  const cameraBoard=(c,m)=>m&&["live","paused"].includes(m.status)?' data-camera-board="'+esc(JSON.stringify({id:m.id,live:m.status==="live"&&m.courtState!=="paused",court:c.name,a:matchTeam(m,m.a),b:matchTeam(m,m.b),pa:Number(m.current?.[0]||0),pb:Number(m.current?.[1]||0),sets:m.sets||[]}))+'"':'';
+  const cameraButton=(c,m)=>c.streamUrl?'<button class="tv-camera" type="button"'+cameraBoard(c,m)+' data-camera-key="'+esc(c.id)+'" data-camera-toggle="'+esc(c.id)+'" data-camera-url="'+esc(c.streamUrl)+'" data-camera-title="'+esc(c.name)+'" aria-pressed="false">📹 Camera</button>':'';
   function card(c){
     const m=activeForCourt(c.id),next=nextForCourt(c.id,m);
-    if(!m)return '<article data-motion-key="court:'+esc(c.id)+'" class="tv-court"><header class="tv-court-head"><div><span>SÂN</span><h2>'+esc(c.name)+'</h2></div><div class="tv-head-actions"><b class="tv-state">TRỐNG</b>'+cameraButton(c)+'</div></header><div class="tv-match"><div class="tv-team"><small>TRẠNG THÁI</small><strong>Sẵn sàng nhận trận</strong></div><div class="tv-vs">🏟</div><div class="tv-team right"><small>TIẾP THEO</small><strong>'+esc(next?team(next.a)+" vs "+team(next.b):"Chưa xếp")+'</strong></div></div><footer class="tv-court-foot"><span>Pickleup.vn</span><b>COURT READY</b><span></span></footer></article>';
-    const q=m.status==="live"?"live":m.status==="done"?"done":m.courtState||"scheduled",meta=qMeta(q),isLive=m.status==="live";
+    if(!m)return '<article data-motion-key="court:'+esc(c.id)+'" class="tv-court"><header class="tv-court-head"><div><span>SÂN</span><h2>'+esc(c.name)+'</h2></div><div class="tv-head-actions"><b class="tv-state">TRỐNG</b>'+cameraButton(c,null)+'</div></header><div class="tv-match"><div class="tv-team"><small>TRẠNG THÁI</small><strong>Sẵn sàng nhận trận</strong></div><div class="tv-vs">🏟</div><div class="tv-team right"><small>TIẾP THEO</small><strong>'+esc(next?team(next.a)+" vs "+team(next.b):"Chưa xếp")+'</strong></div></div><footer class="tv-court-foot"><span>Pickleup.vn</span><b>COURT READY</b><span></span></footer></article>';
+    const q=m.status==="live"?"live":m.status==="paused"?"paused":m.status==="done"?"done":m.courtState||"scheduled",meta=qMeta(q),isLive=m.status==="live";
     const d=division(m),serve=m.servingSide||"A",server=Number(m.serverNumber||2),mode=d?.scoringMode||"side_out";
-    const score=isLive?'<div class="tv-score"><b>'+Number(m.current?.[0]||0)+'</b><i>:</i><b>'+Number(m.current?.[1]||0)+'</b></div>':'<div class="tv-vs">VS</div>';
+    const isPaused=m.status==="paused",isDone=["done","completed"].includes(m.status);
+    const won=side=>(m.sets||[]).filter(x=>side===0?x[0]>x[1]:x[1]>x[0]).length;
+    const pts=side=>isDone?won(side):Number(m.current?.[side]||0);
+    const showScore=isLive||isPaused||isDone,lead=pts(0)===pts(1)?-1:pts(0)>pts(1)?0:1;
+    const scoreSide=side=>'<span class="tv-score-side'+(lead===side?" is-lead":"")+'" data-score-side><b class="tv-pt" data-score-key="'+esc(m.id)+':'+side+'">'+pts(side)+'</b></span>';
+    const score=showScore?'<div class="tv-score" data-score-for="'+esc(m.id)+'">'+scoreSide(0)+'<i>:</i>'+scoreSide(1)+'</div>':'<div class="tv-vs">VS</div>';
     const serveText=isLive?'<span class="serve-dot"></span>'+(serve==="A"?matchTeam(m,m.a):matchTeam(m,m.b))+(mode==="side_out"?" · S"+server:""):'';
     const qr=isTournamentPublic()?'<button class="tv-qr" type="button" data-match-qr="'+esc(m.id)+'">▦ QR</button>':'';
     return '<article data-motion-key="match:'+esc(m.id)+'" class="tv-court '+(isLive?"live":"")+'">'+
-      '<header class="tv-court-head"><div><span>SÂN</span><h2>'+esc(c.name)+'</h2></div><div class="tv-head-actions"><b class="tv-state '+meta[1]+'">'+meta[0]+'</b>'+qr+cameraButton(c)+'</div></header>'+
+      '<header class="tv-court-head"><div><span>SÂN</span><h2>'+esc(c.name)+'</h2></div><div class="tv-head-actions"><b class="tv-state '+meta[1]+'">'+meta[0]+'</b>'+qr+cameraButton(c,m)+'</div></header>'+
       '<div class="tv-match"><div class="tv-team"><small>ĐỘI A</small><strong>'+esc(matchTeam(m,m.a))+'</strong>'+matchRoster(m,m.a)+'</div>'+score+'<div class="tv-team right"><small>ĐỘI B</small><strong>'+esc(matchTeam(m,m.b))+'</strong>'+matchRoster(m,m.b)+'</div></div>'+
       '<footer class="tv-court-foot"><span>'+esc(stage(m))+'</span><b>'+serveText+'</b><span class="tv-next">'+(next?"Tiếp: "+esc(matchTeam(next,next.a))+" vs "+esc(matchTeam(next,next.b)):"")+'</span></footer></article>';
   }

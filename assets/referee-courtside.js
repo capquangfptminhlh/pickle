@@ -16,7 +16,8 @@
   const stage=m=>(m?.bracketSlot?"Serie "+(m.bracketSeries==="B"||String(m.bracketSlot).startsWith("B-")?"B":"A")+" · ":"")+(m?.stage||"Trận đấu");
   const division=m=>state.divisions.find(d=>d.id===m?.divisionId);
   const court=m=>state.courts.find(c=>c.id===m?.courtId)?.name||(m?.court&&m.court!=="—"?"Sân "+m.court:"Chưa gán sân");
-  const queueMeta=s=>({scheduled:["CHỜ","scheduled"],called:["ĐANG GỌI","called"],on_deck:["ON DECK","on_deck"],warming_up:["KHỞI ĐỘNG","warming_up"],live:["ĐANG ĐẤU","live"],done:["HOÀN TẤT","done"]}[s]||["CHỜ","scheduled"]);
+  const queueMeta=s=>({scheduled:["CHỜ","scheduled"],called:["ĐANG GỌI","called"],on_deck:["ON DECK","on_deck"],warming_up:["KHỞI ĐỘNG","warming_up"],live:["ĐANG ĐẤU","live"],done:["HOÀN TẤT","done"],paused:["TẠM DỪNG","paused"]}[s]||["CHỜ","scheduled"]);
+  const queueKey=m=>m.status==="done"?"done":m.status==="paused"||m.courtState==="paused"?"paused":m.status==="live"?"live":m.courtState||"scheduled";
   const queueRank=m=>m.status==="live"?0:m.courtState==="warming_up"?1:m.courtState==="on_deck"?2:m.courtState==="called"?3:m.status==="wait"?4:5;
   const toast=msg=>{const el=$("#refToast");el.textContent=msg;el.hidden=false;window.PickleMotion?.entrance(el,{key:"referee-toast",y:8,duration:.18,stagger:0});clearTimeout(el._timer);el._timer=setTimeout(()=>el.hidden=true,2600)};
   const roleLabel=r=>({super_admin:"Super Admin",organizer:"Chủ giải",referee:"Trọng tài"}[r]||r);
@@ -41,10 +42,10 @@
   }
 
   function card(m){
-    const q=m.status==="live"?"live":m.status==="done"?"done":m.courtState||"scheduled",meta=queueMeta(q);
+    const q=queueKey(m),meta=queueMeta(q);
     const d=division(m),sets=(m.sets||[]).map(s=>s.join("-")).join(" · ");
     const next={scheduled:["called","📣 Gọi VĐV"],called:["on_deck","⏭ On deck"],on_deck:["warming_up","🔥 Khởi động"]}[q];
-    return '<article class="picker-card '+(m.status==="live"?"live":"")+'" data-open="'+esc(m.id)+'">'+
+    return '<article class="picker-card '+(q==="live"?"live":"")+'" data-open="'+esc(m.id)+'">'+
       '<div class="picker-top"><span>'+esc(court(m))+' · '+esc(stage(m))+'</span><b class="queue-badge '+meta[1]+'">'+meta[0]+'</b></div>'+
       '<div class="picker-vs">'+pickerSide(m.a)+'<i>VS</i>'+pickerSide(m.b)+'</div>'+
       '<div class="picker-actions">'+(sets?'<span>Kết quả: '+esc(sets)+'</span>':'<span>'+esc(m.time||"Chưa chốt giờ")+'</span>')+
@@ -78,7 +79,7 @@
     const winsA=(m.sets||[]).filter(s=>Number(s[0])>Number(s[1])).length,winsB=(m.sets||[]).filter(s=>Number(s[1])>Number(s[0])).length,need=Math.ceil(Number(rule.bestOf||1)/2);
     const matchWon=setWon&&(a>b?winsA+1:winsB+1)>=need;
     const isDoubles=["doubles","mixed_doubles","team"].includes(d?.eventType),mode=d?.scoringMode||"side_out",serve=m.servingSide||"A",server=Number(m.serverNumber||(isDoubles?2:1));
-    const q=m.status==="live"?"live":m.status==="done"?"done":m.courtState||"scheduled",qm=queueMeta(q);
+    const q=queueKey(m),qm=queueMeta(q);
 
     $("#courtLabel").textContent=court(m);
     $("#stageLabel").textContent=stage(m);
@@ -92,7 +93,8 @@
     const specialResult=Boolean(m.winner&&m.resultReason);
     const finalScore=m.winner&&!specialResult&&(m.sets||[]).length?m.sets[m.sets.length-1]:null;
     $("#refScoreA").textContent=specialResult?"—":finalScore?finalScore[0]:a;$("#refScoreB").textContent=specialResult?"—":finalScore?finalScore[1]:b;
-    for(const side of ["A","B"]){const score=$("#refScore"+side);score.dataset.digits=Math.min(5,score.textContent.length)}
+    for(const side of ["A","B"]){const score=$("#refScore"+side);score.dataset.digits=Math.min(5,score.textContent.length);score.dataset.scoreKey="ref:"+m.id+":"+(m.sets||[]).length+":"+side}
+    window.PickleScoreMotion?.sync($("#scoreSurface"));
     $("#refRules").innerHTML=d?[
       ["Điểm thắng","Chạm "+target],["Số set",rule.bestOf===1?"1 set":`Best of ${rule.bestOf}`],
       ["Cách biệt",winByTwo?"Cách 2":"Không cách 2"],
@@ -158,12 +160,12 @@
       const reversing=$("#scoreSurface").dataset.motionDirection==="reverse";
       if(next.sets>previous.sets&&!reversing&&!next.winner){
         const last=m.sets[m.sets.length-1];
-        window.PickleMotion?.setWin($("#setHistory"),Number(last[0])>Number(last[1])?"#bcff37":"#4dd0ff");
+        window.PickleMotion?.setWin($("#setHistory"),Number(last[0])>Number(last[1])?"#C8F135":"#0B7A3F");
       }
       if(previous.serve!==serve||previous.server!==server){
-        window.PickleMotion?.serviceChange(document.querySelector(`[data-service-player="${serve}"][data-server-number="${server}"]`),$("#serveBanner"),serve==="A"?"#bcff37":"#4dd0ff");
+        window.PickleMotion?.serviceChange(document.querySelector(`[data-service-player="${serve}"][data-server-number="${server}"]`),$("#serveBanner"),serve==="A"?"#C8F135":"#0B7A3F");
       }
-      if(!previous.winner&&next.winner&&!reversing)window.PickleMotion?.matchWin(hint,next.winner===m.a?"#bcff37":"#4dd0ff");
+      if(!previous.winner&&next.winner&&!reversing)window.PickleMotion?.matchWin(hint,next.winner===m.a?"#C8F135":"#0B7A3F");
       if(previous.a!==a||previous.b!==b||previous.sets!==next.sets||previous.winner!==next.winner||previous.serve!==serve||previous.server!==server){
         $("#refAnnouncement").textContent=m.winner?hint.textContent:"Điểm đội A "+a+", đội B "+b+". "+$("#serveBanner").textContent;
       }
@@ -176,7 +178,6 @@
     const url=new URL(location.href);url.searchParams.set("match",id);history.replaceState(null,"",url);
     $("#refSummary").hidden=true;$("#matchPicker").hidden=true;$("#scoreSurface").hidden=false;
     renderScore();scrollTo({top:0,behavior:"instant"});
-    window.PickleMotion?.entrance($(".ref-score-grid"),{duration:.26});
   }
   function showPicker(){
     window.PickleTimeoutClock?.detach($("#refTimeoutClock"));

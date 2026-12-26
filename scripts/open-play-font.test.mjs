@@ -4,28 +4,16 @@ import {readFile} from "node:fs/promises";
 const root=new URL("../",import.meta.url);
 const load=p=>readFile(new URL(p,root),"utf8");
 
-test("Open Play uses Vietnamese-capable sport-display and clean UI font stacks",async()=>{
- const [css,admin,discover,simulator]=await Promise.all([
-  load("assets/open-play-ui.css"),
-  load("open-play-admin.html"),
-  load("open-play-discover.html"),
-  load("open-play.html")
- ]);
- assert.match(css,/family=Barlow\+Condensed/);
- assert.match(css,/family=Plus\+Jakarta\+Sans/);
- assert.match(css,/display=swap/);
- assert.match(css,/--op-font-body:"Plus Jakarta Sans"/);
- assert.match(css,/--op-font-display:"Barlow Condensed"/);
- assert.match(css,/\.op-hero h1\{font-family:var\(--op-font-display\)/);
- assert.match(css,/body,button,input,select,textarea\{font-family:var\(--op-font-body\)/);
- assert.match(css,/@media\(max-width:600px\)/);
- assert.match(css,/@media\(max-width:420px\)/);
- for(const page of [admin,discover]){
-  assert.match(page,/assets\/open-play-ui\.css/);
-  assert.match(page,/rel="preconnect" href="https:\/\/fonts\.googleapis\.com"/);
- }
- assert.match(simulator,/family=Barlow\+Condensed/);
- assert.match(simulator,/family=Plus\+Jakarta\+Sans/);
- assert.match(simulator,/font-family:'Barlow Condensed'/);
- assert.doesNotMatch(css,/@font-face\s*\{[^}]*data:/);
+test("Open Play uses the shared self-hosted Barlow fonts, no remote font CDN",async()=>{
+ const pages=["open-play.html","open-play-admin.html","open-play-discover.html","open-play-referee.html"];
+ const [css,typography,...html]=await Promise.all(["assets/open-play-ui.css","assets/typography.css",...pages].map(load));
+ assert.doesNotMatch(css,/fonts\.googleapis|@import|@font-face/);
+ assert.match(css,/font:500 16px\/1\.5 var\(--body\)/);
+ assert.match(css,/font-family:var\(--display\)/);
+ assert.match(typography,/barlow-condensed-800-italic-vietnamese\.woff2/);
+ html.forEach((page,i)=>{
+  assert.doesNotMatch(page,/fonts\.(googleapis|gstatic)/,pages[i]);
+  for(const sheet of ["typography","design-system","open-play-ui"])
+   assert.match(page,new RegExp("assets/"+sheet+"\\.css\\?v=\\d+"),pages[i]+" missing "+sheet);
+ });
 });

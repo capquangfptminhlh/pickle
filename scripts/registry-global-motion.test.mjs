@@ -5,7 +5,7 @@ import {chromium} from "playwright";
 
 const [css,appCss,vendor,core,js]=await Promise.all([
   readFile(new URL("../assets/motion-system.css",import.meta.url),"utf8"),
-  readFile(new URL("../assets/styles.css",import.meta.url),"utf8"),
+  readFile(new URL("../assets/admin.css",import.meta.url),"utf8"),
   readFile(new URL("../assets/vendor/gsap-3.15.0.min.js",import.meta.url),"utf8"),
   readFile(new URL("../assets/motion-system.js",import.meta.url),"utf8"),
   readFile(new URL("../assets/ui-motion.js",import.meta.url),"utf8")

@@ -7,19 +7,19 @@
 .match-camera{margin:0 0 14px}
 .match-camera[hidden]{display:none!important}
 
-.court-camera-btn,.tv-camera,.camera-close{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border-radius:999px;border:1px solid var(--pu-line,rgba(127,127,127,.45));background:var(--pu-surface,rgba(127,127,127,.12));color:inherit;font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
-.court-camera-btn:hover,.tv-camera:hover,.camera-close:hover{border-color:var(--pu-lime,#d9ff63)}
-.tv-camera[aria-pressed="true"]{background:var(--pu-lime,#d9ff63);color:#0f172a;border-color:transparent}
+.court-camera-btn,.tv-camera,.camera-close{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:inherit;font:italic 800 16px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;cursor:pointer;white-space:nowrap}
+.court-camera-btn:hover,.tv-camera:hover,.camera-close:hover{border-color:var(--lime)}
+.tv-camera[aria-pressed="true"]{background:var(--lime);color:var(--lime-ink);border-color:transparent}
 .court-board-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 
-.camera-dialog{width:min(960px,calc(100vw - 24px));max-width:none;padding:14px;border:1px solid var(--pu-line,rgba(127,127,127,.4));border-radius:18px;background:var(--pu-bg,#0b0f0d);color:var(--pu-ink,#f8fafc)}
+.camera-dialog{width:min(960px,calc(100vw - 24px));max-width:none;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink)}
 .camera-dialog::backdrop{background:rgba(0,0,0,.7)}
 .camera-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .camera-dialog-head h2{margin:0;font-size:18px}
 
 .camera-dock{position:fixed;right:12px;bottom:12px;z-index:60;display:grid;gap:10px;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
 .camera-dock[hidden]{display:none}
-.camera-dock-item{padding:10px;border-radius:16px;background:var(--pu-bg,#0b0f0d);color:var(--pu-ink,#f8fafc);border:1px solid var(--pu-line,rgba(127,127,127,.4));box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.camera-dock-item{padding:10px;border-radius:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.45)}
 .camera-dock-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 
 /* Admin "Sân thi đấu" camera field. */
@@ -28,8 +28,26 @@
 .court-stream-row{display:flex;gap:8px;flex-wrap:wrap}
 .court-stream-row .mini{min-height:44px}
 .court-stream-hint{font-size:13px;margin:0}
-.court-stream-hint.is-error{color:#f87171}
-.court-stream-hint.is-ok{color:#4ade80}
-html[data-theme="light"] .court-stream-hint.is-error{color:#b91c1c}
-html[data-theme="light"] .court-stream-hint.is-ok{color:#166534}
+.court-stream-hint.is-error{color:var(--danger)}
+.court-stream-hint.is-ok{color:var(--green)}
 .court-stream-preview{margin-top:8px}
+
+/* Score overlay on the camera frame (bottom-left board, top-left LIVE + court tag).
+   pointer-events:none so video controls stay usable; only the fullscreen button takes clicks. */
+.camera-overlay{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:10px;font-family:var(--display,"Barlow Condensed",sans-serif)}
+.cam-tag{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cam-live,.cam-court{font:italic 800 13px/1 var(--display,"Barlow Condensed",sans-serif);text-transform:uppercase;letter-spacing:.06em;padding:5px 9px;border-radius:6px}
+.cam-live{background:var(--live,#D93226);color:#fff}
+.cam-court{background:rgba(0,0,0,.62);color:#fff}
+.cam-score{align-self:flex-start;min-width:min(240px,70%);max-width:100%;background:rgba(10,20,14,.82);color:#fff;border-radius:10px;overflow:hidden;margin-bottom:34px}
+.cam-score-row{position:relative;display:flex;align-items:center;gap:8px;padding:4px 10px}
+.cam-score-row+.cam-score-row{border-top:1px solid rgba(255,255,255,.16)}
+.cam-score-row.is-lead{background:rgba(200,241,53,.2)}
+.cam-score-name{flex:1;min-width:0;font:italic 800 16px/1.1 var(--display,"Barlow Condensed",sans-serif);text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cam-score-set{font:700 14px/1 var(--display,"Barlow Condensed",sans-serif);font-variant-numeric:tabular-nums;opacity:.7}
+.cam-score-pt{font:italic 800 26px/1 var(--display,"Barlow Condensed",sans-serif);font-variant-numeric:tabular-nums lining-nums;min-width:1.4ch;text-align:right;background:var(--lime,#C8F135);color:#0E1A12;border-radius:6px;padding:2px 6px}
+.cam-score-pt.is-tick{animation:ds-roll-in var(--t-slow,520ms) var(--ease-spring,cubic-bezier(.34,1.56,.64,1))}
+.camera-fs{position:absolute;right:8px;top:8px;pointer-events:auto;width:44px;height:44px;border-radius:10px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer}
+.camera-fs:focus-visible{outline:3px solid var(--lime,#C8F135)}
+.camera-empty{margin:0;padding:14px 16px;border:1px dashed var(--line,rgba(127,127,127,.5));border-radius:12px;font:italic 800 16px/1.2 var(--display,"Barlow Condensed",sans-serif);text-transform:uppercase;color:var(--ink-3,inherit);text-align:center}
+@media (prefers-reduced-motion:reduce){.cam-score-pt.is-tick{animation:none}}

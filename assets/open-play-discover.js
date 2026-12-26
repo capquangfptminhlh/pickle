@@ -162,9 +162,9 @@ function renderMyMatches(){
  for(const m of myMatches){
   const card=el("article","","op-card");
   card.append(el("strong",m.title),el("p",when(m.startsAt)+" · Vòng "+m.round+" · "+(m.physicalCourtName||"Sân mô phỏng "+m.court),"op-small"));
-  const result=el("div","Đội "+m.myTeam+" của bạn: "+m.scoreA+" – "+m.scoreB,"op-card-date");
+  const result=el("div","Đội "+m.myTeam+" của bạn: "+m.scoreA+" – "+m.scoreB,"op-card-score");
   const state=el("span",m.status==="completed"?"Đã kết thúc":m.status==="live"?"Đang chơi":"Chưa bắt đầu",
-    "op-chip "+(m.status==="completed"?"is-registered":"is-open"));
+    "op-chip "+(m.status==="completed"?"is-registered":m.status==="live"?"is-live":"is-open"));
   card.append(result,state);
   box.append(card);
  }

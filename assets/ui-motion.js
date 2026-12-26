@@ -38,8 +38,13 @@
     if(!targets.length)return;
     targets.forEach(element=>element.dataset.motionEntered="1");
     const motion=window.PickleMotion;
-    if(reduced||!motion?.entrance){showFinal(targets);return}
-    motion.entrance(targets,{key:"ui-entrance:"+targets.map(entranceId).join("-"),stagger:.055,y:28});
+    // Trọng tài và quản trị là công cụ làm việc: chỉ thông báo nổi được trượt vào, không làm chậm thao tác.
+    const work=targets.filter(element=>element.closest("body.referee-arena,body.admin-sport")&&!element.matches(".toast,.ref-toast,.pwa-toast"));
+    if(work.length)showFinal(work);
+    const moving=targets.filter(element=>!work.includes(element));
+    if(!moving.length)return;
+    if(reduced||!motion?.entrance){showFinal(moving);return}
+    motion.entrance(moving,{key:"ui-entrance:"+moving.map(entranceId).join("-"),stagger:.055,y:28});
   };
   const observer=track(new IntersectionObserver(entries=>{
     const visible=entries.filter(entry=>entry.isIntersecting).map(entry=>entry.target);
@@ -216,7 +221,7 @@
 
   function buildPublicDock(){
     if(!document.body.classList.contains("public-body"))return;
-    if(document.querySelector(".public-mobile-dock"))return;
+    if(document.querySelector(".public-mobile-dock,.arena-public-dock"))return;
     const isPreview=location.pathname.startsWith("/preview/");
     const home=isPreview?"index.html":"/";
     const ranking=isPreview?"ranking.html":"/ranking.html";
@@ -354,6 +359,47 @@
     stage.addEventListener("pointerleave",()=>{img.style.transform=""});
   }
 
+  // Gạch chân menu trên thanh trên trượt theo mục đang rê/focus, rồi quay về mục hiện tại.
+  function navInk(){
+    const nav=document.querySelector(".public-nav nav");
+    if(!nav||nav.querySelector(".ds-nav__ink"))return;
+    const ink=document.createElement("span");
+    ink.className="ds-nav__ink";ink.setAttribute("aria-hidden","true");
+    nav.appendChild(ink);nav.classList.add("has-ink");
+    const current=()=>nav.querySelector("a[aria-current]");
+    const move=link=>{
+      if(!link||!link.offsetWidth){ink.style.opacity="0";return}
+      ink.style.opacity="1";
+      ink.style.transform="translateX("+(link.offsetLeft+12)+"px) scaleX("+((link.offsetWidth-24)/100)+") skewX(-18deg)";
+    };
+    const rest=()=>move(current());
+    const over=e=>{const link=e.target.closest("a");if(link)move(link)};
+    nav.addEventListener("pointerover",over);nav.addEventListener("focusin",over);
+    nav.addEventListener("pointerleave",rest);nav.addEventListener("focusout",rest);
+    addEventListener("resize",rest);addEventListener("hashchange",()=>queueMicrotask(rest));
+    track(new MutationObserver(rest)).observe(nav,{subtree:true,attributes:true,attributeFilter:["aria-current"]});
+    rest();document.fonts?.ready.then(rest);
+  }
+
+  // Shared score component motion: any [data-score-key] element is tracked by key. The first sighting only
+  // records the value; animation (number rolls in, side flashes) runs only when the value really changes.
+  const scoreSeen=new Map();
+  function scoreSync(root){
+    (root.querySelectorAll?root.querySelectorAll("[data-score-key]"):[]).forEach(el=>{
+      const key=el.dataset.scoreKey,value=el.textContent.trim(),had=scoreSeen.has(key),prev=scoreSeen.get(key);
+      scoreSeen.set(key,value);
+      if(!had||prev===value||reduced||document.hidden)return;
+      el.classList.remove("is-tick");void el.offsetWidth;el.classList.add("is-tick");
+      const side=el.closest("[data-score-side]");
+      if(side){side.classList.remove("is-scored");void side.offsetWidth;side.classList.add("is-scored");setTimeout(()=>side.classList.remove("is-scored"),760)}
+    });
+  }
+  function scoreWatch(){
+    scoreSync(document);
+    track(new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)scoreSync(n)})))).observe(document.body,{childList:true,subtree:true});
+    window.PickleScoreMotion={sync:scoreSync};
+  }
+
   function scorePop(){
     if(reduced)return;
     const values=new WeakMap();
@@ -422,7 +468,7 @@
     if(!("startViewTransition" in document))document.documentElement.classList.add("no-view-transition");
     if(!reduced&&!("startViewTransition" in document))document.body.classList.add("route-entering");
     if(matchMedia("(max-width:760px)").matches)closeDrawer();
-    enforcePublicScrollSafety();normalizeProjectLinks();syncPublicHeader();syncTournamentNavigation();decorateTables();enhance();buildBackdrop();buildAdminDock();buildFab();buildPublicDock();buildProgress();routeTransitions();heroParallax();scorePop();watchAdminContent();
+    enforcePublicScrollSafety();normalizeProjectLinks();syncPublicHeader();syncTournamentNavigation();decorateTables();enhance();buildBackdrop();buildAdminDock();buildFab();buildPublicDock();buildProgress();routeTransitions();heroParallax();navInk();scorePop();scoreWatch();watchAdminContent();
     const dialogInvokers=new WeakMap();
     let pendingDialogInvoker=null;
     document.addEventListener("click",event=>{pendingDialogInvoker=event.target.closest?.("button,a,[role='button']")||document.activeElement},true);

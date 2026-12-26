@@ -28,11 +28,11 @@ if (process.env.PICKLEUP_AUDIT_MODE === "local") {
     throw Error("Locally built homepage has an outdated release marker");
   }
   for (const [asset, marker] of [
-    ["assets/arena-home-2026.css", "body.arena-home-2026"],
-    ["assets/arena-suite-2026.css", ".arena-360"],
+    ["assets/design-system.css", ".ds-ticker"],
+    ["assets/site.css", ".home-hero"],
   ]) {
     if (!html.includes(asset)) throw Error("Locally built homepage does not include " + asset);
-    if (!localFile(asset).includes(marker)) throw Error("Locally built Arena CSS invalid: " + asset);
+    if (!localFile(asset).includes(marker)) throw Error("Locally built shared CSS invalid: " + asset);
   }
   if (!localFile("service-worker.js").includes('const VERSION="' + expected + '";')) {
     throw Error("Locally built service worker revision mismatch");
@@ -57,12 +57,12 @@ for (let attempt = 1; attempt <= 6; attempt++) {
     }
 
     for (const [path, marker] of [
-      ["/assets/arena-home-2026.css", "body.arena-home-2026"],
-      ["/assets/arena-suite-2026.css", ".arena-360"],
+      ["/assets/design-system.css", ".ds-ticker"],
+      ["/assets/site.css", ".home-hero"],
     ]) {
       if (!html.includes(path.slice(1))) throw Error("Homepage does not load " + path);
       const css = await fetchText(path, attempt);
-      if (!css.includes(marker)) throw Error("Arena CSS is empty or unexpected: " + path);
+      if (!css.includes(marker)) throw Error("shared CSS is empty or unexpected: " + path);
       console.log("LIVE_ASSET_OK " + path);
     }
 

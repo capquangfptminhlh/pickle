@@ -5,6 +5,7 @@
 //   node scripts/verify-local.mjs                 # everything
 //   node scripts/verify-local.mjs --jobs 2        # fewer parallel browser jobs
 //   VERIFY_MIN_FREE_MB=1500 (default)              # start parallel steps only while this much RAM is free
+//   VERIFY_MAX_CPU=85 (default, percent)           # ... and while the CPU is less busy than this
 //   node scripts/verify-local.mjs --only sweep    # only steps whose name contains "sweep"
 //   node scripts/verify-local.mjs --list          # print the plan
 //
@@ -16,7 +17,7 @@ import {existsSync,mkdirSync,readFileSync,readdirSync,rmSync,writeFileSync,renam
 import {join,resolve,dirname,relative} from "node:path";
 import {fileURLToPath} from "node:url";
 import {createServer} from "node:net";
-import {tmpdir,freemem} from "node:os";
+import {tmpdir,freemem,cpus} from "node:os";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const cfDir=join(root,"cloudflare");
@@ -81,18 +82,27 @@ function run(step){
 // Chromium renderers crash ("Page crashed"/"Target crashed") when the machine runs out of RAM.
 // A step only starts in parallel with others while enough memory is free; one step always runs.
 const minFreeMb=Math.max(0,Number(process.env.VERIFY_MIN_FREE_MB||1500)||0);
+// A saturated CPU (e.g. other programs on a developer PC) starves the browsers until short
+// page.goto/locator limits in the suites expire, so parallel steps also wait for CPU headroom.
+const maxCpu=Math.max(1,Number(process.env.VERIFY_MAX_CPU||85)||85);
+const cpuTimes=()=>cpus().reduce((sum,{times})=>({idle:sum.idle+times.idle,all:sum.all+times.user+times.nice+times.sys+times.idle+times.irq}),{idle:0,all:0});
+async function cpuBusy(){
+  const a=cpuTimes();await new Promise(r=>setTimeout(r,2000));const b=cpuTimes();
+  return b.all>a.all?100*(1-(b.idle-a.idle)/(b.all-a.all)):0;
+}
 let active=0,throttleNoted=false;
-async function memoryGate(){
-  while(active>0&&freemem()/1048576<minFreeMb){
-    if(!throttleNoted){throttleNoted=true;console.log(`(free RAM ${Math.round(freemem()/1048576)} MB < ${minFreeMb} MB: waiting before starting parallel steps)`)}
-    await new Promise(r=>setTimeout(r,2000));
+async function resourceGate(){
+  while(active>0){
+    const freeMb=freemem()/1048576,busy=await cpuBusy();
+    if(freeMb>=minFreeMb&&busy<=maxCpu)return;
+    if(!throttleNoted){throttleNoted=true;console.log(`(free RAM ${Math.round(freeMb)} MB, CPU ${Math.round(busy)}% busy: waiting before starting parallel steps)`)}
   }
 }
 async function pool(steps,n){
   const queue=[...steps];const workers=[];
   for(let i=0;i<Math.min(n,queue.length);i++)workers.push((async()=>{
     while(queue.length){
-      await memoryGate();const step=queue.shift();if(!step)break;
+      await resourceGate();const step=queue.shift();if(!step)break;
       active++;try{await run(step)}finally{active--}
     }
   })());
@@ -198,9 +208,7 @@ if(wanted("guard")){
   const problems=[];
   if(/(^|[^$])\$\(selectors\)\.forEach/m.test(read("assets/ui-motion.js")))problems.push("Broken ui-motion selector helper");
   for(const h of htmls){const s=read(h);if(s.includes("mobile-native.css"))problems.push(h+": obsolete mobile-native.css");if(s.includes("<script>"))problems.push(h+": inline <script> (CSP)")}
-  for(const f of ["assets/styles.css","assets/public.css"]){const s=read(f);if(s.includes("--n-bg:"))problems.push(f+": native-dark tokens");if(s.includes("Native Mobile UI"))problems.push(f+": native-dark theme block")}
-  if(read("assets/styles.css").includes("MOBILE SPORTS APP"))problems.push("styles.css: dark sports override");
-  if(read("assets/public.css").includes("MOBILE SPORTS PUBLIC"))problems.push("public.css: dark public override");
+  for(const f of ["assets/admin.css","assets/site.css"]){const s=read(f);if(s.includes("--n-bg:"))problems.push(f+": native-dark tokens");if(s.includes("Native Mobile UI"))problems.push(f+": native-dark theme block")}
   record("guard","Design system guard (ci.yml)",!problems.length,problems.join("\n"));
 }
 

@@ -142,6 +142,32 @@
     });
   }
 
+  // Mobile: bring the round being played into view (horizontal scroll of the bracket only, never the page).
+  // Every live update rebuilds the bracket, so the scroll position is remembered per root and put back on the
+  // new element; it only moves on its own again when play reaches another round.
+  const scrolls = new WeakMap();
+  function keepScroll(root) {
+    let saved = scrolls.get(root);
+    if (!saved) scrolls.set(root, saved = new Map());
+    root.querySelectorAll(".bracket").forEach((tree, index) => {
+      if (tree.dataset.scrollKey || tree.scrollWidth <= tree.clientWidth + 2) return;
+      const key = [tree.closest("[data-bracket-division]")?.dataset.bracketDivision, tree.closest("[data-bracket-series]")?.dataset.bracketSeries, index].join("|");
+      tree.dataset.scrollKey = key;
+      const before = saved.get(key);
+      const round = tree.querySelector(".bracket-match.is-live")?.closest(".bracket-round-pro");
+      const live = round ? round.dataset.roundIndex : before?.live;
+      if (round && live !== before?.live) tree.scrollLeft = Math.max(0, round.offsetLeft - (tree.clientWidth - round.offsetWidth) / 2);
+      else if (before) tree.scrollLeft = before.left;
+      saved.set(key, { left: tree.scrollLeft, live });
+    });
+  }
+  document.addEventListener("scroll", event => {
+    const tree = event.target;
+    if (!tree?.dataset?.scrollKey) return;
+    const entry = scrolls.get(tree.closest(selector))?.get(tree.dataset.scrollKey);
+    if (entry) entry.left = tree.scrollLeft;
+  }, true);
+
   function reconcile(root, { forceConnectors = false } = {}) {
     if (!root?.querySelectorAll) return;
     const current = snapshot(root);
@@ -149,17 +175,20 @@
     if (!previous) {
       snapshots.set(root, current);
       drawConnectors(root, forceConnectors);
+      keepScroll(root);
       entrance(root);
       return;
     }
     if (!previous.matches.size && !previous.teams.size) {
       snapshots.set(root, current);
       drawConnectors(root, forceConnectors);
+      keepScroll(root);
       entrance(root);
       return;
     }
 
     drawConnectors(root, forceConnectors);
+    keepScroll(root);
     for (const [matchId, next] of current.matches) {
       const before = previous.matches.get(matchId);
       if (before && !before.winner && next.winner) {
