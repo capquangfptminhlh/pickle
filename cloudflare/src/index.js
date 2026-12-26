@@ -13,6 +13,7 @@ import {handleRelayDraw} from "./relay-draw.js";
 import {withPageMeta} from "./page-meta.js";
 import {handleSeo} from "./seo.js";
 import {handlePublicRegistration} from "./public-registration.js";
+import {handleRegistrationAdmin} from "./registration-admin.js";
 import {parseRelayOrder} from "../../shared/relay-draw.js";
 import {drawResetSnapshot,resetGroupDraw,guardedDivisionBatch,knockoutResetSnapshot,resetKnockout} from "./draw-reset.js";
 import {scheduleDivisionCourts} from "./court-scheduling.js";
@@ -221,14 +222,15 @@ function rosterAudit(env,user,id,before,after){
   return env.DB.prepare("INSERT INTO audit_logs(actor_user_id,entity_type,entity_id,action,before_data,after_data,reason) VALUES(?,'team',?,'UPDATE_TEAM',?,?,?)")
     .bind(user.id,id,JSON.stringify(before),JSON.stringify(after),"Cập nhật đội / cặp");
 }
-async function validateDivisionRoster(env,divisionId,playerIds,{currentTeamId=null}={}){
+async function validateDivisionRoster(env,divisionId,playerIds,{currentTeamId=null,newPlayers=null}={}){
   const d=await one(env,"SELECT id,event_type FROM divisions WHERE id=?",divisionId);
   if(!d)throw httpError("DIVISION_NOT_FOUND",404);
   let ids;
   try{ids=validatePlayerIds(d.event_type,playerIds)}catch(error){throw httpError(error.message,400)}
   const players=[];
   for(const id of ids){
-    const p=await one(env,"SELECT * FROM players WHERE id=?",id);
+    // newPlayers: profiles the caller creates in the same batch.
+    const p=newPlayers?.get(id)||await one(env,"SELECT * FROM players WHERE id=?",id);
     if(!p)throw httpError("PLAYER_NOT_FOUND",404);
     if(!p.active)throw httpError("PLAYER_INACTIVE",400);
     const duplicate=await one(env,
@@ -248,6 +250,8 @@ async function handleApi(request,env,ctx){
   const signup=await handlePublicRegistration(request,env);
   if(signup)return signup;
   if(["POST","PUT","PATCH","DELETE"].includes(method)&&request.body!==null&&/^application\/json(?:\s*;|$)/i.test(request.headers.get("Content-Type")||""))await bodyJson(request.clone());
+  const review=await handleRegistrationAdmin(request,env,{assertTournament,assertDivision,validateDivisionRoster,teamClub,emitUpdate});
+  if(review)return review;
   const relayDraw=await handleRelayDraw(request,env,ctx);
   if(relayDraw)return relayDraw;
   const score=await handleScoring(request,env,ctx);
