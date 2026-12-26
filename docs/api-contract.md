@@ -29,6 +29,23 @@ The static vertical slice uses browser storage only. Production should expose au
 - GET /api/tournaments/:id/live
 - GET /api/tournaments/:id/audit
 
+## Player self-registration (Cloudflare Worker)
+
+Rules, permissions and privacy: [DANG_KY_GIAI.md](DANG_KY_GIAI.md).
+
+- GET /api/public/tournaments/:id/registration
+- POST /api/public/divisions/:id/register
+- POST /api/public/registrations/status
+- POST /api/public/registrations/cancel
+- GET, PATCH /api/tournaments/:id/registration-settings
+- PATCH /api/divisions/:id/registration-settings
+- GET /api/registration-requests
+- GET /api/registration-requests/:id/candidates
+- POST /api/registration-requests/:id/approve
+- POST /api/registration-requests/:id/reject
+- PATCH /api/registration-requests/:id/status
+- DELETE /api/registration-requests/:id
+
 ## Score mutation contract
 
 Every score write must include the current match version. Server rejects stale writes with HTTP 409 so two scorers cannot silently overwrite each other.

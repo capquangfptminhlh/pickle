@@ -171,6 +171,14 @@ then repeat the audit, Worker build and local runtime tests.
 ## Deployment status
 The repository contains the production backend/auth stack, but a public secure admin deployment still requires a server runtime + PostgreSQL + HTTPS. GitHub Pages is used only for the public/static presentation and intentionally does not provide a fake secured admin session.
 
+## Đăng ký giải
+
+- BTC bật **Mở đăng ký** cho từng nội dung (mặc định tắt) ở mục **Thanh toán**, đặt hạn, số đội tối đa và ghi chú nộp phí.
+- Người chơi đăng ký ngay trên trang giải, không cần tài khoản, và nhận link riêng để xem trạng thái.
+- BTC duyệt (ghép hồ sơ VĐV hoặc tạo mới) hay từ chối; chỉ đội đã duyệt mới hiện công khai. Không thu tiền online.
+- Cần áp migration `0028_public_registration.sql` trước khi deploy.
+- Luồng, API, giới hạn và dữ liệu cá nhân: [docs/DANG_KY_GIAI.md](docs/DANG_KY_GIAI.md).
+
 ## Chia sẻ & SEO
 
 - Dán link giải, trận, VĐV vào Zalo/Facebook sẽ hiện thẻ có tiêu đề, mô tả, ảnh (Worker ghi thẻ `og:*` từ dữ liệu công khai).
