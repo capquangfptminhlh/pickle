@@ -138,12 +138,14 @@ try{
       await iframe.waitFor();
       assert.equal(await iframe.getAttribute("src"),"https://www.youtube-nocookie.com/embed/"+YT+"?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1");
       assert.match(await iframe.getAttribute("sandbox"),/allow-scripts/);
+      assert.equal(await s.page.locator("#matchCamera .camera-status").textContent(),"Nguồn: YouTube","the page cannot know whether YouTube is on air");
       assert.equal(await s.page.locator("#matchCamera video").count(),0);
       assert.deepEqual(s.errors,[]);await s.context.close();
 
       s=await open(browser,f,"/match.html?id=m2");
       await s.page.locator("#matchCamera iframe").waitFor();
       assert.equal(await s.page.locator("#matchCamera iframe").getAttribute("src"),"https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(FB)+"&show_text=false&autoplay=true&mute=true&width=1280");
+      assert.equal(await s.page.locator("#matchCamera .camera-status").textContent(),"Nguồn: Facebook");
       await s.context.close();
 
       // Court without camera: no player at all; redesign shows a compact "no camera" frame instead of hiding it.
@@ -238,6 +240,22 @@ try{
       assert.equal(f.db.prepare("SELECT stream_url FROM courts WHERE id='c1'").get().stream_url,null);
       assert.deepEqual(s.errors,[]);await s.context.close();
       console.log("PASS admin camera field",width);
+    }finally{f.db.close()}
+  }
+  // 4. Admin checks an HLS link with hls.js (Chromium has no native HLS): real stream "Đang phát", dead link "Không có tín hiệu".
+  {
+    const f=await fixture();
+    try{
+      await f.setStream("c1",HLS_URL);
+      await f.setStream("c2",HLS_HOST+"/live/offline/missing.txt.m3u8");
+      const s=await open(browser,f,"/admin.html",{width:1440,token:f.tokens.organizer});
+      await s.page.locator('[data-page="courts"]').click();
+      const status=id=>s.page.locator(`[data-court-stream-status="${id}"]`);
+      await status("c1").filter({hasText:"Đang phát"}).waitFor();
+      await status("c2").filter({hasText:"Không có tín hiệu"}).waitFor({timeout:30000});
+      assert.equal(await s.page.locator("video").count(),0,"the probe leaves no player behind");
+      assert.deepEqual(s.errors,[]);await s.context.close();
+      console.log("PASS admin HLS signal check");
     }finally{f.db.close()}
   }
 }finally{await browser.close();server.close();await rm(hlsDir,{recursive:true,force:true})}

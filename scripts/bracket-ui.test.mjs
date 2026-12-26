@@ -152,3 +152,37 @@ test("reduced motion: connectors are drawn immediately with no animation",async(
     assert.equal(a.name,"none");assert.equal(a.op,"1");
   }finally{await ctx.close()}
 });
+
+test("running and paused matches show the current game points, roll only on a real change; missing time/court is left out",async()=>{
+  const ctx=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:"block"});
+  try{
+    const page=await ctx.newPage();
+    await page.goto(base+"/tournament.html",{waitUntil:"domcontentloaded"});
+    await page.waitForLoadState("load");await page.waitForFunction(()=>window.PickleBracket&&window.PickleScoreMotion);
+    await page.evaluate(()=>{
+      const mk=(r,i,o={})=>({id:`s${r}_${i}`,divisionId:"d",bracketSlot:`SE-R${r}-M${i+1}`,a:"t"+i,b:"u"+i,status:"wait",sets:[],time:"—",court:"—",...o});
+      const host=document.createElement("div");host.id="tourBracket";document.body.innerHTML="";document.body.appendChild(host);
+      window.matches_=[mk(1,0,{status:"live",current:[6,3],time:"09:00",court:2}),mk(1,1,{status:"paused",current:[4,8],court:"Sân 3"}),
+        mk(1,2,{status:"done",winner:"t2",sets:[[11,3]],current:[11,3]}),mk(1,3),mk(2,0),mk(2,1),mk(3,0)];
+      window.draw_=()=>{host.innerHTML=PickleBracket.render(window.matches_,id=>id||"Chờ xác định",{})};
+      window.draw_();
+    });
+    const read=()=>page.evaluate(()=>Object.fromEntries(["s1_0","s1_1","s1_2","s1_3"].map(id=>{
+      const m=document.querySelector(`#tourBracket [data-bracket-match="${id}"]`);
+      return [id,{pts:[...m.querySelectorAll(".bracket-team > b")].map(b=>b.textContent),meta:m.querySelector(".bracket-match-meta span").textContent,
+        label:m.querySelector(".bracket-match-meta b").textContent,ticks:m.querySelectorAll(".is-tick").length,scored:m.querySelectorAll(".is-scored").length}];
+    })));
+    let v=await read();
+    assert.deepEqual(v.s1_0.pts,["6","3"]);assert.equal(v.s1_0.label,"LIVE");assert.equal(v.s1_0.meta,"09:00 • Sân 2");
+    assert.deepEqual(v.s1_1.pts,["4","8"]);assert.equal(v.s1_1.label,"TẠM DỪNG");assert.equal(v.s1_1.meta,"Sân 3");
+    assert.deepEqual(v.s1_2.pts,["1","0"],"finished match keeps games won");
+    assert.deepEqual(v.s1_3.pts,["",""]);assert.equal(v.s1_3.meta,"");
+    assert.equal(v.s1_0.ticks+v.s1_0.scored,0,"no motion on first draw");
+    // Re-render without a change: nothing flashes. State is read in the same task, before any class can expire.
+    const same=await page.evaluate(async()=>{window.draw_();await null;return document.querySelectorAll("#tourBracket :is(.is-tick,.is-scored)").length});
+    assert.equal(same,0);
+    const changed=await page.evaluate(async()=>{window.matches_[0].current=[7,3];window.draw_();await null;
+      return {tick:[...document.querySelectorAll("#tourBracket .is-tick")].map(e=>e.textContent),scored:document.querySelectorAll("#tourBracket .is-scored").length}});
+    assert.deepEqual(changed,{tick:["7"],scored:1});
+  }finally{await ctx.close()}
+});

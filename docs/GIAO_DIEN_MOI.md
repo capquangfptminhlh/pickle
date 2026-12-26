@@ -186,3 +186,11 @@ Test đã sửa vì ghim lớp giao diện cũ:
 - `ui-smoke.mjs` (máy chủ Node + Postgres) chỉ chạy trên CI, chưa chạy ở máy này.
 - `.github/workflows/ci.yml` còn `grep` vào file CSS đã xoá (chỉ cảnh báo).
 - Khung "Sân này chưa có camera" chỉ có ở trang trận; trang giải và bảng gọi sân chỉ hiện nút camera khi sân có link.
+
+## Sửa sau khi chạy thử thật (26/12)
+
+- **Sơ đồ nhánh:** trận đang đấu / tạm dừng hiện điểm game hiện tại (dùng chuyển động tỉ số chung), trận xong giữ số set thắng; nhãn "Tạm dừng" màu hổ phách; thiếu giờ/sân thì bỏ phần đó, không in gạch.
+- **Admin → Sân:** kiểm tra tín hiệu HLS bằng hls.js khi trình duyệt không phát HLS gốc (8 giây), luôn huỷ instance sau khi thử.
+- **Camera:** chú thích YouTube/Facebook là "Nguồn: …", không còn "Đang phát từ …".
+- **PWA:** lần cài service worker đầu tiên không tải lại trang; bản cập nhật vẫn tải lại như cũ.
+- **Test thêm:** `bracket-ui.test.mjs`, `pwa-registration-ui.test.mjs`, `registry-camera-ui.mjs`.

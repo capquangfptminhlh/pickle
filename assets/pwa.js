@@ -70,8 +70,11 @@
     });
   }).catch(console.error);
 
-  let refreshing=false;
+  // The very first install also fires controllerchange (clients.claim). Only an
+  // update of an already-controlled page reloads.
+  let refreshing=false,controlled=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(!controlled){controlled=true;return}
     if(refreshing)return;refreshing=true;location.reload();
   });
 

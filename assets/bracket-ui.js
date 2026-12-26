@@ -6,13 +6,19 @@
     const series=seriesOf(m),slot=slotOf(m),motionBase='bracket:'+divisionId+':'+series+':'+slot;
     const special=m.resultReason?'<small class="bracket-reason">'+esc(m.resultReason.replaceAll("_"," "))+'</small>':"";
     const action=admin&&m.status!=="done"&&ready?'<button class="mini" data-score-match="'+esc(m.id)+'">Nhập điểm</button>':"";
-    const statusLabel=m.status==="live"?"LIVE":(m.status==="done"||m.status==="completed"?"KẾT THÚC":"SẮP ĐẤU");
-    const statusClass=m.status==="live"?"is-live":(m.status==="done"||m.status==="completed"?"is-done":"is-wait");
+    const paused=m.status==="paused"||(m.status==="live"&&m.courtState==="paused"),live=m.status==="live"&&!paused,finished=m.status==="done"||m.status==="completed";
+    const statusLabel=live?"LIVE":paused?"TẠM DỪNG":finished?"KẾT THÚC":"SẮP ĐẤU";
+    const statusClass=live?"is-live":paused?"is-paused":finished?"is-done":"is-wait";
+    // Running or paused: current game points (rolls on change via data-score-key). Finished: games won.
+    const score=(side,i)=>live||paused?'<b data-score-key="'+esc('bracket:'+m.id+':'+(m.sets||[]).length+':'+side)+'">'+esc(Number(m.current?.[i]||0))+'</b>':'<b>'+(m.status==="done"?setWins(m,side):"")+'</b>';
+    // The public state uses "—" for a missing time or court: drop that part instead of printing a dash.
+    const known=v=>{const t=String(v??"").trim();return /^[-–—:]*$/.test(t)?"":t},court=known(m.court);
+    const meta=[known(m.time),court&&(/^sân/i.test(court)?court:"Sân "+court)].filter(Boolean).join(" • ");
     const setScores=!m.resultReason&&["done","completed"].includes(m.status)&&(m.sets||[]).length?'<div class="bracket-set-scores muted">'+m.sets.map((s,i)=>'<small>Set '+(i+1)+': '+esc(s[0])+'–'+esc(s[1])+'</small>').join(' · ')+'</div>':"";
     return '<div class="bracket-match bracket-match-pro '+statusClass+'" data-bracket-match="'+esc(m.id)+'" data-bracket-slot="'+esc(slot)+'" data-division-id="'+esc(divisionId||m.divisionId||'')+'" data-motion-key="'+esc(motionBase+':match')+'" data-match-id="'+esc(m.id)+'" data-confirmed-winner="'+esc(['done','completed'].includes(m.status)?m.winner||'':'')+'">'+
-      '<div class="bracket-match-meta"><span>'+esc(m.time||"")+' • Sân '+esc(m.court||"—")+'</span><b>'+statusLabel+'</b></div>'+
-      '<div class="bracket-team bracket-team-slot '+(m.winner===m.a?"win":"")+'" data-team-id="'+esc(m.a||'')+'" data-motion-key="'+esc(motionBase+':team-a')+'"><span>'+esc(team(m.a))+'</span><b>'+(m.status==="done"?setWins(m,"A"):"")+'</b></div>'+
-      '<div class="bracket-team bracket-team-slot '+(m.winner===m.b?"win":"")+'" data-team-id="'+esc(m.b||'')+'" data-motion-key="'+esc(motionBase+':team-b')+'"><span>'+esc(team(m.b))+'</span><b>'+(m.status==="done"?setWins(m,"B"):"")+'</b></div>'+
+      '<div class="bracket-match-meta"><span>'+esc(meta)+'</span><b>'+statusLabel+'</b></div>'+
+      '<div class="bracket-team bracket-team-slot '+(m.winner===m.a?"win":"")+'" data-team-id="'+esc(m.a||'')+'" data-score-side data-motion-key="'+esc(motionBase+':team-a')+'"><span>'+esc(team(m.a))+'</span>'+score("A",0)+'</div>'+
+      '<div class="bracket-team bracket-team-slot '+(m.winner===m.b?"win":"")+'" data-team-id="'+esc(m.b||'')+'" data-score-side data-motion-key="'+esc(motionBase+':team-b')+'"><span>'+esc(team(m.b))+'</span>'+score("B",1)+'</div>'+
       setScores+special+action+'</div>';
   };
   const round=(title,matches,team,opts,idx=0)=>{

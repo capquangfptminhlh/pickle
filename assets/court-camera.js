@@ -44,7 +44,8 @@ export function mountPlayer(host,rawUrl,{title="Camera sân"}={}){
       sandbox:"allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
     });
     frame.append(iframe);
-    status.textContent=stream.kind==="youtube"?"Đang phát từ YouTube":"Đang phát từ Facebook";
+    // The page cannot know whether a third-party stream is on air, so only name the source.
+    status.textContent=stream.kind==="youtube"?"Nguồn: YouTube":"Nguồn: Facebook";
     return {kind:stream.kind,iframe,destroy(){iframe.src="about:blank";host.replaceChildren()}};
   }
   const video=el("video",{muted:true,autoplay:true,playsinline:true,controls:true,preload:"auto","aria-label":title+" – phát trực tiếp"});

@@ -828,14 +828,26 @@ function courtStreamField(c){
     <div class="court-stream-row"><button type="button" class="mini ds-btn ds-btn--accent" data-court-stream-save="${id}">Kết nối</button><button type="button" class="mini" data-court-stream-preview="${id}">Xem thử</button>${c.streamUrl?`<button type="button" class="mini danger-mini" data-court-stream-clear="${id}">Gỡ</button>`:""}</div>
     <div class="court-stream-preview" data-court-stream-box="${id}" hidden></div></div>`;
 }
-// HLS only: try to load the stream in a <video>. YouTube/Facebook cannot be probed from the page, so they never report "playing".
+// HLS only: native <video> where the browser plays HLS (Safari), hls.js elsewhere. YouTube/Facebook cannot be probed
+// from the page, so they never report "playing".
 function probeHls(url,ms=8000){
   return new Promise(res=>{
     const v=document.createElement("video");v.muted=true;v.preload="metadata";
-    if(!v.canPlayType("application/vnd.apple.mpegurl")&&!v.canPlayType("application/x-mpegURL"))return res("unknown");
-    const done=r=>{clearTimeout(t);v.removeAttribute("src");v.load();res(r)};
-    const t=setTimeout(()=>done("nosignal"),ms);
-    v.onloadedmetadata=()=>done("playing");v.onerror=()=>done("nosignal");v.src=url;
+    let hls=null,settled=false,t=null;
+    const done=r=>{if(settled)return;settled=true;clearTimeout(t);try{hls?.destroy()}catch{}v.removeAttribute("src");v.load();res(r)};
+    const deadline=()=>{t=setTimeout(()=>done("nosignal"),ms)};
+    if(v.canPlayType("application/vnd.apple.mpegurl")){
+      deadline();v.onloadedmetadata=()=>done("playing");v.onerror=()=>done("nosignal");v.src=url;return;
+    }
+    // If the player library itself cannot load or run, nothing is known about the stream.
+    window.PickleCamera.loadHls().then(Hls=>{
+      if(!Hls.isSupported())return done("unknown");
+      deadline();
+      hls=new Hls({enableWorker:false});
+      hls.on(Hls.Events.MANIFEST_PARSED,()=>done("playing"));
+      hls.on(Hls.Events.ERROR,(_,data)=>{if(data?.fatal)done("nosignal")});
+      hls.loadSource(url);hls.attachMedia(v);
+    }).catch(()=>done("unknown"));
   });
 }
 function bindCourtStreams(){
