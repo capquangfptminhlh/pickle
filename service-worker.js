@@ -1,6 +1,7 @@
 // The Cloudflare asset builder replaces this source version with a content hash.
 const VERSION="pickleup-v86-source";
 const STATIC=[
+  "/assets/site-nav.js?v=1",
   "/assets/api.js?v=60",
   "/assets/admin-registration.js?v=2",
   "/assets/signup.css?v=1",
@@ -14,7 +15,7 @@ const STATIC=[
   "/assets/referee-arena.css",
   "/assets/typography.css?v=2",
   "/assets/typography.css",
-  "/assets/design-system.css?v=17",
+  "/assets/design-system.css?v=18",
   "/assets/admin.css?v=6","/assets/admin.css","/assets/design-system.css",
   "/assets/fonts/barlow-400-vietnamese.woff2",
   "/assets/fonts/barlow-400-latin.woff2",
@@ -50,7 +51,7 @@ const STATIC=[
   "/assets/match-live.js?v=11",
   "/assets/result-card.js?v=2",
   "/assets/ranking.js?v=3",
-  "/assets/site.css?v=7",
+  "/assets/site.css?v=8",
   "/assets/draw-reveal.css?v=2",
   "/assets/public.js?v=57",
   "/assets/public.js?v=55",
@@ -60,8 +61,8 @@ const STATIC=[
   "/assets/motion-system.css?v=2",
   "/assets/motion-system.css",
   // Offline templates request versioned URLs; cache those exact requests too.
-  "/assets/theme.js?v=1",
-  "/assets/ui-motion.js?v=40",
+  "/assets/theme.js?v=2",
+  "/assets/ui-motion.js?v=41",
   "/assets/tournament-detail.css?v=3",
   "/assets/tournament.js?v=65",
   "/assets/share.js?v=1",

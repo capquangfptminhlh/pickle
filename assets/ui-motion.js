@@ -270,7 +270,7 @@
     if("ResizeObserver" in window){const resize=track(new ResizeObserver(measure));resize.observe(header)}
     else addEventListener("resize",measure,{passive:true});
     const path=p=>p.replace(/\/index\.html$/,"/");
-    const links=$$(".public-nav nav a",header);
+    const links=$$(".public-nav nav:not([data-site-nav]) a",header);
     const parentLink=links.find(a=>a.hasAttribute("aria-current"));
     const parentCurrent=parentLink?.getAttribute("aria-current");
     const sync=()=>{

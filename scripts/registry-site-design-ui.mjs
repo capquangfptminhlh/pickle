@@ -89,14 +89,16 @@ try{
         if(path==="court-board.html")await page.locator('#boardTournament').evaluate(el=>{el.textContent='Giải Đồng Đội Pickleup Mở Rộng 2026 — Chung kết toàn quốc'});
         await page.waitForTimeout(180);
         assert.ok(await page.locator("#themeToggle").isVisible(),"theme choice available on every page");
-        const publicHeader=page.locator(".public-header .public-nav"),login=publicHeader.getByRole("link",{name:"Đăng nhập",exact:true});
+        const publicHeader=page.locator(".public-header .public-nav"),isPreview=path.startsWith("preview/");
+        // Trang thật: lối vào tài khoản là mục "Tài khoản" của điều hướng dùng chung (thanh dưới trên điện thoại).
+        const login=isPreview?publicHeader.getByRole("link",{name:"Đăng nhập",exact:true}):page.locator('nav[data-site-nav] a[data-nav="account"]').filter({visible:true});
         if(await publicHeader.count()){
           assert.equal(await login.count(),1,"public header must offer a visible login entry");
           assert.ok(await login.isVisible(),"login entry stays visible on mobile");
           const loginBox=await login.boundingBox(),brandBox=await publicHeader.locator(".public-brand").boundingBox(),themeBox=await publicHeader.locator("#themeToggle").boundingBox();
           assert.ok(loginBox.height>=44&&loginBox.width>=44,"login touch target is at least 44px");
           assert.ok(loginBox.x>=0&&loginBox.x+loginBox.width<=viewport.width&&loginBox.y>=0&&loginBox.y+loginBox.height<=viewport.height,"login fits the initial viewport");
-          for(const box of [brandBox,themeBox])assert.ok(loginBox.x+loginBox.width<=box.x+.1||box.x+box.width<=loginBox.x+.1||loginBox.y+loginBox.height<=box.y+.1||box.y+box.height<=loginBox.y+.1,"login does not overlap branding or theme control");
+          for(const box of [brandBox,themeBox].filter(Boolean))assert.ok(loginBox.x+loginBox.width<=box.x+.1||box.x+box.width<=loginBox.x+.1||loginBox.y+loginBox.height<=box.y+.1||box.y+box.height<=loginBox.y+.1,"login does not overlap branding or theme control");
           const loginStyle=await login.evaluate(el=>{const s=getComputedStyle(el);return {fg:s.color,bg:s.backgroundColor}});
           assert.ok(contrast(loginStyle.fg,loginStyle.bg)>=4.5,"login text contrast in selected theme");
         }

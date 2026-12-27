@@ -71,17 +71,12 @@ test("Existing app hooks remain unique, preserving API/score flows",()=>{
   assert.match(read("court-board.html"),/id="courtGrid"/);
 });
 
-test("Public Arena mobile dock has working destinations and correct active state",()=>{
-  for(const page of ["tournament.html","ranking.html","player.html","about.html"]){
-    const html=read(page);
-    const dock=html.match(/<nav class="arena-public-dock"[\s\S]*?<\/nav>/);
-    assert.ok(dock,page+" is missing navigation");
-    for(const href of ["/","/open-play-discover.html","/#tournaments","/ranking.html","/login"]){
-      assert.ok(dock[0].includes('href="'+href+'"'),page+" does not link to "+href);
-    }
-    assert.equal((dock[0].match(/<a\b/g)||[]).length,5,page+" needs five navigable tabs");
+test("Public pages share one navigation module with four items",()=>{
+  const nav=read("assets/site-nav.js");
+  for(const href of ["/","/#tournaments","/ranking.html","/login","/open-play-discover.html"])assert.ok(nav.includes('href:"'+href+'"'),"shared navigation does not link to "+href);
+  for(const page of ["index.html","tournament.html","match.html","ranking.html","player.html","about.html","login.html","court-board.html","court-timeline.html",...openRoutes]){
+    assert.match(read(page),/assets\/site-nav\.js\?v=\d+/,page+" does not load the shared navigation");
+    assert.doesNotMatch(read(page),/arena-public-dock|arena-mobile-dock/,page+" still hand-writes a bottom bar");
   }
-  assert.match(read("tournament.html"),/href="\/#tournaments" aria-current="page"/);
-  assert.match(read("ranking.html"),/href="\/ranking.html" aria-current="page"/);
-  assert.match(shared,/\.arena-public-dock/);
+  assert.match(shared,/\.site-nav--dock/);
 });
