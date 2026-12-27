@@ -199,7 +199,8 @@ try{
           return [...ui,...display].every(face=>face.status==='loaded')&&ui.length>=2&&display.length>=2;
         });
         assert.ok(loadedFonts,'Latin and Vietnamese font subsets load without fallback');
-        const headings=await page.locator('h1,h2,h3,h4').evaluateAll(els=>els.filter(el=>el.getBoundingClientRect().height).map(el=>getComputedStyle(el).fontFamily));
+        // Ticket mục 4: phông hiển thị dành cho h1/h2; tên trong thẻ (h3) dùng phông thường.
+        const headings=await page.locator('h1,h2').evaluateAll(els=>els.filter(el=>el.getBoundingClientRect().height).map(el=>getComputedStyle(el).fontFamily));
         assert.ok(headings.every(family=>family.startsWith('"Barlow Condensed"')),'sports display font on visible headings');
         await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
         const suffix=path.includes("=missing")?"-missing":path.includes("site-fixture")?"-valid":"";

@@ -335,7 +335,8 @@
 
   function syncTournamentNavigation(){
     const nav=document.querySelector(".tournament-tabs");
-    if(!nav)return;
+    // Trang giải thật dùng tab thật (assets/tournament-tabs.js); chỉ bản preview còn link nhảy.
+    if(!nav||nav.getAttribute("role")==="tablist")return;
     const links=$$("a[href^='#']",nav);
     const sync=()=>{
       const current=links.find(a=>a.hash===location.hash)||links[0];

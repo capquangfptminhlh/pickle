@@ -447,15 +447,14 @@ test("admin dialog motion preserves focus and validation while toasts enter once
 });
 
 for(const width of [375,844,1440]){
-  test(`tournament section navigation marks its destination at ${width}px`,async()=>{
+  test(`tournament tabs show one panel and mark its tab at ${width}px`,async()=>{
     await withPage({width,path:"/tournament.html?id=tour"},async page=>{
-      await page.locator("#tourDivisions > *").first().waitFor();
+      await page.locator("#tourDivisions > *").first().waitFor({state:"attached"});
       await page.locator('.tournament-tabs a[href="#participants"]').click();
       await page.waitForFunction(()=>location.hash==="#participants");
-      await page.waitForFunction(sel=>document.querySelector(sel)?.getAttribute("aria-current")==="location",'.tournament-tabs a[href="#participants"]',{timeout:3000}).catch(()=>{});
-      assert.equal(await page.locator('.tournament-tabs a[href="#participants"]').getAttribute("aria-current"),"location");
-      assert.equal(await page.locator(".tournament-tabs [aria-current]").count(),1);
-      await page.waitForTimeout(900);
+      assert.equal(await page.locator('.tournament-tabs a[href="#participants"]').getAttribute("aria-selected"),"true");
+      assert.equal(await page.locator('.tournament-tabs [aria-selected="true"]').count(),1);
+      assert.equal(await page.locator('[role="tabpanel"]:visible').count(),1);
       assert.ok(await page.evaluate(()=>document.querySelector("#participants").getBoundingClientRect().top>=document.querySelector(".tournament-tabs").getBoundingClientRect().bottom-1),"section heading stays below both navigation bars");
     });
   });

@@ -2,6 +2,7 @@
 const VERSION="pickleup-v86-source";
 const STATIC=[
   "/assets/site-nav.js?v=1",
+  "/assets/tournament-tabs.js?v=1",
   "/assets/api.js?v=60",
   "/assets/admin-registration.js?v=2",
   "/assets/signup.css?v=1",

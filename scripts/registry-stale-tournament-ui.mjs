@@ -61,7 +61,7 @@ try{
   {
     const f=await fixture();
     try{
-      const {page,context,errors}=await open(browser,f,"/tournament.html?id=own");
+      const {page,context,errors}=await open(browser,f,"/tournament.html?id=own#schedule");
       await page.locator("#tourStatus").getByText("ĐÃ DIỄN RA").waitFor();
       assert.equal(await page.locator("#tourRegisterLink").isVisible(),false,"no registration invitation after the event");
       await page.locator(".court-match-card").filter({hasText:"Tạm dừng"}).first().waitFor();

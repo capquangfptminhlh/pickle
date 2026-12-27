@@ -50,7 +50,7 @@ try{
       await b.waitFor();assert.equal(await a.locator('[data-bracket-match]').count(),advance===2?8:4);assert.equal(await b.locator('[data-bracket-match]').count(),4);
       assert.match(await b.locator('.bracket-round-pro h3').first().innerText(),/bán kết/i);assert.match(await b.innerText(),/A đội 3/i);
       await b.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(out,`admin-${width}-top${advance}.png`)});
-      await page.goto(base+'/tournament.html?id=tour');await page.locator('#tourBracket [data-bracket-series="B"]').waitFor();
+      await page.goto(base+'/tournament.html?id=tour#knockout');await page.locator('#tourBracket [data-bracket-series="B"]').waitFor();
       assert.equal(await page.locator('#tourBracket [data-bracket-series="B"] [data-bracket-match]').count(),4);
       assert.equal(await page.locator('#tourBracket [data-score-match]').count(),0,'public viewers cannot enter scores');
       assert.match(await page.locator('#tourStandings').innerText(),/Serie B/i);

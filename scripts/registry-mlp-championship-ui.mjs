@@ -120,7 +120,7 @@ try{
   }
   for(const width of [375,1440]){
     await page.setViewportSize({width,height:900});
-    await page.goto(base+'/tournament.html?id=tour');await page.locator('#tourBracket [data-bracket-series="B"]').waitFor();
+    await page.goto(base+'/tournament.html?id=tour#knockout');await page.locator('#tourBracket [data-bracket-series="B"]').waitFor();
     for(const series of ['A','B']){
       const branch=page.locator(`#tourBracket [data-bracket-series="${series}"]`),champ=evidence.champions[series];
       assert.equal(await branch.locator('.public-champion strong').innerText(),champ.name);
