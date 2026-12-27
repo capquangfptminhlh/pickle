@@ -1,5 +1,7 @@
-// Headings, buttons, status chips and top menus on every root page use the self-hosted italic Barlow Condensed
-// 800/900, and its Latin and Vietnamese faces really load (no system fallback).
+// Page and section titles (h1, h2) and top menus on every root page use the self-hosted italic Barlow Condensed
+// 800/900, and its Latin and Vietnamese faces really load (no system fallback). On public pages, smaller
+// headings, buttons and status chips are upright body text that is never forced to uppercase; the work tools
+// (admin, referee, Open Play referee, legacy import) keep the display face on those too.
 import assert from "node:assert/strict";
 import {before,after,test} from "node:test";
 import {createServer} from "node:http";
@@ -38,12 +40,17 @@ for(const file of readdirSync(root).filter(f=>f.endsWith(".html"))){
         const sample="Nguyễn Trọng Tài ĐƯỜNG ĐẾN CHỨC VÔ ĐỊCH 0123456789",faces=[];
         for(const weight of [800,900])faces.push(...await document.fonts.load(`italic ${weight} 32px "Barlow Condensed"`,sample));
         const wrong=[];let checked=0;
+        const work=document.body.matches(".admin-sport,.referee-arena,.op-referee-page,.legacy-screen");
         // Camera buttons are drawn by script from live data; add one of each where their stylesheet is linked.
         if(document.querySelector('link[href*="court-camera.css"]'))for(const cls of ["court-camera-btn","tv-camera","camera-close"])
           document.body.insertAdjacentHTML("beforeend",'<button type="button" class="'+cls+'">📹 Xem trực tiếp</button>');
         for(const el of document.querySelectorAll("h1,h2,h3,.btn,.mini,.ds-btn,.badge,.ds-chip,.op-chip,.op-btn,.ref-btn,.public-nav nav a,.court-camera-btn,.tv-camera,.camera-close,.op-nav a,.board-brand strong,.match-topbar .brand b")){
           if(!el.textContent.trim())continue;
           const s=getComputedStyle(el);checked++;
+          if(!work&&!el.matches("h1,h2,.public-nav nav a,.op-nav a,.match-topbar .brand b")){
+            if(s.fontStyle!=="normal"||s.textTransform!=="none"||s.fontFamily.startsWith('"Barlow Condensed"'))wrong.push(`${el.tagName}.${el.className} "${el.textContent.trim().slice(0,30)}" should be plain text: ${s.fontStyle} ${s.textTransform}`);
+            continue;
+          }
           if(!s.fontFamily.startsWith('"Barlow Condensed"')||s.fontStyle!=="italic"||Number(s.fontWeight)<800)wrong.push(`${el.tagName}.${el.className} "${el.textContent.trim().slice(0,30)}" ${s.fontStyle} ${s.fontWeight} ${s.fontFamily.slice(0,30)}`);
         }
         return {faces:faces.map(f=>[f.style,f.status]),wrong,checked};

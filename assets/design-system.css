@@ -367,3 +367,16 @@ footer .site-organizer a,footer .site-about { display:inline-flex; align-items:c
 }
 body:fullscreen nav.site-nav--dock,:fullscreen .site-nav-bar { display:none; }
 @media print { nav.site-nav,.site-nav-bar { display:none !important; } }
+
+/* Chữ trên trang công khai: phông hiển thị (in hoa nghiêng) chỉ cho h1, h2, con số và nhãn rất ngắn.
+   Tên đội/người/giải, mô tả, nút và ô nhập dùng phông thường; dữ liệu gõ in hoa sẵn thì giữ nguyên.
+   !important vì các quy tắc cũ nằm rải ở nhiều tệp với độ ưu tiên khác nhau. */
+body:not(.admin-sport):not(.referee-arena):not(.op-referee-page):not(.legacy-screen) :is(
+  h3,h4,p,dt,dd,label,small,strong,button,input,select,textarea,
+  .btn,.mini,.ds-btn,.op-btn,a.op-top-action,.arena-flow-nav a,.board-tools a,.top-actions a,.section-heading > a,
+  .badge,.ds-chip,.op-chip,.live-pill,.state-pill,.app-count-pill,.match-status,.tv-state,
+  .eyebrow,.ds-eyebrow,.op-eyebrow,.overline,.app-section-head span,.rule-sheet-head span,.court-board-actions b,
+  .bracket-match-meta b,.bracket-section-title :is(span,h3),.public-champion :is(span,strong),.champion-name,
+  .ds-ticker__item b,.attention span,.timeline-screen article > span,.package-name span,.package-price,.board-mode,.board-live,
+  .ranking-list-head span,.standing-row > span,.tournament-group-head :is(b,span),.op-subhead,.ranking-app-title span
+) { font-family:var(--body) !important; font-style:normal !important; text-transform:none !important; letter-spacing:normal; }

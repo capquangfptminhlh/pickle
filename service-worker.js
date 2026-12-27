@@ -16,7 +16,7 @@ const STATIC=[
   "/assets/referee-arena.css",
   "/assets/typography.css?v=2",
   "/assets/typography.css",
-  "/assets/design-system.css?v=18",
+  "/assets/design-system.css?v=19",
   "/assets/admin.css?v=6","/assets/admin.css","/assets/design-system.css",
   "/assets/fonts/barlow-400-vietnamese.woff2",
   "/assets/fonts/barlow-400-latin.woff2",
