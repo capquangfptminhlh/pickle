@@ -824,6 +824,8 @@ app.get("/api/public/clubs",wrap(async(req,res)=>{
   const {rows}=await pool.query("select id,name,slug,city from clubs where active=true order by name");res.json(rows);
 }));
 
+// Player self-registration runs on the Cloudflare Worker only: nothing is open here.
+app.get("/api/public/tournaments/:id/registration",(req,res)=>res.json({tournament:null,divisions:[]}));
 app.get("/api/public/state",wrap(async(req,res)=>{res.set("Cache-Control","no-store");res.json(await loadState({publicOnly:true}))}));
 
 app.get("/api/public/posts",wrap(async(req,res)=>{

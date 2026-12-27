@@ -1,0 +1,42 @@
+/* Player sign-up: tournament page block, form and private status page. Shapes come from design-system.css. */
+.signup-shell { display:grid; gap:12px; box-sizing:border-box; width:100%; max-width:640px; margin:0 auto; padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(32px + env(safe-area-inset-bottom,0px)); }
+.signup-shell > * { min-width:0; }
+.signup-card { overflow-wrap:anywhere; }
+.signup-card h1 { margin:4px 0 12px; font-size:clamp(28px,7vw,40px); line-height:1.05; }
+.signup-context { margin:0; color:var(--ink-2); font-weight:700; }
+.signup-facts { color:var(--ink-2); }
+.signup-member { min-width:0; margin:0 0 16px; padding:12px; border:1px solid var(--line); border-radius:var(--r); }
+.signup-member legend { padding:0 6px; font-weight:800; }
+.signup-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr)); gap:10px; }
+.signup-field { display:grid; align-content:start; gap:4px; min-width:0; margin-bottom:10px; }
+.signup-field label,.signup-link label { font-weight:700; }
+.signup-field small { color:var(--ink-3); }
+.signup-field :is(input:not([type="checkbox"]),select,textarea),.signup-link input { box-sizing:border-box; width:100%; min-width:0; }
+.signup-card [aria-invalid="true"] { border-color:var(--danger); }
+.signup-error { margin:0; color:var(--danger); font-weight:700; }
+.signup-consent { display:flex; align-items:flex-start; gap:10px; min-height:var(--tap); cursor:pointer; }
+.signup-consent input { flex:none; width:24px; height:24px; margin:0; }
+.signup-trap { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden; }
+.signup-alert { margin:8px 0; color:var(--danger); font-weight:700; }
+.signup-alert:empty { margin:0; }
+.signup-submit { width:100%; }
+.signup-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.signup-notice { padding:10px 12px; border-radius:var(--r-sm); background:var(--pause-bg); color:var(--pause); }
+.signup-note { margin:12px 0; padding:12px; border:1px solid var(--line); border-radius:var(--r); }
+.signup-note p { margin:6px 0 0; white-space:pre-wrap; }
+.signup-link { display:grid; gap:8px; margin:16px 0; }
+.signup-link p { margin:0; }
+.signup-people { padding-left:20px; font-weight:700; }
+.signup-summary { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 14px; }
+.signup-summary dt { color:var(--ink-3); }
+.signup-summary dd { margin:0; font-weight:700; }
+.signup-actions { display:grid; gap:10px; justify-items:start; margin-top:16px; }
+.signup-section { scroll-margin-top:90px; }
+.signup-section ul { margin:0; padding:0; list-style:none; }
+.signup-divisions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:12px; }
+.signup-division { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; min-width:0; padding:14px; border:1px solid var(--line); border-radius:var(--r); background:var(--surface); }
+.signup-division > div { display:grid; flex:1 1 200px; gap:4px; min-width:0; overflow-wrap:anywhere; }
+.signup-division small { color:var(--ink-2); }
+.signup-division .signup-full { color:var(--pause); font-weight:700; }
+.signup-mine { margin-bottom:20px; }
+.signup-mine li a { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; min-height:var(--tap); margin-bottom:8px; padding:8px 14px; border:1px solid var(--line); border-radius:var(--r); background:var(--surface); color:var(--ink); overflow-wrap:anywhere; }

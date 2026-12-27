@@ -80,6 +80,11 @@ for(const [i,name] of longNames.entries())await api("/api/divisions/"+longDivisi
 await api("/api/divisions/"+longDivision.id+"/generate-bracket",{method:"POST",token:admin,body:{}});
 const longFinal=(await api("/api/admin/state",{token:admin})).matches.find(m=>m.divisionId===longDivision.id);
 await api("/api/matches/"+longFinal.id+"/quick-score",{method:"POST",token:admin,body:{sets:[[11,9],[11,8]],expectedVersion:longFinal.version}});
+// Player self-registration: one open division and one waiting request.
+await api("/api/divisions/"+division.id+"/registration-settings",{method:"PATCH",token:admin,body:{open:true}});
+const signup=await api("/api/public/divisions/"+division.id+"/register",{method:"POST",body:{
+  members:[{fullName:"SIÊUDÀIKHÔNGCÓKHOẢNGTRẮNGNÀOCẢĐỂKIỂMTRAXUỐNGDÒNG "+stamp,gender:"male"},{fullName:"Nguyễn Thị Chờ Duyệt "+stamp,gender:"female"}].slice(0,division.eventType==="singles"?1:2),
+  contactName:"Người Liên Hệ Thử",contactPhone:"0900000888",consent:true}});
 console.log("seeded",JSON.stringify({tournament:tour.id,courts:courts.length,poolMatches:pool.length,liveMatch:liveMatch.id}));
 
 // ------------------------------------------------------------------ pages
@@ -94,6 +99,8 @@ const pages=[
   {name:"match",path:"/match.html?id="+liveMatch.id,ready:".live-match-card"},
   {name:"court-board",path:"/court-board.html?tournament="+tour.id,ready:".tv-court"},
   {name:"checkin",path:"/checkin.html?token="+encodeURIComponent(checkinQr.token),ready:"#confirmCheckin"},
+  {name:"register",path:"/register.html?tournament="+tour.id+"&division="+division.id,ready:"#signupForm"},
+  {name:"registration",path:"/registration.html#"+signup.statusToken,ready:"#signupStatus"},
   {name:"submit-tournament",path:"/submit-tournament.html",ready:"#submitForm"},
   {name:"about",path:"/about.html",ready:"h1"},
   {name:"login",path:"/login.html",ready:"#loginForm"},

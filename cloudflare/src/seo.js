@@ -1,7 +1,7 @@
 // robots.txt and sitemap.xml, built by the Worker (read only).
 import {escapeAttr,siteOrigin,validId} from "./page-meta.js";
 
-const PRIVATE_PATHS=["/api/","/admin","/referee","/open-play-admin","/open-play-referee","/login","/checkin","/legacy-migrate"];
+const PRIVATE_PATHS=["/api/","/admin","/referee","/open-play-admin","/open-play-referee","/login","/checkin","/legacy-migrate","/register","/registration"];
 const STATIC_PAGES=["/","/ranking.html","/open-play.html","/open-play-discover.html","/about.html"];
 const MAX_URLS=5000;
 

@@ -1,5 +1,10 @@
 (()=>{
-  const API=window.PickleAPI;
+  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  // These screens build HTML strings from server data, and club, team and player
+  // names can be typed by a player: escape everything that is read, once.
+  const safe=v=>typeof v==="string"?esc(v):Array.isArray(v)?v.map(safe):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,safe(x)])):v;
+  const READS=new Set(["registrations","clubs","players","bookings","sponsors","posts","reportOverview","branding","clubEvents","clubAttendance","clubTransactions","checkinQr"]);
+  const API=new Proxy(window.PickleAPI,{get:(api,key)=>READS.has(key)?async(...args)=>safe(await api[key](...args)):api[key]});
   const money=v=>v==null||v===""?"—":Number(v).toLocaleString("vi-VN")+" đ";
   const date=v=>v?new Date(v).toLocaleString("vi-VN",{dateStyle:"short",timeStyle:"short"}):"—";
   const badge=(text,type="neutral")=>'<span class="status-chip '+type+'">'+text+'</span>';
@@ -241,5 +246,6 @@
     }};
   }
 
-  window.AdminModules={registrations,clubs,clubEvents,clubAttendance,treasury,bookings,sponsors,content,reports,settings};
+  const screens={registrations,clubs,clubEvents,clubAttendance,treasury,bookings,sponsors,content,reports,settings};
+  window.AdminModules=Object.fromEntries(Object.entries(screens).map(([name,screen])=>[name,ctx=>screen({...ctx,state:safe(ctx.state)})]));
 })();

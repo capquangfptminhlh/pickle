@@ -130,7 +130,8 @@ const ciCheck=[
   "shared/team-player-selection.js","shared/scoring-rules.js","shared/relay-draw.js","assets/public.js",
   "assets/player.js","assets/checkin.js","assets/pwa.js","assets/api.js","assets/login.js",
   "preview/preview-guard.js","preview/preview-api.js","scripts/e2e.mjs","scripts/ui-smoke.mjs",
-  "assets/draw-reveal.js","assets/draw-flex.js","assets/tournament.js"
+  "assets/draw-reveal.js","assets/draw-flex.js","assets/tournament.js","assets/register.js","assets/registration.js",
+  "assets/signup-common.js","assets/tournament-signup.js","assets/admin-registration.js"
 ];
 const globJs=dir=>existsSync(join(root,dir))?readdirSync(join(root,dir)).filter(f=>/\.(m?js)$/.test(f)).map(f=>dir+"/"+f):[];
 const syntaxFiles=[...new Set([...ciCheck,...globJs("assets"),...globJs("shared"),...globJs("preview"),...globJs("cloudflare/src"),...globJs("scripts"),"service-worker.js"])];
@@ -168,7 +169,7 @@ const integrationScripts=[
   ["scripts/registry-gallery-api.mjs"],["scripts/registry-court-safety-api.mjs"]
 ];
 // Extra Worker-backed suites added by this project (run after the CI list).
-const extraIntegration=["scripts/registry-page-sweep.mjs","scripts/registry-camera-live-ui.mjs","scripts/registry-share-ui.mjs"].filter(f=>existsSync(join(root,f)));
+const extraIntegration=["scripts/registry-page-sweep.mjs","scripts/registry-camera-live-ui.mjs","scripts/registry-share-ui.mjs","scripts/registry-signup-ui.mjs"].filter(f=>existsSync(join(root,f)));
 
 const postgresOnly=[
   "ci.yml integration: npm run migrate / npm run seed / npm start (Node + Postgres server)",
