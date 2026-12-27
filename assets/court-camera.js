@@ -111,7 +111,7 @@ function syncOverlay(host){
   if(layer.dataset.sig===key)return;
   layer.dataset.sig=key;
   const top=el("div",{class:"cam-tag"});
-  if(o.live)top.append(el("span",{class:"cam-live"},"LIVE"));
+  if(o.live)top.append(el("span",{class:"cam-live"},"TRỰC TIẾP"));
   if(o.court)top.append(el("span",{class:"cam-court"},o.court));
   const board=el("div",{class:"cam-score",role:"group","aria-label":"Tỉ số trực tiếp"});
   const match=o.id||"";

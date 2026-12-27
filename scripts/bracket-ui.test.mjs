@@ -105,7 +105,7 @@ test("winner row gets the accent background, live match is red with a LIVE label
           waitBlue:blue(css(wait).backgroundColor)||blue(css(wait).color),pt:css(document.querySelector("#tourBracket .bracket-team > b")).fontStyle};
       });
       assert.match(r.win,/linear-gradient/);
-      assert.equal(r.label,"LIVE");
+      assert.equal(r.label,"TRỰC TIẾP");
       const [lr,lg,lb]=r.liveBorder.match(/\d+/g).map(Number);assert.ok(lr>lg+60&&lr>lb+60,"live border is red: "+r.liveBorder);
       assert.ok(!r.waitBlue,"pending label must not be blue");
       assert.equal(r.pt,"italic");
@@ -173,7 +173,7 @@ test("running and paused matches show the current game points, roll only on a re
         label:m.querySelector(".bracket-match-meta b").textContent,ticks:m.querySelectorAll(".is-tick").length,scored:m.querySelectorAll(".is-scored").length}];
     })));
     let v=await read();
-    assert.deepEqual(v.s1_0.pts,["6","3"]);assert.equal(v.s1_0.label,"LIVE");assert.equal(v.s1_0.meta,"09:00 • Sân 2");
+    assert.deepEqual(v.s1_0.pts,["6","3"]);assert.equal(v.s1_0.label,"TRỰC TIẾP");assert.equal(v.s1_0.meta,"09:00 • Sân 2");
     assert.deepEqual(v.s1_1.pts,["4","8"]);assert.equal(v.s1_1.label,"TẠM DỪNG");assert.equal(v.s1_1.meta,"Sân 3");
     assert.deepEqual(v.s1_2.pts,["1","0"],"finished match keeps games won");
     assert.deepEqual(v.s1_3.pts,["",""]);assert.equal(v.s1_3.meta,"");

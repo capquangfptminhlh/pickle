@@ -17,7 +17,7 @@ export const STREAM_URL_MESSAGES={
   STREAM_URL_CREDENTIALS:"Link không được chứa tên đăng nhập hoặc mật khẩu.",
   STREAM_URL_YOUTUBE_ID:"Link YouTube chưa có mã video. Dùng dạng youtube.com/watch?v=…, youtube.com/live/…, youtu.be/… hoặc youtube.com/embed/…",
   STREAM_URL_FACEBOOK_VIDEO:"Link Facebook phải là video hoặc buổi phát trực tiếp (…/videos/…, facebook.com/watch/?v=…, fb.watch/…).",
-  STREAM_URL_UNSUPPORTED:"Chỉ hỗ trợ link YouTube, video/live Facebook hoặc luồng HLS (.m3u8). Link RTSP của camera IP cần chuyển qua YouTube Live hoặc MediaMTX trước."
+  STREAM_URL_UNSUPPORTED:"Chỉ hỗ trợ link YouTube, video hoặc phát trực tiếp Facebook hoặc luồng HLS (.m3u8). Link RTSP của camera IP cần chuyển qua YouTube Live hoặc MediaMTX trước."
 };
 const refuse=code=>({ok:false,code,message:STREAM_URL_MESSAGES[code]});
 
