@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="../assets/draw-reveal.css?v=2">
 <link rel="stylesheet" href="../assets/typography.css?v=2">
 <link rel="stylesheet" href="../assets/design-system.css?v=19">
-<link rel="stylesheet" href="../assets/site.css?v=9">
+<link rel="stylesheet" href="../assets/site.css?v=11">
 <link rel="stylesheet" href="../assets/tournament-detail.css?v=4">
 <link rel="stylesheet" href="../assets/tournament-gallery.css?v=2">
 <link rel="stylesheet" href="../assets/rule-sheet.css?v=2">
@@ -37,14 +37,13 @@
   <div class="tournament-event-banner-wrap">
     <img id="tourBannerImage" class="tournament-hero-banner" alt="" hidden>
     <div class="tournament-banner-fallback" aria-hidden="true"><span>🏓</span><b>PICKLEUP TOUR</b></div>
-    <div id="tourStatus" class="tournament-status-chip tournament-status-overlay"></div>
   </div>
   <div class="tournament-event-summary">
     <div class="tournament-summary-top">
       <div>
         <span class="tournament-app-kicker">PICKLEUP • GIẢI ĐẤU</span>
         <h1 id="tourName">Đang tải...</h1>
-        <p id="tourMeta"></p>
+        <p class="tournament-event-line"><span id="tourMeta"></span><span id="tourStatus" class="tournament-status-chip"></span></p>
       </div>
       <div class="tournament-summary-actions">
         <a id="tourRegisterLink" class="tournament-register-cta" href="#participants">Đăng ký tham gia ↗</a>
@@ -63,7 +62,6 @@
         <p id="tourContactPhone">Đang cập nhật</p>
       </article>
     </div>
-    <div id="tourHeroStats" class="tournament-hero-stats"></div>
   </div>
 </section>
 <nav class="public-container tournament-tabs" aria-label="Nội dung giải đấu">
@@ -96,6 +94,6 @@
 </main>
 <footer class="public-footer"><div class="public-container"><b>PICKLEUP.VN</b><span>Dữ liệu giải được cập nhật từ bàn điều hành</span><a class="footer-login" href="login.html">BTC đăng nhập</a></div></footer>
 <script src="preview-api.js?v=58"></script><script src="../assets/match-format.js?v=9"></script><script src="../assets/bracket-ui.js?v=42"></script><script src="../assets/team-lineup.js?v=8"></script><script src="../assets/tournament-gallery.js?v=2"></script><script src="../assets/draw-reveal.js?v=1"></script>
-  <script src="../assets/tournament.js?v=66"></script><script src="preview-pwa.js"></script>
+  <script src="../assets/tournament.js?v=67"></script><script src="preview-pwa.js"></script>
   <script src="../assets/ui-motion.js?v=41"></script>
 </body></html>

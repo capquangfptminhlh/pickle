@@ -93,13 +93,13 @@ function render(){
  const fallbackName=document.querySelector(".tournament-banner-fallback span");if(fallbackName)fallbackName.textContent=t.name;
  const timelineLink=$("#tourTimelineLink");if(timelineLink)timelineLink.href="court-timeline.html?tournament="+encodeURIComponent(t.id);
  const boardLink=$("#tourBoardLink");if(boardLink)boardLink.href="court-board.html?tournament="+encodeURIComponent(t.id);
- const banner=$("#tourBannerImage"),bannerWrap=document.querySelector(".tournament-event-banner-wrap");
+ const banner=$("#tourBannerImage"),bannerWrap=document.querySelector(".tournament-event-banner-wrap"),zoom=$("#tourPosterOpen");
  if(banner&&t.posterUrl){
    const ps=window.PickleAPI?.posterSources?.(t.posterUrl)||{src:t.posterUrl,srcset:""};
    if(ps.srcset){banner.sizes="(max-width:760px) 100vw, 620px";banner.srcset=ps.srcset}else banner.removeAttribute("srcset");
-   if(banner.getAttribute("src")!==ps.src)banner.src=ps.src;banner.alt="Poster "+t.name;banner.hidden=false;bannerWrap?.classList.add("has-banner");$("#tourPosterOpen").hidden=false;$("#tourPosterOpen").dataset.poster=t.posterUrl;
+   if(banner.getAttribute("src")!==ps.src)banner.src=ps.src;banner.alt="Poster "+t.name;banner.hidden=false;bannerWrap?.classList.add("has-banner");if(zoom){zoom.hidden=false;zoom.dataset.poster=t.posterUrl}
  }else if(banner){
-   banner.removeAttribute("src");banner.hidden=true;bannerWrap?.classList.remove("has-banner");$("#tourPosterOpen").hidden=true;
+   banner.removeAttribute("src");banner.hidden=true;bannerWrap?.classList.remove("has-banner");if(zoom)zoom.hidden=true;
  }
  const divs=state.divisions.filter(d=>d.tournamentId===t.id),dids=new Set(divs.map(d=>d.id));
  const teams=state.teams.filter(x=>dids.has(x.divisionId)),matches=state.matches.filter(x=>dids.has(x.divisionId));
@@ -111,7 +111,7 @@ function render(){
  register.hidden=!contact;
  if(contact){register.href="https://zalo.me/"+digits;register.target="_blank";register.rel="noopener noreferrer";register.textContent="Đăng ký"}
  const action=t.status==="cancelled"?null:done_?["Xem kết quả","#overview"]:ongoing?["Xem lịch & tỉ số","#schedule"]:contact?null:matches.length?["Xem lịch & tỉ số","#schedule"]:teams.length?["Xem đội tham dự","#participants"]:null;
- const mainLink=$("#tourMainLink");mainLink.hidden=!action;if(action){mainLink.textContent=action[0];mainLink.setAttribute("href",action[1])}
+ const mainLink=$("#tourMainLink");if(mainLink)mainLink.hidden=!action;if(mainLink&&action){mainLink.textContent=action[0];mainLink.setAttribute("href",action[1])}
  window.PickleSignup?.render(t.id);
  const contactName=$("#tourContactName"),contactPhone=$("#tourContactPhone"),prize=$("#tourPrizePool");
  if(contactName)contactName.textContent=t.contactName||"BTC giải đấu";if(contactPhone)contactPhone.textContent=phone||"Thông tin liên hệ đang cập nhật";if(prize)prize.textContent=t.prizePool||"Cơ cấu giải thưởng đang cập nhật.";

@@ -95,7 +95,7 @@ jobs:
       - name: Theme preference and first offline load
         run: node --test scripts/registry-theme.test.mjs
       - name: Shared public navigation and wording
-        run: node --test scripts/typography-ui.test.mjs scripts/home-ui.test.mjs scripts/site-nav-ui.test.mjs scripts/public-wording.test.mjs scripts/tournament-tabs-ui.test.mjs
+        run: node --test scripts/typography-ui.test.mjs scripts/home-ui.test.mjs scripts/site-nav-ui.test.mjs scripts/public-wording.test.mjs scripts/tournament-tabs-ui.test.mjs scripts/preview-tournament-ui.test.mjs
       - name: Blocked service-worker registration
         run: node --test scripts/pwa-registration-ui.test.mjs
       - name: Player avatar create and retry flow

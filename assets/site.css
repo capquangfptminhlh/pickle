@@ -201,7 +201,7 @@ body.route-entering { animation:routeEnterFallback .28s var(--ease-out) both; }
   .public-nav .theme-toggle { min-width:44px; }
   .mobile-app-dashboard { display:block; }
   .public-hero { display:none; }
-  .cs-mobile-filter { display:inline-flex; align-items:center; min-height:44px; margin-left:12px; padding:0 14px; border:1px solid var(--line); border-radius:var(--r-pill); background:var(--surface); color:var(--ink); vertical-align:middle; font:italic 800 15px/1 var(--display); text-transform:uppercase; }
+  .cs-mobile-filter { display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:var(--r-pill); background:var(--surface); color:var(--ink); vertical-align:middle; font:italic 800 15px/1 var(--display); text-transform:uppercase; }
   .cs-discovery { display:none; }
   .cs-discovery[data-open="true"] { display:grid; }
   .tour-card { grid-template-columns:128px minmax(0,1fr); }

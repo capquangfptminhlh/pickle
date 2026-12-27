@@ -12,6 +12,7 @@ button,a,select{touch-action:manipulation}
 .brand small{display:block;color:var(--ink-3);font-size:12px;letter-spacing:.12em}
 .heading{padding-left:20px;border-left:1px solid var(--line)}
 .heading span,.overline,.section-heading span{color:var(--green);font:italic 800 13px/1 var(--display);letter-spacing:.12em;text-transform:uppercase}
+.heading span{font-style:normal;letter-spacing:0;text-transform:none}
 .heading h1{margin:4px 0 0;font-size:24px}
 .top-actions{display:flex;flex-wrap:wrap;gap:8px}
 .top-actions a,.section-heading a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--surface-2);text-decoration:none;font:italic 800 16px/1 var(--display);text-transform:uppercase}
