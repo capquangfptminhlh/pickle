@@ -10,6 +10,8 @@ before(async()=>{
   fixture=await tournamentFixture("ongoing");
   await tournamentFixture("upcoming",{db:fixture,id:"next",name:LONG_NAME,drawn:false});
   await tournamentFixture("done",{db:fixture,id:"old",name:"Giải Mùa Thu 2026"});
+  // Sân 2 có camera: bảng điểm đè lên video cũng phải là chữ thường.
+  fixture.db.exec("UPDATE courts SET stream_url='https://www.youtube.com/watch?v=dQw4w9WgXcQ' WHERE id='cup-c2'");
 });
 after(async()=>{await site?.close()});
 
@@ -21,6 +23,8 @@ const PAGES=[
   ["/tournament.html?id=cup#standings",[".standing-row:not(.head) > span b"]],
   ["/tournament.html?id=old",[".champion-name","#tourPodium dd",".result-actions button",".rule-sheet summary, .rule-sheet-head span"]],
   ["/match.html?id=cup-m12",["#matchTeamA","#matchTeamB","#matchStage",".camera-empty",".share-btn"]],
+  ["/match.html?id=cup-m17",[".cam-score-name"]],
+  ["/match.html",["#matchNotFound a"]],
   ["/ranking.html",[".ranking-app-player b",".ranking-tabs button","#rankSearch"]]
 ];
 

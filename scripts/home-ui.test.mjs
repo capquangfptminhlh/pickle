@@ -118,6 +118,30 @@ test("posters show a real image inside their frame; missing or broken posters sh
       assert.equal(await fallback.textContent(),name);
       assert.notEqual(await fallback.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(0, 0, 0)");
     }
+    // Thẻ to không có poster: ô tên giải phủ hết chiều cao thẻ, không chừa khoảng trắng.
+    const gap=await card("bare").evaluate(el=>el.closest(".tour-card").clientHeight-el.getBoundingClientRect().height);
+    assert.ok(Math.abs(gap)<=1,"placeholder leaves "+gap+"px");
+    const overlap=await card("bare").evaluate(el=>el.getBoundingClientRect().right-el.nextElementSibling.getBoundingClientRect().left);
+    assert.ok(overlap<=1,"placeholder covers the text by "+overlap+"px");
+  });
+});
+
+test("cancelled tournaments are grouped apart and filtering renames the section",async()=>{
+  const f=await tournamentFixture("upcoming");
+  await tournamentFixture("done",{db:f,id:"old",name:"Giải Đã Đấu"});
+  await tournamentFixture("upcoming",{db:f,id:"off",name:"Giải Bị Huỷ",drawn:false});
+  f.db.exec("UPDATE tournaments SET status='cancelled' WHERE id='off'");
+  await site.withPage(f,{width:1440},async page=>{
+    await open(page);
+    const groups=page.locator("#publicTours .tour-group:visible"),title=page.locator("#homeUpcomingTitle");
+    assert.deepEqual(await groups.allTextContents(),["Giải đã diễn ra","Giải đã huỷ"]);
+    const before=await title.textContent();
+    await page.locator('#eventFilters [data-filter="done"]').click();
+    assert.equal(await title.textContent(),"Giải đấu");
+    await page.locator('#eventFilters [data-filter="all"]').click();
+    assert.equal(await title.textContent(),before);
+    await page.locator("#eventSearch").fill("Đã Đấu");
+    assert.deepEqual(await groups.allTextContents(),["Giải đã diễn ra"]);
   });
 });
 

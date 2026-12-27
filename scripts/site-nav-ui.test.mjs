@@ -91,6 +91,14 @@ for(const viewport of [{width:320,height:700},{width:390,height:844},{width:768,
   });
 }
 
+test("link Tìm buổi Open Play đủ lớn để bấm",async()=>{
+  await withPage({width:390,height:844},async page=>{
+    await open(page,"/open-play.html");
+    const box=await page.locator(".op-actions a[href='open-play-discover.html']").boundingBox();
+    assert.ok(box.height>=43.9,"cao "+box.height);
+  });
+});
+
 test("#tournaments trên trang chủ đánh dấu mục Giải đấu",async()=>{
   await withPage({width:390,height:844},async page=>{
     await open(page,"/#tournaments");

@@ -65,7 +65,7 @@ function tourMedia(t,eager){
  const ps=window.PickleAPI?.posterSources?.(t.posterUrl)||{src:t.posterUrl,srcset:""};
  const poster=t.posterUrl?'<img class="tour-poster-image" src="'+esc(ps.src)+'"'+(ps.srcset?' srcset="'+esc(ps.srcset)+'" sizes="(max-width:760px) 128px, 240px"':'')+' alt="Poster '+esc(t.name)+'"'+(eager?"":' loading="lazy"')+' decoding="async">':"";
  // Ô tên giải luôn nằm dưới ảnh: chưa tải xong hoặc lỗi thì vẫn thấy tên, không còn ô đen.
- return '<div class="tour-media"><span class="tour-poster-fallback" aria-hidden="true">'+esc(t.name)+'</span>'+poster+'</div>';
+ return '<div class="tour-media'+(poster?"":" no-poster")+'"><span class="tour-poster-fallback" aria-hidden="true">'+esc(t.name)+'</span>'+poster+'</div>';
 }
 function cardOpen(t,cls){return '<a data-motion-key="tournament:'+esc(t.id)+'" class="tour-card '+cls+'" data-tour-status="'+esc(t.status||"")+'" href="'+tourUrl(t)}
 function upcomingCard(t,i){
@@ -119,7 +119,7 @@ window.addEventListener?.("pickle:open-play",showOpenPlay);
 $("#pastMore")?.addEventListener("click",()=>{$("#publicTours").classList.add("show-all");$("#publicTours").dataset.expanded="1";$("#pastMore").hidden=true});
 // Sự kiện load/error của ảnh không nổi bọt nên phải nghe ở pha capture.
 $("#publicTours")?.addEventListener?.("load",e=>e.target.closest?.(".tour-media")?.classList.add("has-image"),true);
-$("#publicTours")?.addEventListener?.("error",e=>{if(e.target.matches?.(".tour-poster-image"))e.target.remove()},true);
+$("#publicTours")?.addEventListener?.("error",e=>{if(!e.target.matches?.(".tour-poster-image"))return;e.target.closest(".tour-media")?.classList.add("no-poster");e.target.remove()},true);
 function renderPlayers(){const el=$("#publicTopPlayers");if(!el)return;const all=[...players].filter(p=>p.active!==false).sort((a,b)=>Number(b.rating||0)-Number(a.rating||0)),top=all.slice(0,5);const rank=p=>1+all.filter(x=>Number(x.rating||0)>Number(p.rating||0)).length;el.innerHTML=top.map(p=>'<a data-motion-key="player:'+esc(p.id)+'" class="top-player-card" href="'+href('/player.html?id='+encodeURIComponent(p.id))+'"><div class="top-player-rank">'+String(rank(p)).padStart(2,"0")+'</div>'+avatar(p)+'<div class="top-player-copy"><b>'+esc(p.full_name)+'</b><span>'+esc(p.club_name||"Tự do")+(p.skillLevel?' • Trình '+esc(p.skillLevel):'')+'</span></div><strong>'+fmtRating(p.rating)+'</strong></a>').join("")||'<div class="empty">Chưa có dữ liệu rating.</div>';showSection("#top-players",all.length>0);animateNewCards(el)}
 function renderPosts(){const el=$("#publicNews");if(!el)return;showSection("#news",posts.length>0);el.innerHTML=posts.slice(0,6).map(p=>'<article class="news-card"><div class="news-card-body"><span class="eyebrow">TIN MỚI</span><h3>'+esc(p.title)+'</h3><p>'+esc(p.excerpt||"")+'</p><small>'+(p.published_at?new Date(p.published_at).toLocaleDateString("vi-VN"):"")+'</small></div></article>').join("")||'<div class="empty">BTC chưa đăng tin. Thông báo giải sẽ xuất hiện tại đây.</div>'}
 function renderSponsors(){const el=$("#publicSponsors");if(!el)return;showSection("#sponsors",sponsors.length>0);el.innerHTML=sponsors.map(s=>'<a class="public-sponsor" href="'+esc(s.website_url||"#")+'" '+(s.website_url?'target="_blank" rel="noopener noreferrer"':"")+'>'+(s.logo_url?'<img src="'+esc(s.logo_url)+'" alt="'+esc(s.name)+'">':'<b>'+esc(s.name)+'</b>')+'<span>'+esc(s.tier||"Partner")+'</span></a>').join("")||'<span class="sponsor-empty">Chưa có sponsor công khai.</span>'}

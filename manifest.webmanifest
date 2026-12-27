@@ -17,7 +17,7 @@
     {"src": "/assets/app-icon-sport-v3.svg","sizes": "any","type": "image/svg+xml","purpose": "any maskable"}
   ],
   "shortcuts": [
-    {"name":"Live Score","short_name":"Live","url":"/#live","icons":[{"src":"/assets/app-icon-sport-v3.svg","sizes":"any","type":"image/svg+xml"}]},
+    {"name":"Tỉ số trực tiếp","short_name":"Trực tiếp","url":"/#live","icons":[{"src":"/assets/app-icon-sport-v3.svg","sizes":"any","type":"image/svg+xml"}]},
     {"name":"Bảng xếp hạng","short_name":"Xếp hạng","url":"/ranking.html","icons":[{"src":"/assets/app-icon-sport-v3.svg","sizes":"any","type":"image/svg+xml"}]},
     {"name":"Cộng đồng","short_name":"Cộng đồng","url":"/#news","icons":[{"src":"/assets/app-icon-sport-v3.svg","sizes":"any","type":"image/svg+xml"}]}
   ],

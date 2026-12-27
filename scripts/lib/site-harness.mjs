@@ -38,7 +38,7 @@ export async function startSite(){
         const page=await context.newPage(),errors=[];
         page.on("pageerror",e=>errors.push(e.message));
         page.setDefaultTimeout(10000);
-        await page.addInitScript(theme=>localStorage.setItem("pickleup-theme-v2",theme),theme);
+        await page.addInitScript(theme=>{try{localStorage.setItem("pickleup-theme-v2",theme)}catch{/* khung video bị chặn không có localStorage */}},theme);
         await page.route("**/api/**",async route=>{
           const req=route.request();
           const answer=await worker.fetch(new Request(req.url(),{method:req.method(),headers:req.headers(),...(req.postData()?{body:req.postData()}:{})}),fixture.env);
