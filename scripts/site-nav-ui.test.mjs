@@ -116,12 +116,15 @@ test("tạo một buổi mở bằng API quản trị thì mục Open Play xuấ
   await withPage({width:390,height:844},async page=>{
     await open(page,"/");
     assert.equal(await page.locator('nav[data-site-nav] a[data-nav="openplay"]').count(),0);
+    assert.equal(await page.locator("#homeOpenPlay").isVisible(),false,"no Open Play button without a session");
     const created=await call("POST","/api/open-play/sessions",{title:"Buổi thử tối thứ Hai",startsAt:new Date(Date.now()+3*86400000).toISOString()});
     const id=created.id||created.session?.id;
     await call("PATCH","/api/open-play/sessions/"+id,{selfSignupEnabled:true});
     await page.reload();
     await open(page,"/");
     await checkPage(page,"/",390,OPEN_ITEMS,"Trang chủ");
+    await page.locator("#homeOpenPlay").waitFor({state:"visible"});
+    assert.equal(await page.locator("#homeOpenPlay").getAttribute("href"),"/open-play-discover.html");
     for(const path of ["/tournament.html?id=tour","/open-play-discover.html","/match.html?id=match"]){
       await open(page,path);
       await checkPage(page,path,390,OPEN_ITEMS,path.startsWith("/open-play")?"Open Play":"Giải đấu");

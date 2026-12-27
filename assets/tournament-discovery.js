@@ -15,7 +15,7 @@
     if(filter==="all")return true;
     if(filter==="open")return ["open","registration","upcoming"].includes(value);
     if(filter==="live")return ["live","ongoing"].includes(value);
-    if(filter==="done")return ["done","completed"].includes(value);
+    if(filter==="done")return ["done","completed","past"].includes(value);
     return false;
   };
   const apply=()=>{
@@ -26,6 +26,13 @@
       card.hidden=!show;
       if(show)visible++;
     }
+    // Đang tìm/lọc thì tìm cả giải cũ đang gấp lại; bỏ lọc thì gấp như trước.
+    const filtering=Boolean(query)||status!=="all";
+    root.classList.toggle("show-all",filtering||root.dataset.expanded==="1");
+    const group=root.querySelector(".tour-group");
+    if(group)group.hidden=!cards.some(card=>!card.hidden&&card.classList.contains("tour-row"));
+    const more=document.getElementById("pastMore");
+    if(more)more.hidden=filtering||root.dataset.expanded==="1"||!root.querySelector(".tour-older");
     count.textContent=visible+"/"+cards.length+" giải phù hợp";
     empty.hidden=visible!==0||cards.length===0;
   };

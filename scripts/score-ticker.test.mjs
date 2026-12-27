@@ -1,4 +1,4 @@
-// Running score strip on the home and tournament pages: live + just finished matches only,
+// Running score strip on the tournament page (the home page lists live matches itself): live + just finished matches only,
 // hidden when there are none, decorative, pauses on hidden tab and stays still with reduced motion.
 import assert from "node:assert/strict";
 import {before,after,test} from "node:test";
@@ -45,7 +45,15 @@ async function open(path,matches,options={}){
   return {ctx,page};
 }
 
-for(const path of ["/index.html","/tournament.html?id=t1"]){
+test("home page has no ticker: live matches have their own section",async()=>{
+  const {ctx,page}=await open("/index.html",running);
+  try{
+    await page.locator("#publicMatches .public-match").waitFor();
+    assert.equal(await page.locator("#scoreTicker").count(),0);
+  }finally{await ctx.close()}
+});
+
+for(const path of ["/tournament.html?id=t1"]){
   test(`${path}: ticker shows live and just finished scores`,async()=>{
     const {ctx,page}=await open(path,running);
     try{
@@ -69,7 +77,7 @@ for(const path of ["/index.html","/tournament.html?id=t1"]){
 }
 
 test("reduced motion: ticker does not move",async()=>{
-  const {ctx,page}=await open("/index.html",running,{reducedMotion:"reduce"});
+  const {ctx,page}=await open("/tournament.html?id=t1",running,{reducedMotion:"reduce"});
   try{
     await page.locator("#scoreTicker").waitFor();
     assert.equal(await page.locator(".ds-ticker__track").evaluate(n=>getComputedStyle(n).animationName),"none");

@@ -99,7 +99,8 @@ try{
           assert.ok(loginBox.height>=44&&loginBox.width>=44,"login touch target is at least 44px");
           assert.ok(loginBox.x>=0&&loginBox.x+loginBox.width<=viewport.width&&loginBox.y>=0&&loginBox.y+loginBox.height<=viewport.height,"login fits the initial viewport");
           for(const box of [brandBox,themeBox].filter(Boolean))assert.ok(loginBox.x+loginBox.width<=box.x+.1||box.x+box.width<=loginBox.x+.1||loginBox.y+loginBox.height<=box.y+.1||box.y+box.height<=loginBox.y+.1,"login does not overlap branding or theme control");
-          const loginStyle=await login.evaluate(el=>{const s=getComputedStyle(el);return {fg:s.color,bg:s.backgroundColor}});
+          // Mục điều hướng trong suốt: nền thật là nền của phần tử cha gần nhất có tô màu.
+          const loginStyle=await login.evaluate(el=>{const fg=getComputedStyle(el).color;let node=el,bg=getComputedStyle(el).backgroundColor;while(node&&(bg==="transparent"||/, 0\)$/.test(bg))){node=node.parentElement;bg=node?getComputedStyle(node).backgroundColor:"rgb(255, 255, 255)"}return {fg,bg}});
           assert.ok(contrast(loginStyle.fg,loginStyle.bg)>=4.5,"login text contrast in selected theme");
         }
         const style=await page.locator("body").evaluate(el=>{const s=getComputedStyle(el);return {bg:s.backgroundColor,fg:s.color,scheme:s.colorScheme,theme:el.classList.contains("site-sport")}});
