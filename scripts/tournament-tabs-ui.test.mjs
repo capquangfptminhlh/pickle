@@ -156,3 +156,19 @@ test("giải chưa bốc thăm: chỉ có Tổng quan và Đội",async()=>{
     assert.deepEqual(errors,[]);
   });
 });
+
+// Sơ đồ dự kiến nằm trong tab đang ẩn: GSAP tạm gắn phần tử ẩn vào DOM để đo, từng làm
+// bracket-motion.js chạy lại mãi và treo trang trên máy bật chuyển động.
+test("a planned bracket inside a hidden tab never freezes the page",async()=>{
+  const fixture=await tournamentFixture("upcoming");
+  fixture.db.exec("DELETE FROM matches WHERE bracket_slot IS NOT NULL");
+  await site.withPage(fixture,{reducedMotion:"no-preference"},async(page,errors)=>{
+    for(const hash of ["","#knockout","#overview"]){
+      await page.goto(site.base+"/tournament.html?id=cup"+hash,{waitUntil:"domcontentloaded",timeout:8000});
+      await page.locator("#tourBracket .bracket-round-pro").first().waitFor({state:"attached",timeout:8000});
+      const answered=await Promise.race([page.evaluate(()=>new Promise(r=>setTimeout(()=>r(true),600))),new Promise(r=>setTimeout(()=>r(false),5000))]);
+      assert.ok(answered,"main thread stays responsive "+hash);
+    }
+    assert.deepEqual(errors,[]);
+  });
+});

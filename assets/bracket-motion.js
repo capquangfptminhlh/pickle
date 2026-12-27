@@ -71,10 +71,15 @@
     });
   }
 
+  // Each element animates once, and only when it is on screen. GSAP measures hidden elements by
+  // re-attaching them to the document, which would wake the observer below again and again.
+  const entered = new WeakSet();
   function entrance(root) {
     const api = motion();
     if (!api?.entrance) return;
-    const targets = root.querySelectorAll(".bracket-round-pro, .bracket-connectors");
+    const targets = [...root.querySelectorAll(".bracket-round-pro, .bracket-connectors")]
+      .filter(element => !entered.has(element) && element.getClientRects().length);
+    targets.forEach(element => entered.add(element));
     if (!targets.length) return;
     api.entrance(targets, { key: `bracket-draw:${root.id || "root"}`, y: 12, scale: 0.995, duration: 0.42, stagger: 0.09 });
   }
