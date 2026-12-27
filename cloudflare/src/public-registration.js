@@ -1,10 +1,12 @@
 // Player self-registration (no account). A request is only a request: players,
 // teams and registrations are created later, when the organizer approves it.
 // Privacy: never log request bodies, phone numbers or status codes.
-import {json,nowIso,uid,safeJsonParse} from "./util.js";
+import {json,nowIso,uid,safeJsonParse,slugify} from "./util.js";
 import {playerCountRange} from "../../shared/team-player-selection.js";
 
-export const RATE_LIMIT=5,RATE_WINDOW_MS=10*60*1000,PENDING_LIMIT=200;
+// Per sender address. Players at one venue often share an address (court wifi,
+// mobile carrier), so the limit leaves room for a club signing up together.
+export const RATE_LIMIT=20,RATE_WINDOW_MS=10*60*1000,PENDING_LIMIT=200;
 const MAX_BODY_BYTES=16*1024;
 
 const MESSAGES={
@@ -28,7 +30,7 @@ const MESSAGES={
   TEXT_TOO_LONG:"Nội dung nhập quá dài.",
   INVALID_TEXT:"Nội dung có ký tự không hợp lệ.",
   CONSENT_REQUIRED:"Bạn cần đồng ý cho BTC dùng thông tin để liên hệ.",
-  DUPLICATE_REGISTRATION:"Số điện thoại này đã đăng ký nội dung này rồi. Hãy mở lại link trạng thái đã lưu hoặc liên hệ BTC.",
+  DUPLICATE_REGISTRATION:"Số điện thoại này đã gửi đơn cho đúng các thành viên này rồi. Hãy mở lại link trạng thái đã lưu hoặc liên hệ BTC.",
   RATE_LIMITED:"Bạn gửi quá nhiều đơn. Vui lòng thử lại sau ít phút.",
   DIVISION_QUEUE_FULL:"Nội dung này đang có quá nhiều đơn chờ duyệt. Vui lòng liên hệ BTC.",
   CONTACT_ORGANIZER:"Đơn đã được duyệt. Vui lòng liên hệ BTC để huỷ.",
@@ -77,6 +79,11 @@ const length=s=>[...s].length;
 function validName(value){
   const s=cleanLine(value);
   return s&&length(s)>=2&&length(s)<=80&&/\p{L}/u.test(s)?s:null;
+}
+
+// Same people, whatever the order, letter case or accents typed.
+export function membersKey(members){
+  return sha256(members.map(m=>slugify(m.fullName)).sort().join("|"));
 }
 
 export function memberRange(division){
@@ -195,17 +202,18 @@ async function register(request,env,divisionId){
   // tap, lost response) return the same code instead of a dead end.
   const key=typeof body.submissionKey==="string"&&/^[A-Za-z0-9_-]{22,100}$/.test(body.submissionKey)?body.submissionKey:null;
   const submissionHash=key?await sha256(JSON.stringify([key,value])):null;
+  const teamKey=await membersKey(value.members);
   const tokenFor=async requestId=>key?await hmacHex(env,"registration-status|"+requestId+"|"+key):null;
   const replay=async()=>{
-    const row=await one(env,"SELECT id,status,submission_hash,status_token_hash FROM registration_requests WHERE division_id=? AND contact_phone=? AND status IN ('pending','approved','waitlist')",division.id,value.contactPhone);
+    const row=await one(env,"SELECT id,status,submission_hash,status_token_hash FROM registration_requests WHERE division_id=? AND contact_phone=? AND members_key=? AND status IN ('pending','approved','waitlist')",division.id,value.contactPhone,teamKey);
     if(!row)return null;
     const token=submissionHash&&row.submission_hash===submissionHash?await tokenFor(row.id):null;
     if(token&&await sha256(token)===row.status_token_hash)return reply(request,env,{ok:true,status:row.status,statusToken:token,repeated:true});
     return failure(request,env,"DUPLICATE_REGISTRATION",409);
   };
   // An approval whose registration the organizer later removed no longer blocks.
-  await env.DB.prepare("UPDATE registration_requests SET status='cancelled',updated_at=? WHERE division_id=? AND contact_phone=? AND status='approved' AND NOT EXISTS (SELECT 1 FROM registrations r WHERE r.id=registration_requests.registration_id AND r.status<>'cancelled')")
-    .bind(nowIso(),division.id,value.contactPhone).run();
+  await env.DB.prepare("UPDATE registration_requests SET status='cancelled',updated_at=? WHERE division_id=? AND contact_phone=? AND members_key=? AND status='approved' AND NOT EXISTS (SELECT 1 FROM registrations r WHERE r.id=registration_requests.registration_id AND r.status<>'cancelled')")
+    .bind(nowIso(),division.id,value.contactPhone,teamKey).run();
   const repeated=await replay();
   if(repeated)return repeated;
 
@@ -216,12 +224,12 @@ async function register(request,env,divisionId){
   try{
     // One statement, so the limits and the waitlist decision cannot be raced.
     saved=await env.DB.prepare(
-      "INSERT INTO registration_requests(id,division_id,members,contact_name,contact_phone,club_name,note,status,status_token_hash,submission_hash,ip_hash,created_at,updated_at) "+
-      "SELECT ?,d.id,?,?,?,?,?,CASE WHEN d.registration_max_teams IS NOT NULL AND "+APPROVED_COUNT+">=d.registration_max_teams THEN 'waitlist' ELSE 'pending' END,?,?,?,?,? "+
+      "INSERT INTO registration_requests(id,division_id,members,members_key,contact_name,contact_phone,club_name,note,status,status_token_hash,submission_hash,ip_hash,created_at,updated_at) "+
+      "SELECT ?,d.id,?,?,?,?,?,?,CASE WHEN d.registration_max_teams IS NOT NULL AND "+APPROVED_COUNT+">=d.registration_max_teams THEN 'waitlist' ELSE 'pending' END,?,?,?,?,? "+
       "FROM divisions d JOIN tournaments t ON t.id=d.tournament_id WHERE d.id=? AND d.active=1 AND d.registration_open=1 AND t.public_visible=1 AND t.status NOT IN ('completed','cancelled') "+
       "AND (SELECT COUNT(*) FROM registration_requests q WHERE q.ip_hash=? AND q.created_at>?)<? "+
       "AND (SELECT COUNT(*) FROM registration_requests q WHERE q.division_id=d.id AND q.status IN ('pending','waitlist'))<?"
-    ).bind(id,JSON.stringify(value.members),value.contactName,value.contactPhone,value.clubName||null,value.note||null,
+    ).bind(id,JSON.stringify(value.members),teamKey,value.contactName,value.contactPhone,value.clubName||null,value.note||null,
       await sha256(token),submissionHash,ipHash,at,at,division.id,ipHash,since,RATE_LIMIT,PENDING_LIMIT).run();
   }catch(error){
     if(!String(error?.message||"").includes("UNIQUE constraint failed"))throw error;

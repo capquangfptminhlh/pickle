@@ -4,7 +4,7 @@ import {DatabaseSync} from "node:sqlite";
 import {readFileSync,readdirSync} from "node:fs";
 import {accountFixture} from "./helpers/accounts-fixture.mjs";
 import worker from "../src/index.js";
-import {normalizeVnPhone,maskPhone,PENDING_LIMIT} from "../src/public-registration.js";
+import {normalizeVnPhone,maskPhone,PENDING_LIMIT,RATE_LIMIT} from "../src/public-registration.js";
 
 const MIGRATION="0028_public_registration.sql";
 let keySeq=0;
@@ -154,21 +154,30 @@ test("server validates members, names, contact, consent and body size",async()=>
   assert.equal((await f.register("singles",solo("0900000005",'"><script>alert(1)</script>',{note:"dòng 1\ndòng 2"}))).status,201);
 });
 
-test("one live request per phone and division; a retry gets the same code",async()=>{
+test("one live request per phone and line-up; a retry gets the same code",async()=>{
   const f=await fixture();
   const body=solo("0912 345 678","Vận Động Viên A",{submissionKey:submissionKey()});
   const [a,b]=await Promise.all([f.register("singles",body),f.register("singles",body)]);
   assert.deepEqual([a.status,b.status].sort(),[200,201]);
   assert.equal(a.data.statusToken,b.data.statusToken);
   assert.equal((await f.register("singles",body)).data.statusToken,a.data.statusToken);
-  for(const phone of ["+84912345678","84-912-345-678"]){
-    const r=await f.register("singles",solo(phone,"Người Khác",{submissionKey:submissionKey()}));
-    assert.equal(r.status,409);assert.equal(r.data.error,"DUPLICATE_REGISTRATION");assert.ok(!r.data.statusToken);
+  // The same person again, however the phone or the name is typed.
+  for(const [phone,name] of [["+84912345678","Vận Động Viên A"],["84-912-345-678","van dong vien a"],["0912345678","VẬN  ĐỘNG VIÊN A"]]){
+    const r=await f.register("singles",solo(phone,name,{submissionKey:submissionKey()}));
+    assert.equal(r.status,409,name);assert.equal(r.data.error,"DUPLICATE_REGISTRATION");assert.ok(!r.data.statusToken);
   }
-  // Knowing another person's key is not enough if the content differs.
-  assert.equal((await f.register("singles",{...body,members:[member("Đổi Tên")]})).status,409);
+  // Knowing another person's key and changing only the note is not a retry.
+  assert.equal((await f.register("singles",{...body,note:"khác"})).status,409);
   assert.equal(f.count("registration_requests"),1);
-  assert.equal((await f.register("doubles",form([member("Một Người"),member("Hai Người")],"0912345678"))).status,201);
+  // A club contact may send other players with the same phone; each gets its own code.
+  const other=await f.register("singles",{...body,members:[member("Người Khác")]});
+  assert.equal(other.status,201);assert.notEqual(other.data.statusToken,a.data.statusToken);
+  const pair=[member("Một Người"),member("Hai Người")];
+  assert.equal((await f.register("doubles",form(pair,"0912345678"))).status,201);
+  assert.equal((await f.register("doubles",form([member("Ba Người"),member("Một Người")],"0912345678"))).status,201);
+  // The same pair in another order is still the same team.
+  assert.equal((await f.register("doubles",form([member("hai người"),member("Một Người")],"0912345678"))).status,409);
+  assert.equal(f.count("registration_requests"),4);
   f.db.exec("UPDATE registration_requests SET status='rejected' WHERE division_id='singles'");
   assert.equal((await f.register("singles",solo("0912345678"))).status,201);
 });
@@ -190,7 +199,7 @@ test("rate limits answer 429 with Retry-After and the honeypot writes nothing",a
   const trap=await f.register("singles",solo("0900000030","Bot",{website:"http://spam.invalid"}));
   assert.equal(trap.status,201);assert.match(trap.data.statusToken,/^[0-9a-f]{48}$/);
   assert.equal(f.count("registration_requests"),0);
-  for(let i=0;i<5;i++)assert.equal((await f.register("singles",solo("090000003"+i))).status,201);
+  for(let i=0;i<RATE_LIMIT;i++)assert.equal((await f.register("singles",solo("09000003"+String(i).padStart(2,"0")))).status,201);
   const limited=await f.register("singles",solo("0900000039"));
   assert.equal(limited.status,429);assert.equal(limited.data.error,"RATE_LIMITED");
   const wait=Number(limited.headers.get("Retry-After"));assert.ok(wait>0&&wait<=600);

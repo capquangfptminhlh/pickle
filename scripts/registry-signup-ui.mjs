@@ -165,6 +165,11 @@ try{
     assert.equal(await page.evaluate(()=>document.activeElement.id),"f-members-0-fullName");
     // Fill with the keyboard only.
     await page.keyboard.type(names[0]);
+    // A corrected field loses its error at once; the others keep theirs.
+    assert.equal(await page.locator("#f-members-0-fullName").getAttribute("aria-invalid"),null);
+    assert.equal(await page.locator("#f-members-0-fullName-error").isHidden(),true);
+    assert.equal(await page.locator("#f-contactPhone").getAttribute("aria-invalid"),"true");
+    assert.equal(await page.locator("#signupAlert").textContent(),"Còn 4 chỗ cần sửa.");
     await page.locator("#f-members-1-fullName").focus();await page.keyboard.type(names[1].normalize("NFD"));
     await page.locator("#f-contactName").focus();await page.keyboard.type("Người Liên Hệ Thử");
     await page.keyboard.press("Tab");

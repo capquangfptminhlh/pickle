@@ -160,7 +160,16 @@
     if(!division)return unavailable("Không tìm thấy nội dung thi đấu.");
     if(!division.open)return unavailable({not_open:"Nội dung này chưa mở đăng ký.",deadline:"Đã hết hạn đăng ký.",finished:"Giải đã kết thúc hoặc đã huỷ."}[division.closedReason]||"Nội dung đang đóng đăng ký.");
     root.innerHTML=formHtml();
-    document.querySelector("#signupForm").addEventListener("submit",submit);
+    const form=document.querySelector("#signupForm");
+    form.addEventListener("submit",submit);
+    // A corrected field loses its error at once, and the summary follows.
+    form.addEventListener("input",event=>{
+      const control=event.target;
+      if(!control.name||control.getAttribute("aria-invalid")!=="true")return;
+      setError(control.name,"");
+      const left=form.querySelectorAll('[aria-invalid="true"]').length;
+      document.querySelector("#signupAlert").textContent=left?"Còn "+left+" chỗ cần sửa.":"";
+    });
   }
   start();
 })();

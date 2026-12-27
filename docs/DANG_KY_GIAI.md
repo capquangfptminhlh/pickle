@@ -31,9 +31,9 @@ Chỉ chạy trên Cloudflare Worker + D1 (máy chủ Node cũ trả danh sách 
 ## Luật
 - **Thành viên**: đơn 1; đôi 2; đôi nam nữ đúng 1 nam + 1 nữ; đồng đội đúng `relay_team_size`, không đặt thì 1–4.
 - **Trường**: họ tên 2–80 ký tự (NFC, không ký tự điều khiển); trình độ tự khai 1.0–8.0 (tuỳ chọn, mặc định 3.0 khi tạo hồ sơ, hạng B); số điện thoại Việt Nam chuẩn hoá về `0…`; CLB ≤ 80; ghi chú ≤ 500; body ≤ 16 KB.
-- **Trùng**: cùng số điện thoại + nội dung + đơn đang `pending`/`approved`/`waitlist` → 409 (khoá bằng unique index). Gửi lại đúng đơn đó từ cùng form (cùng `submissionKey`) nhận lại mã cũ. BTC huỷ đăng ký rồi thì số đó đăng ký lại được.
+- **Trùng**: cùng số điện thoại + cùng nội dung + cùng các thành viên (không kể thứ tự, hoa thường, dấu) + đơn đang `pending`/`approved`/`waitlist` → 409 (khoá bằng unique index). Một đầu mối CLB dùng một số điện thoại đăng ký nhiều đội khác nhau thì được. Gửi lại đúng đơn đó từ cùng form (cùng `submissionKey`) nhận lại mã cũ. BTC huỷ đăng ký rồi thì đội đó đăng ký lại được.
 - **Đủ chỗ**: số đăng ký `approved` đạt số đội tối đa → đơn mới vào `waitlist`. BTC vẫn duyệt vượt được (có cảnh báo).
-- **Tần suất**: ≤ 5 đơn / 10 phút / người gửi (IP băm HMAC), ≤ 200 đơn đang chờ / nội dung → 429 kèm `Retry-After`. Ô bẫy `website` có giá trị → trả thành công giả, không ghi.
+- **Tần suất**: ≤ 20 đơn / 10 phút / người gửi (IP băm HMAC), ≤ 200 đơn đang chờ / nội dung → 429 kèm `Retry-After`. Ô bẫy `website` có giá trị → trả thành công giả, không ghi.
 - **Đóng đăng ký**: chưa bật, đã tới hạn, giải `completed`/`cancelled`, nội dung ngừng hoạt động hoặc giải ẩn.
 
 ## Dữ liệu cá nhân
@@ -50,8 +50,9 @@ Số liên hệ không được chép vào hồ sơ VĐV, không vào log, audit
 **Xoá/huỷ**: đơn chưa duyệt, bị từ chối hoặc đã huỷ → nút **Xoá đơn** (mất luôn số điện thoại). Đơn đã duyệt → huỷ đăng ký ở **Đăng ký & Check-in** trước (đội vẫn còn, muốn bỏ thì rút/xoá đội), sau đó mới Xoá đơn. Xoá nội dung hoặc giải thì đơn bị xoá theo.
 
 ## Giới hạn đã biết
-- Câu trả lời 409 cho biết một số điện thoại đã đăng ký nội dung đó; việc dò bằng 409 chưa bị giới hạn tần suất.
-- Nhiều người chung một IP (mạng di động, wifi sân) dùng chung hạn mức 5 đơn / 10 phút.
+- Câu trả lời 409 cho biết đúng số điện thoại đó đã gửi đơn cho đúng các thành viên đó; người dò phải biết trước cả số lẫn tên. Việc dò bằng 409 chưa bị giới hạn tần suất.
+- Nhiều người chung một IP (mạng di động, wifi sân) dùng chung hạn mức 20 đơn / 10 phút.
+- Cùng một người gõ tên khác hẳn (ví dụ thêm biệt danh) thì thành hai đơn; BTC thấy trùng số điện thoại khi duyệt.
 - Số chỗ chỉ tính đăng ký đã duyệt; đội BTC tạo tay mà không tạo đăng ký thì không tính, đơn đang chờ cũng không giữ chỗ.
 - Mất link và xoá dữ liệu trình duyệt thì không lấy lại được mã; người chơi liên hệ BTC.
 - Không có thông báo tự động khi được duyệt.
@@ -64,4 +65,4 @@ Cần migration `0028_public_registration.sql` (chỉ thêm) áp lên D1 **trư�
 2. Giữ số điện thoại bao lâu sau giải; có tự xoá không.
 3. Có gửi thông báo Zalo/SMS khi được duyệt không.
 4. Trình độ tự khai 1.0–8.0 và mặc định 3.0 đã phù hợp chưa.
-5. Có cần giới hạn số lần thử trùng để chống dò số điện thoại không.
+5. Hạn mức 20 đơn / 10 phút mỗi địa chỉ mạng đã phù hợp chưa (thấp hơn thì chặn rác tốt hơn nhưng dễ chặn nhầm cả CLB dùng chung wifi).

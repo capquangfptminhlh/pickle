@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS registration_requests (
   id TEXT PRIMARY KEY,
   division_id TEXT NOT NULL,
   members TEXT NOT NULL,
+  members_key TEXT NOT NULL DEFAULT '',
   contact_name TEXT NOT NULL,
   contact_phone TEXT NOT NULL,
   club_name TEXT,
@@ -29,9 +30,10 @@ CREATE TABLE IF NOT EXISTS registration_requests (
   FOREIGN KEY(reviewed_by) REFERENCES app_users(id) ON DELETE SET NULL
 );
 
--- One live request per phone number and division, enforced during the write.
-CREATE UNIQUE INDEX IF NOT EXISTS idx_registration_requests_live_phone
-ON registration_requests(division_id,contact_phone)
+-- One live request per contact phone and line-up in a division, enforced during
+-- the write. A club contact may send several different teams with one phone.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_registration_requests_live_team
+ON registration_requests(division_id,contact_phone,members_key)
 WHERE status IN ('pending','approved','waitlist');
 CREATE INDEX IF NOT EXISTS idx_registration_requests_division ON registration_requests(division_id,status,created_at);
 CREATE INDEX IF NOT EXISTS idx_registration_requests_ip ON registration_requests(ip_hash,created_at);
