@@ -31,7 +31,7 @@
     return '<li class="signup-division"><div><b>'+C.esc(d.name)+"</b><small>"+C.esc(facts.join(" · "))+"</small>"+
       (full?'<small class="signup-full">Đã đủ đội — vẫn nhận danh sách chờ</small>':"")+
       (d.open?"":"<small>"+C.esc(CLOSED[d.closedReason]||"Đang đóng")+"</small>")+"</div>"+
-      (d.open?'<a class="btn primary" href="'+C.esc(url)+'" aria-label="Đăng ký '+C.esc(d.name)+'">'+(full?"Vào danh sách chờ":"Đăng ký")+"</a>":"")+"</li>";
+      (d.open?'<a class="btn" href="'+C.esc(url)+'" aria-label="Đăng ký '+C.esc(d.name)+'">'+(full?"Vào danh sách chờ":"Đăng ký")+"</a>":"")+"</li>";
   }
 
   function cta(){

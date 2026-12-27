@@ -21,7 +21,8 @@ const dayKey=d=>d.toLocaleDateString("en-CA",{timeZone:VN_TZ});
 const isOver=t=>["done","completed","past","cancelled"].includes(t.status);
 const startMs=t=>Date.parse(t.startAt||"")||0;
 const upcomingTours=()=>state.tournaments.filter(t=>!isOver(t)).sort((a,b)=>(startMs(a)||Infinity)-(startMs(b)||Infinity));
-const pastTours=()=>state.tournaments.filter(isOver).sort((a,b)=>startMs(b)-startMs(a));
+const pastTours=()=>state.tournaments.filter(t=>isOver(t)&&t.status!=="cancelled").sort((a,b)=>startMs(b)-startMs(a));
+const cancelledTours=()=>state.tournaments.filter(t=>t.status==="cancelled").sort((a,b)=>startMs(b)-startMs(a));
 const tourUrl=t=>href('/tournament.html?id='+encodeURIComponent(t.id));
 const PAST_SHOWN=5;
 // Giải nào còn nội dung nhận đăng ký: hỏi đúng API công khai mà trang giải đang dùng.
@@ -81,11 +82,11 @@ function pastRow(t,i){
 let paintedTours=null;
 function renderTours(){
  const root=$("#publicTours");if(!root)return;
- const next=upcomingTours(),past=pastTours();
- const html=next.map(upcomingCard).join("")+(past.length?'<h2 class="tour-group">Giải đã diễn ra</h2>'+past.map(pastRow).join(""):"");
+ const next=upcomingTours(),past=pastTours(),off=cancelledTours();
+ const html=next.map(upcomingCard).join("")+(past.length?'<h2 class="tour-group">Giải đã diễn ra</h2>'+past.map(pastRow).join(""):"")+(off.length?'<h2 class="tour-group">Giải đã huỷ</h2>'+off.map(t=>pastRow(t,0)).join(""):"");
  if(html!==paintedTours){paintedTours=html;root.innerHTML=html}
  const none=$("#homeNoUpcoming");if(none)none.hidden=next.length>0;
- const title=$("#homeUpcomingTitle");if(title)title.textContent=next.some(t=>t.status==="live")?"Giải đang và sắp diễn ra":"Giải sắp tới";
+ const title=$("#homeUpcomingTitle");if(title){title.dataset.base=next.some(t=>t.status==="live")?"Giải đang và sắp diễn ra":"Giải sắp tới";title.textContent=root.dataset.filtering?"Giải đấu":title.dataset.base}
  const more=$("#pastMore");if(more){more.hidden=past.length<=PAST_SHOWN||root.classList.contains("show-all");more.textContent="Xem thêm "+Math.max(0,past.length-PAST_SHOWN)+" giải đã diễn ra"}
 }
 // Một nút chính duy nhất, theo đúng thứ tự ưu tiên: đang đấu → mở đăng ký → sắp diễn ra → danh sách.

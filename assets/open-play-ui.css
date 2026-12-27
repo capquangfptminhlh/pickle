@@ -62,6 +62,7 @@ html[data-theme="dark"] .arena-op button:not(.secondary):not(.danger):not(.theme
 .op-small,.op-field-note,.arena-op p.op-small,.arena-op p.op-field-note { font-size:13px; color:var(--ink-2); }
 .arena-op .op-field-note { margin:6px 0 10px; }
 .op-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:14px; }
+.op-actions > a { display:inline-flex; align-items:center; min-height:44px; }
 .op-divider { margin:24px 0; border:0; border-top:1px solid var(--line); }
 .arena-op .op-subhead { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:22px 0 10px; font-size:22px; }
 .op-subhead .op-small { font:600 13px/1.4 var(--body); text-transform:none; }

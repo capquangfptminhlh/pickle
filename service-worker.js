@@ -55,7 +55,6 @@ const STATIC=[
   "/assets/site.css?v=9",
   "/assets/draw-reveal.css?v=2",
   "/assets/public.js?v=58",
-  "/assets/public.js?v=58",
   "/assets/vendor/gsap-3.15.0.min.js",
   "/assets/motion-system.js?v=2",
   "/assets/motion-system.js",
