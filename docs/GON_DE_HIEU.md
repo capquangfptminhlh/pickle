@@ -86,7 +86,7 @@ việc).
 
 | | Trước | Sau |
 |---|---|---|
-| Chiều cao trang giải (16 đội, 4 bảng, 32 trận, 4 sân) | 13.829px (site thật, 375px) | cao nhất một tab: 4.012px (390px, lịch khi đang đấu); tổng quan 1.751–1.970px |
+| Chiều cao trang giải (16 đội, 4 bảng, 32 trận, 4 sân) | 13.829px (site thật, 375px) | cao nhất một tab: 4.012px (390px, lịch khi đang đấu); tổng quan 1.710–1.970px |
 | Số mục thanh dưới | 5, mỗi trang một bộ khác nhau | 4 (5 khi có buổi Open Play), mọi trang như nhau |
 | Trang trận, trang đăng nhập | không có điều hướng | có |
 | Đầu trang chủ (390px) | ba nút, hai khối | 196px, một nút chính |
