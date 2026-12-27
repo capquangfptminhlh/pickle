@@ -31,7 +31,7 @@
     return '<li class="signup-division"><div><b>'+C.esc(d.name)+"</b><small>"+C.esc(facts.join(" · "))+"</small>"+
       (full?'<small class="signup-full">Đã đủ đội — vẫn nhận danh sách chờ</small>':"")+
       (d.open?"":"<small>"+C.esc(CLOSED[d.closedReason]||"Đang đóng")+"</small>")+"</div>"+
-      (d.open?'<a class="btn primary" href="'+C.esc(url)+'" aria-label="Đăng ký '+C.esc(d.name)+'">'+(full?"Vào danh sách chờ":"Đăng ký")+"</a>":"")+"</li>";
+      (d.open?'<a class="btn" href="'+C.esc(url)+'" aria-label="Đăng ký '+C.esc(d.name)+'">'+(full?"Vào danh sách chờ":"Đăng ký")+"</a>":"")+"</li>";
   }
 
   function cta(){
@@ -39,7 +39,8 @@
     if(!link||!openDivisions().length)return;
     link.hidden=false;link.style.removeProperty("display");
     link.setAttribute("href","#dang-ky");link.removeAttribute("target");link.removeAttribute("rel");
-    link.textContent="Đăng ký tham gia";
+    link.textContent="Đăng ký";
+    const other=document.querySelector("#tourMainLink");if(other)other.hidden=true;
   }
 
   function paint(){
@@ -52,9 +53,9 @@
       "</div>";
     if(!section){
       section=document.createElement("section");section.id="dang-ky";section.className="public-section community-section signup-section";
-      const anchor=document.querySelector("#overview");
-      if(!anchor)return;
-      anchor.before(section);painted="";
+      const slot=document.querySelector("#tourSignupSlot");
+      if(!slot)return;
+      slot.appendChild(section);painted="";
       if(location.hash==="#dang-ky")requestAnimationFrame(()=>section.scrollIntoView());
     }
     if(html!==painted){section.innerHTML=html;painted=html}

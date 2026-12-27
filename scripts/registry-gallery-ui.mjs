@@ -45,7 +45,7 @@ try{
   await page.waitForFunction(id=>document.querySelector(`[data-gallery-caption="${id}"]`)?.value==='Đã chỉnh chú thích',first.id);
   assert.equal(await page.locator('.gallery-manager').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
   await page.locator('[data-gallery-close]').first().click();
-  await page.goto(base+'/tournament.html?id=own');await page.locator('[data-gallery-view]').first().waitFor();
+  await page.goto(base+'/tournament.html?id=own#memories');await page.locator('[data-gallery-view]').first().waitFor();
   assert.equal(await page.locator('#tourGallery').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
   assert.equal(await page.locator('[data-gallery-view]').count(),2);assert.ok((await page.locator('.gallery-caption').allTextContents()).includes('Đã chỉnh chú thích'));
   await page.locator('[data-gallery-view]').first().click();await page.locator('.gallery-viewer').waitFor();await page.keyboard.press('ArrowRight');await page.locator('.gallery-viewer-nav span').filter({hasText:'2 / 2'}).waitFor();await page.keyboard.press('Escape');

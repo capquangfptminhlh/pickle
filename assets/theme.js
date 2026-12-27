@@ -10,7 +10,7 @@
     if(meta)meta.content=theme==='dark'?'#101914':'#f4f7f4';
     const button=document.getElementById('themeToggle');
     if(button){
-      button.textContent=theme==='dark'?'☀ Sáng':'☾ Tối';
+      button.textContent=theme==='dark'?'☀':'☾';
       button.setAttribute('aria-label',theme==='dark'?'Chuyển sang nền sáng':'Chuyển sang nền tối');
       button.title=button.getAttribute('aria-label');
     }

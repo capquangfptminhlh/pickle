@@ -61,7 +61,7 @@ try{
   {
     const f=await fixture();
     try{
-      const {page,context,errors}=await open(browser,f,"/tournament.html?id=own");
+      const {page,context,errors}=await open(browser,f,"/tournament.html?id=own#schedule");
       await page.locator("#tourStatus").getByText("ĐÃ DIỄN RA").waitFor();
       assert.equal(await page.locator("#tourRegisterLink").isVisible(),false,"no registration invitation after the event");
       await page.locator(".court-match-card").filter({hasText:"Tạm dừng"}).first().waitFor();
@@ -69,7 +69,7 @@ try{
       assert.deepEqual(errors,[]);await context.close();
 
       const home=await open(browser,f,"/index.html",{width:1440});
-      await home.page.waitForFunction(()=>document.querySelector("#desktopLiveCount")?.textContent==="1");
+      await home.page.waitForFunction(()=>document.querySelectorAll("#publicMatches .public-match").length===1);
       const card=home.page.locator('#publicTours [data-tour-status="past"]');
       await card.first().waitFor();
       assert.match(await card.first().innerText(),/ĐÃ DIỄN RA/);

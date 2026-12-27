@@ -109,15 +109,12 @@ for(const width of [375,680,761,768,844,1024,1101,1280,1440]){
 
 test("desktop menu follows the selected section and keeps it below the sticky header",async()=>{
   await withPage({width:844},async page=>{
-    await page.waitForFunction(sel=>document.querySelector(sel)?.getAttribute("aria-current")==="location",'.public-nav nav a[href="#tournaments"]',{timeout:3000}).catch(()=>{});
-      assert.equal(await page.locator('.public-nav nav a[href="#tournaments"]').getAttribute("aria-current"),"location");
-    await page.locator('.public-nav nav a[href="#live"]').click();
-    await page.waitForFunction(()=>location.hash==="#live");
-    await page.waitForFunction(sel=>document.querySelector(sel)?.getAttribute("aria-current")==="location",'.public-nav nav a[href="#live"]',{timeout:3000}).catch(()=>{});
-      assert.equal(await page.locator('.public-nav nav a[href="#live"]').getAttribute("aria-current"),"location");
+    await page.locator('.public-nav nav a[href="/#tournaments"]').click();
+    await page.waitForFunction(()=>location.hash==="#tournaments");
+    await page.waitForFunction(()=>document.querySelector('.public-nav nav a[href="/#tournaments"]').getAttribute("aria-current")==="page");
     assert.equal(await page.locator(".public-nav nav [aria-current]").count(),1);
     await page.waitForTimeout(900);
-    const position=await page.evaluate(()=>({header:document.querySelector(".public-header").getBoundingClientRect().bottom,target:document.querySelector("#live").getBoundingClientRect().top}));
+    const position=await page.evaluate(()=>({header:document.querySelector(".public-header").getBoundingClientRect().bottom,target:document.querySelector("#tournaments").getBoundingClientRect().top}));
     assert.ok(position.target>=position.header-1,"section title remains visible below header");
   });
 });
@@ -139,8 +136,8 @@ test("landscape scrolling and keyboard return keep the header visible",async()=>
 });
 
 test("desktop menu identifies the current page",async()=>{
-  await withPage({path:"/about.html"},async page=>{
-    const current=page.locator('.public-nav nav a[href="/about.html"]');
+  await withPage({path:"/ranking.html"},async page=>{
+    const current=page.locator('.public-nav nav a[href="/ranking.html"]');
     assert.equal(await current.getAttribute("aria-current"),"page");
     await page.locator(".site-skip-link").focus();await page.locator(".site-skip-link").press("Enter");
     await page.waitForFunction(()=>location.hash==="#site-main");
@@ -157,7 +154,7 @@ for(const [path,link] of [["/tournament.html?id=tour","/#tournaments"],["/player
 for(const motion of ["no-preference","reduce"]){
   test(`press feedback preserves button content with motion ${motion}`,async()=>{
     await withPage({motion},async page=>{
-      const button=page.locator(".public-nav>.btn"),before=await button.innerHTML(),rect=await button.boundingBox();
+      const button=page.locator(".home-actions a[href=\"#tournaments\"]"),before=await button.innerHTML(),rect=await button.boundingBox();
       await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2);
       await page.mouse.down();
       try{
@@ -321,7 +318,7 @@ test("motion core keeps navigation usable when GSAP is unavailable",async()=>{
     });
     assert.deepEqual(fallback,{operation:"function",result:null,opacity:"1",visibility:"visible",transform:"none",filter:"none"});
     assert.equal(await page.locator("body").evaluate(el=>getComputedStyle(el).opacity),"1");
-    await page.locator(".public-nav>.btn").click();
+    await page.locator(".home-actions a[href=\"#tournaments\"]").click();
     await page.waitForFunction(()=>location.hash==="#tournaments");
   });
 });
@@ -450,15 +447,14 @@ test("admin dialog motion preserves focus and validation while toasts enter once
 });
 
 for(const width of [375,844,1440]){
-  test(`tournament section navigation marks its destination at ${width}px`,async()=>{
+  test(`tournament tabs show one panel and mark its tab at ${width}px`,async()=>{
     await withPage({width,path:"/tournament.html?id=tour"},async page=>{
-      await page.locator("#tourDivisions > *").first().waitFor();
+      await page.locator("#tourDivisions > *").first().waitFor({state:"attached"});
       await page.locator('.tournament-tabs a[href="#participants"]').click();
       await page.waitForFunction(()=>location.hash==="#participants");
-      await page.waitForFunction(sel=>document.querySelector(sel)?.getAttribute("aria-current")==="location",'.tournament-tabs a[href="#participants"]',{timeout:3000}).catch(()=>{});
-      assert.equal(await page.locator('.tournament-tabs a[href="#participants"]').getAttribute("aria-current"),"location");
-      assert.equal(await page.locator(".tournament-tabs [aria-current]").count(),1);
-      await page.waitForTimeout(900);
+      assert.equal(await page.locator('.tournament-tabs a[href="#participants"]').getAttribute("aria-selected"),"true");
+      assert.equal(await page.locator('.tournament-tabs [aria-selected="true"]').count(),1);
+      assert.equal(await page.locator('[role="tabpanel"]:visible').count(),1);
       assert.ok(await page.evaluate(()=>document.querySelector("#participants").getBoundingClientRect().top>=document.querySelector(".tournament-tabs").getBoundingClientRect().bottom-1),"section heading stays below both navigation bars");
     });
   });
@@ -484,7 +480,7 @@ for(const width of [375,844,1440])for(const path of ["/","/preview/index.html"])
         assert.equal(overlap,false,"status and sponsorship labels must not cover poster content");
       }
       if(width===375){
-        const title=await card.locator("h3").boundingBox(),dock=await page.locator(".public-mobile-dock").boundingBox();
+        const title=await card.locator("h3").boundingBox(),dock=await page.locator("nav.arena-public-dock,.public-mobile-dock").boundingBox();
         assert.ok(title.y+title.height<=dock.y,"the first tournament name is readable before scrolling past a tall poster");
       }
     });
@@ -498,7 +494,7 @@ test("mobile competition discovery opens without pushing the first tournament be
     await toggle.waitFor({state:"visible"});
     assert.equal(await toggle.getAttribute("aria-expanded"),"false");
     const title=await page.locator("#publicTours .tour-card h3").first().boundingBox();
-    const dock=await page.locator(".public-mobile-dock").boundingBox();
+    const dock=await page.locator("nav.arena-public-dock,.public-mobile-dock").boundingBox();
     assert.ok(title&&dock&&title.y+title.height<=dock.y,"first tournament title remains visible");
     await toggle.click();
     assert.equal(await toggle.getAttribute("aria-expanded"),"true");

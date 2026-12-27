@@ -89,15 +89,18 @@ try{
         if(path==="court-board.html")await page.locator('#boardTournament').evaluate(el=>{el.textContent='Giải Đồng Đội Pickleup Mở Rộng 2026 — Chung kết toàn quốc'});
         await page.waitForTimeout(180);
         assert.ok(await page.locator("#themeToggle").isVisible(),"theme choice available on every page");
-        const publicHeader=page.locator(".public-header .public-nav"),login=publicHeader.getByRole("link",{name:"Đăng nhập",exact:true});
+        const publicHeader=page.locator(".public-header .public-nav"),isPreview=path.startsWith("preview/");
+        // Trang thật: lối vào tài khoản là mục "Tài khoản" của điều hướng dùng chung (thanh dưới trên điện thoại).
+        const login=isPreview?publicHeader.getByRole("link",{name:"Đăng nhập",exact:true}):page.locator('nav[data-site-nav] a[data-nav="account"]').filter({visible:true});
         if(await publicHeader.count()){
           assert.equal(await login.count(),1,"public header must offer a visible login entry");
           assert.ok(await login.isVisible(),"login entry stays visible on mobile");
           const loginBox=await login.boundingBox(),brandBox=await publicHeader.locator(".public-brand").boundingBox(),themeBox=await publicHeader.locator("#themeToggle").boundingBox();
           assert.ok(loginBox.height>=44&&loginBox.width>=44,"login touch target is at least 44px");
           assert.ok(loginBox.x>=0&&loginBox.x+loginBox.width<=viewport.width&&loginBox.y>=0&&loginBox.y+loginBox.height<=viewport.height,"login fits the initial viewport");
-          for(const box of [brandBox,themeBox])assert.ok(loginBox.x+loginBox.width<=box.x+.1||box.x+box.width<=loginBox.x+.1||loginBox.y+loginBox.height<=box.y+.1||box.y+box.height<=loginBox.y+.1,"login does not overlap branding or theme control");
-          const loginStyle=await login.evaluate(el=>{const s=getComputedStyle(el);return {fg:s.color,bg:s.backgroundColor}});
+          for(const box of [brandBox,themeBox].filter(Boolean))assert.ok(loginBox.x+loginBox.width<=box.x+.1||box.x+box.width<=loginBox.x+.1||loginBox.y+loginBox.height<=box.y+.1||box.y+box.height<=loginBox.y+.1,"login does not overlap branding or theme control");
+          // Mục điều hướng trong suốt: nền thật là nền của phần tử cha gần nhất có tô màu.
+          const loginStyle=await login.evaluate(el=>{const fg=getComputedStyle(el).color;let node=el,bg=getComputedStyle(el).backgroundColor;while(node&&(bg==="transparent"||/, 0\)$/.test(bg))){node=node.parentElement;bg=node?getComputedStyle(node).backgroundColor:"rgb(255, 255, 255)"}return {fg,bg}});
           assert.ok(contrast(loginStyle.fg,loginStyle.bg)>=4.5,"login text contrast in selected theme");
         }
         const style=await page.locator("body").evaluate(el=>{const s=getComputedStyle(el);return {bg:s.backgroundColor,fg:s.color,scheme:s.colorScheme,theme:el.classList.contains("site-sport")}});
@@ -197,7 +200,8 @@ try{
           return [...ui,...display].every(face=>face.status==='loaded')&&ui.length>=2&&display.length>=2;
         });
         assert.ok(loadedFonts,'Latin and Vietnamese font subsets load without fallback');
-        const headings=await page.locator('h1,h2,h3,h4').evaluateAll(els=>els.filter(el=>el.getBoundingClientRect().height).map(el=>getComputedStyle(el).fontFamily));
+        // Ticket mục 4: phông hiển thị dành cho h1/h2; tên trong thẻ (h3) dùng phông thường.
+        const headings=await page.locator('h1,h2').evaluateAll(els=>els.filter(el=>el.getBoundingClientRect().height).map(el=>getComputedStyle(el).fontFamily));
         assert.ok(headings.every(family=>family.startsWith('"Barlow Condensed"')),'sports display font on visible headings');
         await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
         const suffix=path.includes("=missing")?"-missing":path.includes("site-fixture")?"-valid":"";

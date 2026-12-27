@@ -195,7 +195,7 @@
       standings:"<path d='M5 6h14M5 12h14M5 18h14'/>",
       more:"<circle cx='5' cy='12' r='1.5'/><circle cx='12' cy='12' r='1.5'/><circle cx='19' cy='12' r='1.5'/>"
     };
-    const labels={dashboard:"Trang chủ",tournaments:"Giải đấu",club_events:"Lịch CLB",club_attendance:"Điểm danh",treasury:"Thu chi",matches:"Lịch đấu",scores:"Điểm",players:"VĐV",clubs:"CLB",payments:"Phí giải",reports:"Báo cáo",standings:"BXH"};
+    const labels={dashboard:"Trang chủ",tournaments:"Giải đấu",club_events:"Lịch CLB",club_attendance:"Điểm danh",treasury:"Thu chi",matches:"Lịch đấu",scores:"Điểm",players:"VĐV",clubs:"CLB",payments:"Phí giải",reports:"Báo cáo",standings:"Xếp hạng"};
     const available=[...document.querySelectorAll("#nav .nav-btn")].map(x=>x.dataset.page);
     const preference=available.includes("tournaments")?["dashboard","tournaments","players","scores"]:["dashboard","club_events","players","club_attendance","treasury","matches","scores","clubs","payments","reports","standings"];
     const primary=preference.filter(id=>available.includes(id)).slice(0,4);
@@ -232,8 +232,8 @@
     dock.innerHTML=
       '<a data-public-tab="home" href="'+home+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11 12 4l8 7v9h-6v-6h-4v6H4z"/></svg><span>Trang chủ</span></a>'+
       '<a data-public-tab="events" href="'+home+'#tournaments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4h8v3a4 4 0 0 1-8 0V4ZM5 5h3v2a4 4 0 0 1-3-2Zm11 0h3a4 4 0 0 1-3 2V5ZM12 11v5m-4 4h8"/></svg><span>Giải</span></a>'+
-      '<a data-public-tab="live" href="'+home+'#live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M5.5 5.5a9 9 0 0 0 0 13m13-13a9 9 0 0 1 0 13"/></svg><span>Live</span></a>'+
-      '<a data-public-tab="ranking" href="'+ranking+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 18V9h4v9m2 0V5h4v13m2 0v-6h3v6"/></svg><span>BXH</span></a>'+
+      '<a data-public-tab="live" href="'+home+'#live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M5.5 5.5a9 9 0 0 0 0 13m13-13a9 9 0 0 1 0 13"/></svg><span>Trực tiếp</span></a>'+
+      '<a data-public-tab="ranking" href="'+ranking+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 18V9h4v9m2 0V5h4v13m2 0v-6h3v6"/></svg><span>Xếp hạng</span></a>'+
       '<a data-public-tab="community" href="'+home+'#news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v12H8l-4 3V5Z"/><path d="M8 9h8M8 13h5"/></svg><span>Cộng đồng</span></a>';
     document.body.appendChild(dock);
     const sync=()=>{
@@ -270,7 +270,7 @@
     if("ResizeObserver" in window){const resize=track(new ResizeObserver(measure));resize.observe(header)}
     else addEventListener("resize",measure,{passive:true});
     const path=p=>p.replace(/\/index\.html$/,"/");
-    const links=$$(".public-nav nav a",header);
+    const links=$$(".public-nav nav:not([data-site-nav]) a",header);
     const parentLink=links.find(a=>a.hasAttribute("aria-current"));
     const parentCurrent=parentLink?.getAttribute("aria-current");
     const sync=()=>{
@@ -335,7 +335,8 @@
 
   function syncTournamentNavigation(){
     const nav=document.querySelector(".tournament-tabs");
-    if(!nav)return;
+    // Trang giải thật dùng tab thật (assets/tournament-tabs.js); chỉ bản preview còn link nhảy.
+    if(!nav||nav.getAttribute("role")==="tablist")return;
     const links=$$("a[href^='#']",nav);
     const sync=()=>{
       const current=links.find(a=>a.hash===location.hash)||links[0];

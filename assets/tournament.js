@@ -19,7 +19,7 @@ const teamAvatar=id=>teamPlayers(id)[0]?.avatar_url||"";
 const initials=n=>(n||"VĐV").trim().split(/\s+/).slice(-2).map(x=>x[0]||"").join("").toUpperCase();
 const fmtRating=v=>{const n=Number(v);return Number.isFinite(n)?(Math.round(n*100)/100).toFixed((Math.round(n*100)%100)===0?1:2):"—"};
 const athleteChip=p=>{const av=p?.avatar_url?`<img src="${esc(p.avatar_url)}" alt="${esc(p.full_name||"VĐV")}" loading="lazy" class="tour-athlete-avatar">`:`<span class="tour-athlete-avatar tour-athlete-fallback">${esc(initials(p?.full_name))}</span>`;return `<span class="tour-athlete-chip">${av}<span class="tour-athlete-copy"><b>${esc(p?.full_name||"VĐV")}</b><small><strong>${fmtRating(p?.rating)}</strong> điểm</small></span></span>`}
-const badge=s=>s==="live"?'<span class="badge live">LIVE</span>':s==="done"?'<span class="badge done">KẾT THÚC</span>':s==="paused"?'<span class="badge wait">TẠM DỪNG</span>':'<span class="badge wait">SẮP ĐẤU</span>';
+const badge=s=>s==="live"?'<span class="badge live">TRỰC TIẾP</span>':s==="done"?'<span class="badge done">KẾT THÚC</span>':s==="paused"?'<span class="badge wait">TẠM DỪNG</span>':'<span class="badge wait">SẮP ĐẤU</span>';
 const statusMeta=s=>({live:["ĐANG DIỄN RA","live"],registration:["ĐANG NHẬN ĐĂNG KÝ","blue"],open:["ĐANG NHẬN ĐĂNG KÝ","blue"],completed:["ĐÃ KẾT THÚC","done"],past:["ĐÃ DIỄN RA","done"],cancelled:["ĐÃ HỦY","done"]}[s]||["SẮP DIỄN RA","wait"]);
 const mf=window.PickleMatchFormat||{eventLabel:x=>x||"Nội dung",formatLabel:x=>x||"",rulesSummary:d=>`${d.bestOf} game • ${d.pointsToWin} điểm`};
 const safeHttps=s=>{if(!s)return "#";try{const u=new URL(s,location.origin);return u.protocol==="https:"?s:"#"}catch{return "#"}};
@@ -29,6 +29,47 @@ const detailIcon=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
   card:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 15h4"/>',
   pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>'
 }[name]||'')+'</svg>';
+// <details> người xem đã mở vẫn mở sau khi trang vẽ lại theo cập nhật trực tiếp.
+const openDetails=new Set();
+const keptOpen=key=>openDetails.has(key)?" open":"";
+document.addEventListener("toggle",e=>{const key=e.target.dataset?.keepOpen;if(key)e.target.open?openDetails.add(key):openDetails.delete(key)},true);
+const isFinished=m=>["done","completed","walkover","cancelled"].includes(m.status);
+function courtHighlights(rows){
+  const onAir=rows.filter(m=>m.status==="live"||m.status==="paused");
+  const next=rows.filter(m=>!onAir.includes(m)&&!isFinished(m)).slice(0,2);
+  const recent=rows.filter(isFinished).slice(-2);
+  return [...onAir,...next,...recent];
+}
+// Á quân, hạng ba (và vô địch của nội dung vòng tròn); vô địch nhánh đấu đã có thẻ riêng kèm ảnh kết quả.
+function renderPodium(t,divs,teams,matches,over){
+  const box=$("#tourPodium");if(!box)return;
+  const won=m=>Boolean(m)&&["done","completed","walkover"].includes(m.status)&&(m.winner===m.a||m.winner===m.b)&&m.a!==m.b;
+  const blocks=divs.map(d=>{
+    const own=matches.filter(m=>m.divisionId===d.id),final=window.PickleBracket?.finalMatch?.(own),rows=[];
+    if(won(final)){
+      rows.push(["Á quân",final.winner===final.a?final.b:final.a]);
+      const third=own.find(m=>window.PickleBracket.seriesOf(m)==="A"&&/^(B-)?SE-3RD/.test(m.bracketSlot||""));
+      if(won(third))rows.push(["Hạng ba",third.winner]);
+    }else if(over&&d.format==="round_robin"&&own.length&&own.every(isFinished)){
+      const ranked=teams.filter(x=>x.divisionId===d.id&&Number(x.standingRank)>0);
+      if(new Set(ranked.map(x=>x.group||"")).size===1)
+        ["Vô địch","Á quân","Hạng ba"].forEach((label,i)=>{const x=ranked.find(r=>Number(r.standingRank)===i+1);if(x)rows.push([label,x.id])});
+    }
+    return rows.length?'<div class="podium-division">'+(divs.length>1?'<h3>'+esc(d.name)+'</h3>':"")+'<dl>'+rows.map(([label,x])=>'<div><dt>'+label+'</dt><dd>'+esc(team(x))+'</dd></div>').join("")+'</dl></div>':"";
+  }).join("");
+  box.hidden=!blocks;box.innerHTML=blocks;
+}
+document.addEventListener("click",e=>{
+  const button=e.target.closest("#tourPosterOpen");if(!button)return;
+  const dialog=document.createElement("dialog");dialog.className="poster-dialog";dialog.setAttribute("aria-label","Poster giải");
+  const close=document.createElement("button");close.type="button";close.className="btn secondary";close.textContent="Đóng";close.onclick=()=>dialog.close();
+  const img=document.createElement("img");img.src=button.dataset.poster;img.alt="Poster "+($("#tourName")?.textContent||"");
+  dialog.append(close,img);dialog.addEventListener("close",()=>dialog.remove());
+  dialog.addEventListener("click",ev=>{if(ev.target===dialog)dialog.close()});
+  document.body.appendChild(dialog);dialog.showModal();
+});
+window.addEventListener("pickle:gallery",e=>{if(e.detail?.id===id)window.PickleTournamentTabs?.update({memories:e.detail.count>0},null)});
+window.PickleTournamentTabs?.onShow(key=>{if(key==="knockout")requestAnimationFrame(drawBracketConnectors)});
 function empty(icon,title,copy){return '<div class="app-empty-card"><span>'+icon+'</span><b>'+title+'</b><small>'+copy+'</small></div>'}
 function animateNewTournamentCards(){const fresh=[];for(const el of document.querySelectorAll("[data-motion-key]")){const key=el.dataset.motionKey;el.dataset.motionReady="1";el.dataset.motionEntered="1";if(!key||enteredTournamentCards.has(key))continue;enteredTournamentCards.add(key);fresh.push(el)}if(fresh.length)window.PickleMotion?.entrance?.(fresh,{key:"tournament-page-cards-"+fresh.map(el=>el.dataset.motionKey).join("|")})}
 function render(){
@@ -39,31 +80,38 @@ function render(){
      unavailable.innerHTML='<div class="public-container app-empty-card"><h1>Không tìm thấy giải</h1><p>Giải không tồn tại hoặc chưa được công khai.</p><a class="btn primary" href="/">Về trang chủ</a></div>';
      document.querySelector(".tournament-app-main").prepend(unavailable);
    }
-   document.querySelectorAll(".tournament-app-main>section,.tournament-tabs").forEach(x=>x.hidden=x.id!=="tourUnavailable");
+   document.querySelectorAll(".tournament-app-main>section,#tourPanels,.tournament-tabs").forEach(x=>x.hidden=x.id!=="tourUnavailable");
    const champions=$("#tourChampions");if(champions){champions.hidden=true;delete champions.dataset.resultKey;champions.replaceChildren()}
    return;
  }
  $("#tourUnavailable")?.remove();
- document.querySelectorAll(".tournament-app-main>section,.tournament-tabs").forEach(x=>x.hidden=false);
+ document.querySelectorAll(".tournament-app-main>section,#tourPanels,.tournament-tabs").forEach(x=>x.hidden=false);
  window.TournamentGallery?.loadPublic(t.id);
  document.title=t.name+" | Pickleup.vn";
  $("#tourName").textContent=t.name;
- $("#tourMeta").textContent=[t.date,t.venue,t.format].filter(Boolean).join(" • ");
+ $("#tourMeta").textContent=[t.date,t.venue].filter(Boolean).join(" · ");
+ const fallbackName=document.querySelector(".tournament-banner-fallback span");if(fallbackName)fallbackName.textContent=t.name;
+ const timelineLink=$("#tourTimelineLink");if(timelineLink)timelineLink.href="court-timeline.html?tournament="+encodeURIComponent(t.id);
  const boardLink=$("#tourBoardLink");if(boardLink)boardLink.href="court-board.html?tournament="+encodeURIComponent(t.id);
- const banner=$("#tourBannerImage"),bannerWrap=document.querySelector(".tournament-event-banner-wrap");
+ const banner=$("#tourBannerImage"),bannerWrap=document.querySelector(".tournament-event-banner-wrap"),zoom=$("#tourPosterOpen");
  if(banner&&t.posterUrl){
    const ps=window.PickleAPI?.posterSources?.(t.posterUrl)||{src:t.posterUrl,srcset:""};
    if(ps.srcset){banner.sizes="(max-width:760px) 100vw, 620px";banner.srcset=ps.srcset}else banner.removeAttribute("srcset");
-   if(banner.getAttribute("src")!==ps.src)banner.src=ps.src;banner.alt="Poster "+t.name;banner.hidden=false;bannerWrap?.classList.add("has-banner");
+   if(banner.getAttribute("src")!==ps.src)banner.src=ps.src;banner.alt="Poster "+t.name;banner.hidden=false;bannerWrap?.classList.add("has-banner");if(zoom){zoom.hidden=false;zoom.dataset.poster=t.posterUrl}
  }else if(banner){
-   banner.removeAttribute("src");banner.hidden=true;bannerWrap?.classList.remove("has-banner");
+   banner.removeAttribute("src");banner.hidden=true;bannerWrap?.classList.remove("has-banner");if(zoom)zoom.hidden=true;
  }
  const divs=state.divisions.filter(d=>d.tournamentId===t.id),dids=new Set(divs.map(d=>d.id));
  const teams=state.teams.filter(x=>dids.has(x.divisionId)),matches=state.matches.filter(x=>dids.has(x.divisionId));
  const live=matches.filter(m=>m.status==="live"),done=matches.filter(m=>m.status==="done");
  const sm=statusMeta(t.status),status=$("#tourStatus");status.innerHTML='<span class="badge '+sm[1]+'">'+sm[0]+'</span>';
  const fee=t.entryFee||"Liên hệ BTC",phone=String(t.contactPhone||"").trim(),digits=phone.replace(/\D/g,"");
- const register=$("#tourRegisterLink");if(register){register.hidden=["past","completed","cancelled"].includes(t.status);register.hidden?register.style.setProperty("display","none","important"):register.style.removeProperty("display")}if(register&&!register.hidden){register.href=digits?"https://zalo.me/"+digits:"#participants";register.target=digits?"_blank":"";register.rel=digits?"noopener noreferrer":""}
+ const done_=["past","completed","cancelled"].includes(t.status),ongoing=!done_&&(t.status==="live"||live.length>0);
+ const register=$("#tourRegisterLink"),contact=!done_&&!ongoing&&digits;
+ register.hidden=!contact;
+ if(contact){register.href="https://zalo.me/"+digits;register.target="_blank";register.rel="noopener noreferrer";register.textContent="Đăng ký"}
+ const action=t.status==="cancelled"?null:done_?["Xem kết quả","#overview"]:ongoing?["Xem lịch & tỉ số","#schedule"]:contact?null:matches.length?["Xem lịch & tỉ số","#schedule"]:teams.length?["Xem đội tham dự","#participants"]:null;
+ const mainLink=$("#tourMainLink");if(mainLink)mainLink.hidden=!action;if(mainLink&&action){mainLink.textContent=action[0];mainLink.setAttribute("href",action[1])}
  window.PickleSignup?.render(t.id);
  const contactName=$("#tourContactName"),contactPhone=$("#tourContactPhone"),prize=$("#tourPrizePool");
  if(contactName)contactName.textContent=t.contactName||"BTC giải đấu";if(contactPhone)contactPhone.textContent=phone||"Thông tin liên hệ đang cập nhật";if(prize)prize.textContent=t.prizePool||"Cơ cấu giải thưởng đang cập nhật.";
@@ -73,15 +121,12 @@ function render(){
    ["card","Lệ phí",fee],
    ["pin","Địa điểm",t.venue||"Đang cập nhật"]
  ].map(([icon,label,value])=>'<article><span>'+detailIcon(icon)+'</span><div><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div></article>').join("");
- $("#tourHeroStats").innerHTML=[
-   ["Nội dung",divs.length],["Đội / cặp",teams.length],["Trận đấu",matches.length],["Đã xong",done.length]
- ].map(([k,v])=>'<span><b>'+v+'</b><small>'+k+'</small></span>').join("");
- $("#tourLiveCount").textContent=live.length?"● "+live.length+" trận đang live":"Chưa có trận live";$("#tourLiveCount").classList.toggle("is-realtime",realtimeConnected&&live.length>0);$("#tourLiveCount").classList.toggle("is-idle",!live.length);$("#tourTeamCount").textContent=teams.length+" đội";
+ $("#tourLiveCount").textContent=live.length?"● "+live.length+" trận đang đấu":"Chưa có trận đang đấu";$("#tourLiveCount").classList.toggle("is-realtime",realtimeConnected&&live.length>0);$("#tourLiveCount").classList.toggle("is-idle",!live.length);$("#tourTeamCount").textContent=teams.length+" đội";
  $("#tourDivisions").innerHTML=divs.map(d=>{
    const sheet=mf.ruleSheet?mf.ruleSheet(d):{kicker:mf.eventLabel(d.eventType),facts:[],relay:null};
    const relay=sheet.relay?'<div class="rule-relay" role="img" aria-label="'+esc("Các lượt chạy điểm: "+sheet.relay.map(l=>l.pair+" đến "+l.to).join(", "))+'">'+sheet.relay.map(l=>'<div class="rule-relay-leg"><b>'+esc(l.pair)+'</b><span>'+l.from+' → '+l.to+'</span></div>').join("")+'</div>':"";
-   return '<article class="rule-sheet"><header class="rule-sheet-head"><span>'+esc(sheet.kicker)+'</span><h3>'+esc(d.name)+'</h3></header>'+relay+
-     '<dl class="rule-facts">'+sheet.facts.map(f=>'<div><dt>'+esc(f.label)+'</dt><dd>'+esc(f.value)+'</dd><small>'+esc(f.note)+'</small></div>').join("")+'</dl></article>';
+   return '<details class="rule-sheet" data-keep-open="rule:'+esc(d.id)+'"'+keptOpen("rule:"+d.id)+'><summary class="rule-sheet-head"><span>'+esc(sheet.kicker)+'</span><h3>'+esc(d.name)+'</h3></summary>'+relay+
+     '<dl class="rule-facts">'+sheet.facts.map(f=>'<div><dt>'+esc(f.label)+'</dt><dd>'+esc(f.value)+'</dd><small>'+esc(f.note)+'</small></div>').join("")+'</dl></details>';
  }).join("")||empty("🏓","Chưa có nội dung thi đấu","BTC chưa tạo nội dung cho giải này.");
  {const groups=mf.howToGroups?mf.howToGroups(divs,t,new Set([...teams,...matches].map(x=>x.divisionId))):[],steps=groups.flatMap(g=>g.steps),box=$("#tourHowTo");
   const card=(s,i)=>'<article class="ds-step"><span class="ds-step__n">'+String(i+1).padStart(2,"0")+'</span><h3>'+esc(s.title)+'</h3><p>'+esc(s.text)+'</p>'+(s.marks?'<div class="ds-step__pts">'+s.marks.map(v=>'<i>'+v+'</i>').join("")+'</div>':"")+'</article>';
@@ -126,18 +171,21 @@ function render(){
  $("#tourMatches").innerHTML=courtKeys.length?'<div class="court-board-grid">'+courtKeys.map((court,ci)=>{
    const rows=ordered.filter(m=>String(m.court??"—")===court);
    const liveCount=rows.filter(m=>m.status==="live").length;
-   const cards=rows.map((m,mi)=>{
+   const shown=new Set(courtHighlights(rows));
+   const card=(m,mi)=>{
      const statusClass=m.status==="live"?"is-live":(m.status==="done"||m.status==="completed"?"is-done":"is-wait");
      const queueText=m.status==="live"?'<span class="live-dot"></span> Đang diễn ra':m.status==="paused"?'⏸ Tạm dừng · chưa có kết quả':m.status==="done"||m.status==="completed"?'✓ Đã kết thúc':m.courtState==="warming_up"?'🔥 Đang khởi động':m.courtState==="on_deck"?'⏭ On deck':m.courtState==="called"?'📣 Đang gọi VĐV':'◷ Sắp diễn ra';
      return '<article data-motion-key="match:'+esc(m.id)+'" class="court-match-card '+statusClass+'" style="--match-delay:'+((ci*90)+(mi*45))+'ms"><div class="court-match-meta"><span><b>'+esc(m.time||"--:--")+'</b> • '+esc(window.PickleBracket?.stageLabel(m)||m.stage||"Trận đấu")+'</span>'+badge(m.status)+'</div>'+courtTeamRow(m,0)+courtTeamRow(m,1)+'<footer>'+queueText+'</footer></article>';
-   }).join("");
+   };
+   const rest=rows.filter(m=>!shown.has(m));
+   const cards=rows.filter(m=>shown.has(m)).map(card).join("")+(rest.length?'<details class="court-more" data-keep-open="court:'+esc(court)+'"'+keptOpen("court:"+court)+'><summary>Xem thêm '+rest.length+' trận</summary><div class="court-match-stack">'+rest.map(card).join("")+'</div></details>':"");
    const courtDef=courtDefs.find(c=>String(c.sortOrder||c.name?.replace(/\D+/g,"")||c.name||"—")===court)||courtDefs.find(c=>rows.some(m=>m.courtId===c.id));
    const onAir=rows.find(m=>m.status==="live")||rows.find(m=>m.status==="paused");
    const sideName=(m,id)=>window.PickleTeamLineup?.match(id,state.divisions.find(d=>d.id===m.divisionId),m.current?.[0],m.current?.[1],state,m)?.label||team(id);
    const board=onAir?JSON.stringify({id:onAir.id,live:onAir.status==="live"&&onAir.courtState!=="paused",court:courtDef?.name||"Sân "+court,a:sideName(onAir,onAir.a),b:sideName(onAir,onAir.b),pa:Number(onAir.current?.[0]||0),pb:Number(onAir.current?.[1]||0),sets:onAir.sets||[]}):"";
    const watch=courtDef?.streamUrl?'<button type="button" class="court-camera-btn" data-camera-key="'+esc(courtDef.id)+'"'+(board?' data-camera-board="'+esc(board)+'"':'')+' data-camera-open data-camera-url="'+esc(courtDef.streamUrl)+'" data-camera-title="'+esc(courtDef.name||("Sân "+court))+'">📹 Xem trực tiếp</button>':'';
    const empty='<div class="court-empty-slot"><span>🏟</span><b>Sân đang trống</b><small>Chưa có trận được xếp</small></div>';
-   return '<section class="court-board court-tone-'+((ci%4)+1)+'" style="--court-delay:'+(ci*70)+'ms"><header class="court-board-head"><div><span>SÂN</span><h3>Sân '+esc(court)+'</h3></div><div class="court-board-actions">'+watch+'<b>'+(liveCount?'● '+liveCount+' LIVE':rows.length+' trận')+'</b></div></header><div class="court-match-stack">'+(cards||empty)+'</div></section>';
+   return '<section class="court-board court-tone-'+((ci%4)+1)+'" style="--court-delay:'+(ci*70)+'ms"><header class="court-board-head"><div><h3>Sân '+esc(court)+'</h3></div><div class="court-board-actions">'+watch+'<b>'+(liveCount?'● '+liveCount+' trận đang đấu':rows.length+' trận')+'</b></div></header><div class="court-match-stack">'+(cards||empty)+'</div></section>';
  }).join("")+'</div>':empty("🏓","Chưa có lịch đấu","Lịch thi đấu sẽ xuất hiện khi BTC xếp trận.");
 
   function sortGroupTeams(arr){return [...arr].sort((a,b)=>Number(a.standingRank||999)-Number(b.standingRank||999)||Number(a.seed||999)-Number(b.seed||999));}
@@ -163,12 +211,17 @@ function render(){
      :(divs.filter(d=>d.format!=="round_robin").map(d=>`<section class="bracket-division"><h2>${esc(d.name)}</h2>${window.PickleBracket?.renderPlan(teams.filter(t=>t.divisionId===d.id),{advance:Number(d.advanceCount)||2,thirdPlace:Boolean(d.thirdPlaceMatch),seriesBEnabled:Boolean(d.seriesBEnabled),seriesBThirdPlaceMatch:Boolean(d.seriesBThirdPlaceMatch)})||""}</section>`).join("")||empty("🏆","Chưa có sơ đồ","BTC chưa chia bảng."));
  const champ=null;
  $("#tourBracket").innerHTML=bracketHtml+(champ&&champ!=="Chưa xác định"?'<div class="public-champion"><span>VÔ ĐỊCH</span><strong>'+esc(champ)+'</strong></div>':"");
+ renderPodium(t,divs,teams,matches,done_);
  requestAnimationFrame(()=>{requestAnimationFrame(drawBracketConnectors)});
  const relevant=sponsors.filter(s=>!s.tournament_id||s.tournament_id===t.id);
- $("#tourSponsors").innerHTML=relevant.map(s=>'<a class="public-sponsor" href="'+esc(safeHttps(s.website_url))+'" '+(safeHttps(s.website_url)!=="#"?'target="_blank" rel="noopener noreferrer"':"")+'>'+(s.logo_url?'<img src="'+esc(s.logo_url)+'" alt="'+esc(s.name)+'">':'<b>'+esc(s.name)+'</b>')+'<span>'+esc(s.tier||"Partner")+'</span></a>').join("")||'<span class="sponsor-empty">Chưa có nhà tài trợ công khai.</span>';
+ $("#tourSponsors").innerHTML=relevant.map(s=>'<a class="public-sponsor" href="'+esc(safeHttps(s.website_url))+'" '+(safeHttps(s.website_url)!=="#"?'target="_blank" rel="noopener noreferrer"':"")+'>'+(s.logo_url?'<img src="'+esc(s.logo_url)+'" alt="'+esc(s.name)+'">':'<b>'+esc(s.name)+'</b>')+'<span>'+esc(s.tier||"Partner")+'</span></a>').join("");
+ $("#tourSponsorsSection").hidden=!relevant.length;
  window.PickleTicker?.render(state,{tournamentId:t.id});
  window.PickleResultCard?.syncChampions(state,t.id);
  animateNewTournamentCards();
+ window.PickleTournamentTabs?.update({
+   schedule:matches.length>0,knockout:hasKnockout||(isDrawn&&!roundRobinOnly),standings:groupEntries.length>0,participants:teams.length>0
+ },ongoing?"schedule":"overview");
 }
 function drawBracketConnectors(){
   const host=document.querySelector("#tourBracket");

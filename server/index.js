@@ -824,6 +824,9 @@ app.get("/api/public/clubs",wrap(async(req,res)=>{
   const {rows}=await pool.query("select id,name,slug,city from clubs where active=true order by name");res.json(rows);
 }));
 
+// Open Play runs on the Cloudflare Worker only; the shared public nav asks for open sessions on every page.
+app.get("/api/open-play/public/sessions",(req,res)=>res.json([]));
+
 // Player self-registration runs on the Cloudflare Worker only: nothing is open here.
 app.get("/api/public/tournaments/:id/registration",(req,res)=>res.json({tournament:null,divisions:[]}));
 app.get("/api/public/state",wrap(async(req,res)=>{res.set("Cache-Control","no-store");res.json(await loadState({publicOnly:true}))}));

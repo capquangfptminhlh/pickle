@@ -5,21 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f7f4">
 <title>Tìm buổi Open Play · PickleUp</title>
-<script src="assets/theme.js?v=1"></script>
+<script src="assets/theme.js?v=2"></script>
 <link rel="stylesheet" href="assets/typography.css?v=2">
-<link rel="stylesheet" href="assets/design-system.css?v=17">
-<link rel="stylesheet" href="assets/open-play-ui.css?v=3">
+<link rel="stylesheet" href="assets/design-system.css?v=19">
+<link rel="stylesheet" href="assets/open-play-ui.css?v=4">
 </head>
 <body class="arena-op">
 <header class="op-top">
   <div class="op-top-inner">
     <a class="op-brand" href="index.html" aria-label="PickleUp, về trang chủ"><span class="op-brand-mark" aria-hidden="true">P</span><span>PICKLEUP<small>CHƠI CÙNG NHAU</small></span></a>
-    <nav class="op-nav" aria-label="Điều hướng Open Play">
-      <a href="open-play-discover.html" aria-current="page">Tìm buổi</a>
-      <a href="open-play.html">Ghép đôi</a>
-      <a href="open-play-admin.html">BTC</a>
-      <a href="open-play-referee.html">Trọng tài</a><a href="/#tournaments">Giải đấu</a><a href="/ranking.html">BXH</a>
-    </nav>
 <div class="board-tools"></div>
   </div>
 </header>
@@ -27,7 +21,7 @@
   <section class="op-hero" aria-labelledby="pageTitle">
     <span class="op-eyebrow">Cộng đồng PickleUp</span>
     <h1 id="pageTitle">Hẹn sân. Ghép bạn.<br>Vào chơi ngay.</h1>
-    <p>Tìm những buổi Open Play được BTC mở đăng ký, chọn hồ sơ của anh/chị và tham gia chỉ với vài thao tác.</p>
+    <p>Tìm những buổi Open Play được BTC mở đăng ký, chọn hồ sơ của bạn và tham gia chỉ với vài thao tác.</p>
     <div class="op-hero-bar">
       <div class="op-stat"><strong id="publicCount">—</strong><span>Buổi đang mở</span></div>
       <div class="op-stat"><strong id="myCount">—</strong><span>Lượt đăng ký của tôi</span></div>
@@ -59,7 +53,7 @@
       <div id="myWaitlist" aria-live="polite" class="op-list">Chưa có buổi đang chờ.</div>
       <hr class="op-divider">
       <div class="op-subhead">Trận đấu của tôi</div>
-      <p class="op-field-note">Chỉ hiển thị những trận có hồ sơ VĐV liên kết với tài khoản. Điểm được đồng bộ khi anh/chị làm mới.</p>
+      <p class="op-field-note">Chỉ hiển thị những trận có hồ sơ VĐV liên kết với tài khoản. Điểm được đồng bộ khi bạn làm mới.</p>
       <div id="myMatches" aria-live="polite" class="op-list">Đăng nhập để xem các trận đã xếp.</div>
       <hr class="op-divider">
       <p class="op-small">Mỗi hồ sơ VĐV phải được liên kết với đúng tài khoản. BTC quản lý số chỗ và việc đóng/mở đăng ký.</p>
@@ -70,12 +64,6 @@
 <script src="assets/api.js"></script>
 <script defer src="assets/open-play-discover.js"></script>
 
-<nav class="arena-mobile-dock" aria-label="Điều hướng ứng dụng PickleUp">
-  <a href="/"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v11H3z"/><path d="M9 21v-7h6v7"/></svg><span>Trang chủ</span></a>
-  <a href="/open-play-discover.html" aria-current="page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 8c3 1 5 4 8 8M16 8c-3 1-5 4-8 8"/></svg><span>Open Play</span></a>
-  <a href="/#tournaments"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 3h10v6a5 5 0 0 1-10 0z"/><path d="M7 5H3v3a4 4 0 0 0 4 4M17 5h4v3a4 4 0 0 1-4 4"/></svg><span>Giải đấu</span></a>
-  <a href="/ranking.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 18v-6h4v6M10 18V8h4v10M15 18V4h4v14"/></svg><span>BXH</span></a>
-  <a href="/open-play-admin.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>Điều hành</span></a>
-</nav>
+<script src="assets/site-nav.js?v=1"></script>
 </body>
 </html>

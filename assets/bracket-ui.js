@@ -9,7 +9,7 @@
     const paused=m.status==="paused"||(m.status==="live"&&m.courtState==="paused"),live=m.status==="live"&&!paused,finished=m.status==="done"||m.status==="completed";
     // A bye is a closed match with a single team: nothing was played, so no score and no "finished".
     const bye=finished&&known_(m.a)!==known_(m.b);
-    const statusLabel=live?"LIVE":paused?"TẠM DỪNG":bye?"SUẤT MIỄN":finished?"KẾT THÚC":"SẮP ĐẤU";
+    const statusLabel=live?"TRỰC TIẾP":paused?"TẠM DỪNG":bye?"SUẤT MIỄN":finished?"KẾT THÚC":"SẮP ĐẤU";
     const statusClass=live?"is-live":paused?"is-paused":finished?"is-done":"is-wait";
     // Running or paused: current game points (rolls on change via data-score-key). Finished: games won.
     const score=(side,i)=>live||paused?'<b data-score-key="'+esc('bracket:'+m.id+':'+(m.sets||[]).length+':'+side)+'">'+esc(Number(m.current?.[i]||0))+'</b>':'<b>'+(m.status==="done"&&!bye?setWins(m,side):"")+'</b>';

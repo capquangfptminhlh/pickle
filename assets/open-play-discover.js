@@ -9,7 +9,7 @@ const errors={
  OPEN_PLAY_NOT_OPEN:"BTC chưa mở hoặc đã đóng đăng ký.",
  OPEN_PLAY_WAITLIST_REQUIRES_FULL_SESSION:"Buổi chơi còn chỗ. Hãy đăng ký trực tiếp.",
  OPEN_PLAY_WAITLIST_UNAVAILABLE:"Buổi chơi chưa mở hàng chờ hoặc đã xác nhận lịch.",
- OPEN_PLAY_ALREADY_WAITLISTED:"Anh/chị đang có trong danh sách chờ của buổi này."
+ OPEN_PLAY_ALREADY_WAITLISTED:"Bạn đang có trong danh sách chờ của buổi này."
 };
 const msg=e=>errors[e?.message]||e?.message||"Lỗi mạng";
 const status=(text,error=false)=>{const node=$("notice");node.textContent=text;node.className="op-status"+(error?" error":"")};
@@ -157,8 +157,8 @@ function renderWaitlist(){
 }
 function renderMyMatches(){
  const box=$("myMatches");box.replaceChildren();
- if(!member){box.append(emptyState("Chưa đăng nhập","Đăng nhập để xem trận đấu của anh/chị."));return}
- if(!myMatches.length){box.append(emptyState("Chưa có trận được phân","Khi BTC xác nhận các vòng, trận của anh/chị sẽ hiển thị tại đây."));return}
+ if(!member){box.append(emptyState("Chưa đăng nhập","Đăng nhập để xem trận đấu của bạn."));return}
+ if(!myMatches.length){box.append(emptyState("Chưa có trận được phân","Khi BTC xác nhận các vòng, trận của bạn sẽ hiển thị tại đây."));return}
  for(const m of myMatches){
   const card=el("article","","op-card");
   card.append(el("strong",m.title),el("p",when(m.startsAt)+" · Vòng "+m.round+" · "+(m.physicalCourtName||"Sân mô phỏng "+m.court),"op-small"));

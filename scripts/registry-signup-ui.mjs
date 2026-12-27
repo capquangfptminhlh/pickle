@@ -232,6 +232,7 @@ try{
     await page.locator("#signupStatus").filter({hasText:"Đã duyệt"}).waitFor();
     assert.equal(await page.locator("#signupCancel").count(),0);
     await tournamentReady(page,tour.id);
+    await page.locator("#tab-participants").click();
     await page.locator("#tourTeams").filter({hasText:names[0]}).waitFor();
     await player.context.close();await organizer.context.close();
   }
@@ -271,6 +272,7 @@ try{
     if(await injected(reviewer.page))failures.push("markup injected on admin page "+name);
   }
   await tournamentReady(viewer.page,tour.id);
+  await viewer.page.locator("#tab-participants").click();
   await viewer.page.locator("#tourTeams").filter({hasText:hostile[0]}).waitFor();
   assert.equal(await injected(viewer.page),0);
   const player=(await api("/api/public/players")).find(p=>(p.fullName||p.full_name)===hostile[0]);

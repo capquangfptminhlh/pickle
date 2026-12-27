@@ -131,7 +131,7 @@ const ciCheck=[
   "assets/player.js","assets/checkin.js","assets/pwa.js","assets/api.js","assets/login.js",
   "preview/preview-guard.js","preview/preview-api.js","scripts/e2e.mjs","scripts/ui-smoke.mjs",
   "assets/draw-reveal.js","assets/draw-flex.js","assets/tournament.js","assets/register.js","assets/registration.js",
-  "assets/signup-common.js","assets/tournament-signup.js","assets/admin-registration.js"
+  "assets/signup-common.js","assets/tournament-signup.js","assets/tournament-tabs.js","assets/site-nav.js","assets/admin-registration.js"
 ];
 const globJs=dir=>existsSync(join(root,dir))?readdirSync(join(root,dir)).filter(f=>/\.(m?js)$/.test(f)).map(f=>dir+"/"+f):[];
 const syntaxFiles=[...new Set([...ciCheck,...globJs("assets"),...globJs("shared"),...globJs("preview"),...globJs("cloudflare/src"),...globJs("scripts"),"service-worker.js"])];

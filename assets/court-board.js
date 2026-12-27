@@ -171,7 +171,7 @@
       $("#qrImage").innerHTML=data.dataUrl?'<img src="'+data.dataUrl+'" alt="QR trận đấu">':'';
       $("#qrOpenLink").href=data.url||("match.html?id="+encodeURIComponent(matchId));
       $("#qrDialog").showModal();
-    }catch(e){alert("QR chỉ hoạt động khi giải đã bật Công khai. Anh có thể xem nội bộ trên TV Board sau khi đăng nhập BTC.")}
+    }catch(e){alert("QR chỉ hoạt động khi giải đã bật Công khai. Bạn có thể xem nội bộ trên TV Board sau khi đăng nhập BTC.")}
   }
 
   $("#tournamentSelect").onchange=e=>{

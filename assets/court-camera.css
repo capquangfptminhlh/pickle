@@ -43,7 +43,7 @@
 .cam-score-row{position:relative;display:flex;align-items:center;gap:8px;padding:4px 10px}
 .cam-score-row+.cam-score-row{border-top:1px solid rgba(255,255,255,.16)}
 .cam-score-row.is-lead{background:rgba(200,241,53,.2)}
-.cam-score-name{flex:1;min-width:0;font:italic 800 16px/1.1 var(--display,"Barlow Condensed",sans-serif);text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cam-score-name{flex:1;min-width:0;font:700 14px/1.25 var(--font,system-ui,sans-serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cam-score-set{font:700 14px/1 var(--display,"Barlow Condensed",sans-serif);font-variant-numeric:tabular-nums;opacity:.7}
 .cam-score-pt{font:italic 800 26px/1 var(--display,"Barlow Condensed",sans-serif);font-variant-numeric:tabular-nums lining-nums;min-width:1.4ch;text-align:right;background:var(--lime,#C8F135);color:#0E1A12;border-radius:6px;padding:2px 6px}
 .cam-score-pt.is-tick{animation:ds-roll-in var(--t-slow,520ms) var(--ease-spring,cubic-bezier(.34,1.56,.64,1))}

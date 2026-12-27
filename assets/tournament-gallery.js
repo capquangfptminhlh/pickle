@@ -23,12 +23,14 @@
     d.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(index+(e.key==='ArrowRight'?1:-1))}});
     d.addEventListener('close',()=>{seq++;urls.forEach(URL.revokeObjectURL)});show(index);
   }
+  // Trang giải ẩn tab Ảnh khi album trống.
+  const announce=(tid,count)=>window.dispatchEvent(new CustomEvent('pickle:gallery',{detail:{id:tid,count}}));
   async function loadPublic(tid,force=false){
     const host=document.querySelector('#tourGallery');if(!host||(!force&&publicId===tid))return;publicId=tid;host.textContent='Đang tải ảnh kỷ niệm…';
-    try{const photos=sort(await api().tournamentPhotos(tid));if(publicId!==tid)return;host.replaceChildren();if(!photos.length){host.append(el('p','gallery-empty','Chưa có ảnh kỷ niệm. BTC sẽ cập nhật sau giải.'));return}
+    try{const photos=sort(await api().tournamentPhotos(tid));if(publicId!==tid)return;host.replaceChildren();announce(tid,photos.length);if(!photos.length){host.append(el('p','gallery-empty','Chưa có ảnh kỷ niệm. BTC sẽ cập nhật sau giải.'));return}
       const grid=el('div','gallery-grid');host.append(grid);
       for(const [i,p] of photos.entries()){const card=button('',()=>viewer(photos,i));card.className='gallery-thumb';card.dataset.galleryView=p.id;card.setAttribute('aria-label',p.caption||`Xem ảnh ${i+1}`);card.append(await image(p,false,[]));if(p.caption)card.append(el('span','gallery-caption',p.caption));grid.append(card)}
-    }catch(error){host.replaceChildren(el('p','gallery-empty',message(error)),button('Thử lại',()=>loadPublic(tid,true)))}
+    }catch(error){host.replaceChildren(el('p','gallery-empty',message(error)),button('Thử lại',()=>loadPublic(tid,true)));announce(tid,0)}
   }
   function manage(tid,name=''){
     if(manager?.open){manager.focus();return}

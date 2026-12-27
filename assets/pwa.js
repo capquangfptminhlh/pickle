@@ -36,7 +36,7 @@
 
   const showNetwork=()=>{
     document.documentElement.dataset.network=navigator.onLine?"online":"offline";
-    if(!navigator.onLine)toast("Bạn đang offline. Live score sẽ đồng bộ khi có mạng.");
+    if(!navigator.onLine)toast("Bạn đang offline. Tỉ số trực tiếp sẽ đồng bộ khi có mạng.");
   };
   addEventListener("online",showNetwork);addEventListener("offline",showNetwork);showNetwork();
 

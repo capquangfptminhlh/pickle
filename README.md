@@ -171,6 +171,13 @@ then repeat the audit, Worker build and local runtime tests.
 ## Deployment status
 The repository contains the production backend/auth stack, but a public secure admin deployment still requires a server runtime + PostgreSQL + HTTPS. GitHub Pages is used only for the public/static presentation and intentionally does not provide a fake secured admin session.
 
+## Trang công khai
+
+- Một bộ điều hướng cho mọi trang (`assets/site-nav.js`): Trang chủ · Giải đấu · Xếp hạng · Tài khoản; "Open Play" chỉ hiện khi có buổi đang mở. Link của ban tổ chức nằm ở chân trang.
+- Trang chủ: một nút chính theo tình hình, trận đang đấu, giải sắp tới, giải đã diễn ra (có đội vô địch), 5 người đứng đầu.
+- Trang giải: tab thật (Tổng quan, Lịch & tỉ số, Sơ đồ, Xếp hạng, Đội, Ảnh), mở đúng tab theo trạng thái giải.
+- Quy tắc, từ ngữ, số đo và việc chờ quyết định: [docs/GON_DE_HIEU.md](docs/GON_DE_HIEU.md).
+
 ## Đăng ký giải
 
 - BTC bật **Mở đăng ký** cho từng nội dung (mặc định tắt) ở mục **Thanh toán**, đặt hạn, số đội tối đa và ghi chú nộp phí.
