@@ -80,7 +80,7 @@ async function checkPage(page,path,width,expected,current){
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),label+": tràn ngang");
 }
 
-for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
+for(const viewport of [{width:320,height:700},{width:390,height:844},{width:768,height:1024},{width:1440,height:900}]){
   test(`điều hướng giống hệt nhau trên mọi trang công khai @${viewport.width}`,async()=>{
     await withPage(viewport,async page=>{
       for(const path of PAGES){
