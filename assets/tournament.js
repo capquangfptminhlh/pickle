@@ -40,12 +40,13 @@ function render(){
      document.querySelector(".tournament-app-main").prepend(unavailable);
    }
    document.querySelectorAll(".tournament-app-main>section,.tournament-tabs").forEach(x=>x.hidden=x.id!=="tourUnavailable");
+   const champions=$("#tourChampions");if(champions){champions.hidden=true;delete champions.dataset.resultKey;champions.replaceChildren()}
    return;
  }
  $("#tourUnavailable")?.remove();
  document.querySelectorAll(".tournament-app-main>section,.tournament-tabs").forEach(x=>x.hidden=false);
  window.TournamentGallery?.loadPublic(t.id);
- document.title=t.name+" | Pickle Tour";
+ document.title=t.name+" | Pickleup.vn";
  $("#tourName").textContent=t.name;
  $("#tourMeta").textContent=[t.date,t.venue,t.format].filter(Boolean).join(" • ");
  const boardLink=$("#tourBoardLink");if(boardLink)boardLink.href="court-board.html?tournament="+encodeURIComponent(t.id);
@@ -165,6 +166,7 @@ function render(){
  const relevant=sponsors.filter(s=>!s.tournament_id||s.tournament_id===t.id);
  $("#tourSponsors").innerHTML=relevant.map(s=>'<a class="public-sponsor" href="'+esc(safeHttps(s.website_url))+'" '+(safeHttps(s.website_url)!=="#"?'target="_blank" rel="noopener noreferrer"':"")+'>'+(s.logo_url?'<img src="'+esc(s.logo_url)+'" alt="'+esc(s.name)+'">':'<b>'+esc(s.name)+'</b>')+'<span>'+esc(s.tier||"Partner")+'</span></a>').join("")||'<span class="sponsor-empty">Chưa có nhà tài trợ công khai.</span>';
  window.PickleTicker?.render(state,{tournamentId:t.id});
+ window.PickleResultCard?.syncChampions(state,t.id);
  animateNewTournamentCards();
 }
 function drawBracketConnectors(){

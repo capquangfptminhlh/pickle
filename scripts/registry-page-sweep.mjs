@@ -71,6 +71,15 @@ for(const side of ["A","A","B"]){live=await api("/api/matches/"+liveMatch.id+"/p
 const reg=await api("/api/divisions/"+division.id+"/registrations",{method:"POST",token:admin,body:{teamId:teams[0].id,amount:300000}});
 const checkinQr=await api("/api/registrations/"+reg.id+"/checkin-qr",{token:admin});
 const playerId=imported.ids[0];
+// A finished tournament with 60+ character team names: share button, champion card and result buttons.
+const longChamp=await api("/api/tournaments",{method:"POST",token:admin,body:{name:"GIẢI VÔ ĐỊCH PICKLEBALL ĐÔI NAM NỮ MỞ RỘNG CỤM SÂN BÌNH LỢI LẦN THỨ NHẤT "+stamp,venue:"Cụm sân Bình Lợi",startAt:new Date().toISOString(),format:"single_elimination",stageRulesEnabled:false}});
+await api("/api/tournaments/"+longChamp.id,{method:"PATCH",token:admin,body:{status:"live",publicVisible:true}});
+const longDivision=(await api("/api/admin/state",{token:admin})).divisions.find(d=>d.tournamentId===longChamp.id);
+const longNames=["PHƯƠNG MINH NGUYỄN / NẤM TRẦN THỊ / HOA XƯƠNG RỒNG BÌNH LỢI "+stamp,"SIÊUDÀIKHÔNGCÓKHOẢNGTRẮNGNÀOCẢĐỂKIỂMTRAXUỐNGDÒNGTHEOKÝTỰDDDDD "+stamp];
+for(const [i,name] of longNames.entries())await api("/api/divisions/"+longDivision.id+"/teams",{method:"POST",token:admin,body:{name,seed:i+1,playerIds:[imported.ids[i*2],imported.ids[i*2+1]]}});
+await api("/api/divisions/"+longDivision.id+"/generate-bracket",{method:"POST",token:admin,body:{}});
+const longFinal=(await api("/api/admin/state",{token:admin})).matches.find(m=>m.divisionId===longDivision.id);
+await api("/api/matches/"+longFinal.id+"/quick-score",{method:"POST",token:admin,body:{sets:[[11,9],[11,8]],expectedVersion:longFinal.version}});
 console.log("seeded",JSON.stringify({tournament:tour.id,courts:courts.length,poolMatches:pool.length,liveMatch:liveMatch.id}));
 
 // ------------------------------------------------------------------ pages
@@ -78,6 +87,8 @@ const ADMIN_PAGES=["dashboard","matches","scores","courts","standings","bracket"
 const pages=[
   {name:"index",path:"/index.html",ready:"#publicTours"},
   {name:"tournament",path:"/tournament.html?id="+tour.id,ready:"#tourName"},
+  {name:"tournament-champion",path:"/tournament.html?id="+longChamp.id,ready:"#tourChampions button"},
+  {name:"match-result",path:"/match.html?id="+longFinal.id,ready:"#matchResult button"},
   {name:"ranking",path:"/ranking.html",ready:"#rankingRows"},
   {name:"player",path:"/player.html?id="+playerId,ready:"#playerName"},
   {name:"match",path:"/match.html?id="+liveMatch.id,ready:".live-match-card"},

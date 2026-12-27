@@ -26,6 +26,8 @@ html[data-theme="dark"] .match-empty a{color:#04140B}
 .live-match-card{overflow:hidden;border-radius:var(--r-lg);box-shadow:var(--shadow)}
 .match-meta-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
 .match-meta-row>div{min-width:0}
+/* Narrow phones: the share button takes its own line so the names keep the row. */
+@media (max-width:420px){.match-meta-row{flex-wrap:wrap}.match-meta-row>div{flex:1 1 0}.match-meta-row .ds-btn.share-btn{order:1;flex:1 1 100%;margin-left:0}}
 .match-meta-row small,.match-meta-row strong{display:block}
 .match-meta-row small{color:var(--ink-3);font-size:12px;font-weight:700}
 .match-meta-row strong{font:italic 800 22px/1.15 var(--display);text-transform:uppercase}

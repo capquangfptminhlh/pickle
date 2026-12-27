@@ -320,3 +320,27 @@ html[data-theme="dark"] .is-scored::after { mix-blend-mode:screen; }
 .court-stream-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
 .court-stream-meta { margin:0; font:600 13px/1.3 var(--body); color:var(--ink-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .court-stream-source { font:italic 800 14px/1 var(--display); text-transform:uppercase; color:var(--ink); margin-right:6px; }
+
+/* ---------- Share button and dialog (assets/share.js) ---------- */
+.share-btn[hidden] { display:none; }
+.share-title-row { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s3); }
+.share-title-row > :first-child { flex:1 1 200px; min-width:0; }
+.tournament-summary-actions .share-btn { min-height:48px; background:transparent; border-color:var(--on-dark-2); color:var(--on-dark); }
+@media (max-width:560px) { .tournament-summary-actions .share-btn { flex:1 1 100%; } }
+.match-meta-row .share-btn { margin-left:auto; flex:none; }
+.share-dialog { box-sizing:border-box; margin:auto; width:min(440px,calc(100vw - 24px)); }
+.share-dialog h2 { margin:0 0 var(--s4); }
+.share-dialog .share-url { box-sizing:border-box; width:100%; margin-bottom:var(--s3); }
+.share-actions { display:grid; gap:var(--s2); }
+.share-status { min-height:1.4em; margin:var(--s3) 0 0; font-weight:700; color:var(--green); text-align:center; }
+
+/* ---------- Result pictures (assets/result-card.js) ---------- */
+.result-actions { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2); }
+.result-actions[hidden],.result-champions[hidden] { display:none; }
+.result-status { margin:0; flex:1 1 100%; font-weight:700; color:var(--ink-2); }
+.result-status:empty { display:none; }
+#matchResult { justify-content:center; padding:var(--s3) var(--s4) 0; }
+.result-champions { display:grid; gap:var(--s3); margin-top:var(--s4); margin-bottom:var(--s2); }
+.champion-card { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--s3); padding:var(--s4) var(--s5); }
+.champion-card > div:first-child { display:grid; gap:var(--s1); min-width:0; flex:1 1 220px; }
+.champion-name { font:italic 900 28px/1.05 var(--display); text-transform:uppercase; overflow-wrap:anywhere; }
