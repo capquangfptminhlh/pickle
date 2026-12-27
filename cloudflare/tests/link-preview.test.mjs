@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {workerRuntime,headOf,parseTags,ASSET_HEADERS} from "./helpers/worker-runtime.mjs";
-import {resolveMeta,finalMatch,imageSize} from "../src/page-meta.js";
+import {resolveMeta,finalMatch,imageSize,metaTimeoutFor,META_TIMEOUT_MS,META_TIMEOUT_CRAWLER_MS} from "../src/page-meta.js";
 import {CAMERA_PAGE_CSP} from "../src/camera-csp.js";
 
 const ORIGIN="https://pickleup.vn";
@@ -233,6 +233,20 @@ test("a slow database is abandoned after the time limit",async()=>{
   const meta=await resolveMeta(new URL(ORIGIN+"/tournament.html?id=open"),{DB},{timeoutMs:50});
   assert.ok(Date.now()-started<2000);
   assert.equal(meta.title,"Chi tiết giải | Pickleup.vn");assert.equal(meta.noindex,false);
+});
+
+test("crawlers get a longer time limit than a person's browser",()=>{
+  const limit=headers=>metaTimeoutFor(new Request(ORIGIN+"/tournament.html?id=open",{headers}));
+  const chrome="Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36";
+  assert.equal(limit({"User-Agent":chrome,"Sec-Fetch-Dest":"document"}),META_TIMEOUT_MS);
+  assert.equal(limit({"User-Agent":chrome+" Zalo android/24110","Sec-Fetch-Dest":"document"}),META_TIMEOUT_MS);
+  // Preview fetchers send no browser navigation marker, whatever they call themselves.
+  for(const agent of ["facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)","Mozilla/5.0 (compatible; unknown-link-fetcher)","",chrome])
+    assert.equal(limit({"User-Agent":agent}),META_TIMEOUT_CRAWLER_MS,agent);
+  // A rendering crawler looks like a browser but names itself.
+  for(const agent of ["Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html) Chrome/131.0 Safari/537.36","Twitterbot/1.0","TelegramBot (like TwitterBot)","Mozilla/5.0 (compatible; bingbot/2.0)"])
+    assert.equal(limit({"User-Agent":agent,"Sec-Fetch-Dest":"document"}),META_TIMEOUT_CRAWLER_MS,agent);
+  assert.ok(META_TIMEOUT_CRAWLER_MS>=2000&&META_TIMEOUT_CRAWLER_MS<=5000&&META_TIMEOUT_MS<=500);
 });
 
 test("robots.txt blocks private areas and points to the sitemap",async()=>{

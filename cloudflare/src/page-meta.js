@@ -5,6 +5,17 @@ import {isStaleLive} from "./stale.js";
 
 export const SITE_NAME="Pickleup.vn";
 export const META_TIMEOUT_MS=300;
+// Link-preview and search crawlers read the tags once and keep what they saw, so
+// they wait longer for a cold database. A person's browser keeps the short limit:
+// the page script fills the title in anyway.
+export const META_TIMEOUT_CRAWLER_MS=2500;
+const CRAWLER_AGENT=/bot\b|crawler|spider|preview|facebookexternalhit|whatsapp/i;
+// Browsers mark a page that a person opened (Sec-Fetch-Dest: document). Anything
+// else, and any self-declared bot, is treated as a crawler.
+export function metaTimeoutFor(request){
+  const opened=request.headers.get("Sec-Fetch-Dest")==="document";
+  return opened&&!CRAWLER_AGENT.test(request.headers.get("User-Agent")||"")?META_TIMEOUT_MS:META_TIMEOUT_CRAWLER_MS;
+}
 export const DEFAULT_IMAGE={path:"/assets/og-default.png",width:1200,height:630};
 
 const HOME_TITLE="Pickleup.vn — Cộng đồng & Giải đấu Pickleball";
@@ -284,7 +295,7 @@ export async function withPageMeta(request,env,url,fetchPage){
   const response=await fetchPage(new Request(request.url,{method:request.method,headers,redirect:request.redirect}));
   if(response.status!==200||!String(response.headers.get("Content-Type")||"").includes("text/html"))return response;
   try{
-    const meta=await resolveMeta(url,env);
+    const meta=await resolveMeta(url,env,{timeoutMs:metaTimeoutFor(request)});
     return meta?rewriteHead(response,meta):response;
   }catch(e){
     console.warn("page meta skipped",String(e?.message||e));

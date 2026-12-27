@@ -6,7 +6,7 @@ Máy đọc link của Zalo/Facebook và Google không chạy JavaScript. Vì v�
 dữ liệu **công khai** trong D1 rồi dùng `HTMLRewriter` ghi thẻ vào `<head>` của trang công khai, cho mọi yêu cầu GET/HEAD
 (không dò User-Agent). Phần còn lại của trang và các header bảo mật/CSP giữ nguyên; trang không cần các thẻ này để chạy.
 
-- Mỗi trang loại dữ liệu dùng tối đa 3 truy vấn chỉ đọc, có tham số; quá 300 ms hoặc lỗi → thẻ chung.
+- Mỗi trang loại dữ liệu dùng tối đa 3 truy vấn chỉ đọc, có tham số; quá hạn hoặc lỗi → thẻ chung. Hạn là 300 ms cho trình duyệt của người dùng (trang tự điền tiêu đề sau đó) và 2,5 giây cho robot xem trước link/tìm kiếm (chúng chỉ đọc một lần rồi lưu lại, nên phải chờ được lúc cơ sở dữ liệu vừa thức dậy).
 - Trang đã được ghi thẻ không còn `ETag`/`Last-Modified` và luôn trả 200 kèm nội dung (không 304), vì thẻ đổi theo dữ liệu.
 - Địa chỉ trong thẻ lấy từ `PUBLIC_APP_URL` (khi chạy ở `localhost`/`127.0.0.1` thì lấy địa chỉ đang gọi).
 
