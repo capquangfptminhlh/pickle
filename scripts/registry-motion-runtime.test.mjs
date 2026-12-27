@@ -88,13 +88,13 @@ test("bracket motion loads once after the core and is cached for public and prev
     const source = await read(page);
     const prefix = page.startsWith("preview/") ? "../" : "";
     const core = `${prefix}assets/motion-system.js?v=2`;
-    const bracket = `${prefix}assets/bracket-motion.js?v=3`;
+    const bracket = `${prefix}assets/bracket-motion.js?v=4`;
     assert.equal(source.split(bracket).length - 1, 1, `${page} loads bracket motion once`);
     assert.ok(source.indexOf(core) < source.indexOf(bracket), `${page} loads the motion core before bracket motion`);
   }
   for (const [path, prefix] of [["service-worker.js", "/"], ["preview/service-worker.js", "../"]]) {
     const source = await read(path);
-    assert.ok(source.includes(`"${prefix}assets/bracket-motion.js?v=3"`), `${path} caches versioned bracket motion`);
+    assert.ok(source.includes(`"${prefix}assets/bracket-motion.js?v=4"`), `${path} caches versioned bracket motion`);
     assert.ok(source.includes(`"${prefix}assets/bracket-motion.js"`), `${path} caches unversioned bracket motion`);
   }
 });
