@@ -68,7 +68,7 @@ for(const size of [4,8,16]){
       assert.equal(r.rounds,info.rounds);
       assert.equal(r.lines,info.total-1,"each match except the final feeds the next round");
       assert.equal(r.cols,info.rounds);
-      assert.equal(r.font,"italic");
+      assert.equal(r.font,"normal","round headings are plain text on public pages");
       assert.equal(r.glow,"none");
     }finally{await ctx.close()}
   });

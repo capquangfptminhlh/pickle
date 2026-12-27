@@ -8,6 +8,11 @@ Hướng chuẩn: `docs/design/huong-giao-dien.html`.
 | CSS trong `assets/` | 674.679 byte, 29 file | 217.263 byte, 17 file (−68%) | ≤ 438.541 byte |
 | `!important` | 5.694 | 48 | ≤ 2.277 |
 
+## Điều hướng, trang chủ, trang giải, chữ
+Bố cục các trang công khai đã được sắp xếp lại; quy tắc hiện hành (điều hướng, trang chủ, tab trang giải, khi nào dùng
+phông hiển thị) nằm ở [GON_DE_HIEU.md](GON_DE_HIEU.md). Các bảng khảo sát bên dưới là hiện trạng của đợt làm lại giao diện
+trước đó.
+
 ## Token
 Khai báo trong `assets/design-system.css`, sáng ở `:root`, tối ở `html[data-theme="dark"]`.
 

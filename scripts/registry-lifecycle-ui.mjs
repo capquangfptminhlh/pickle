@@ -200,7 +200,7 @@ try{
     // busy machine that response can arrive after the 6s default; wait for the data itself (condition),
     // then hold the render to the normal 6s budget.
     const publicState=publicPage.waitForResponse(r=>new URL(r.url()).pathname==='/api/public/state'&&r.request().method()==='GET',{timeout:60000});
-    await publicPage.goto(base+'/tournament.html?id='+tid,{timeout:60000});
+    await publicPage.goto(base+'/tournament.html?id='+tid+'#knockout',{timeout:60000}); // bracket champion lives in the knockout tab
     assert.equal((await publicState).status(),200);
     try{await publicPage.locator('.public-champion strong').waitFor()}
     catch(e){await publicPage.screenshot({path:resolve(root,`ui-artifacts/lifecycle/${tag}-public-failure.png`)});throw new Error(`${e.message}\npage errors: ${JSON.stringify(errors)}`)}
