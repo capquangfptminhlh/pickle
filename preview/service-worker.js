@@ -41,11 +41,11 @@ const CORE=[
   "../assets/court-camera.css?v=5",
   "../assets/tournament.js?v=67",
   "../assets/player-avatar-input.js?v=1",
-  "../assets/admin-app.js?v=92",
-  "../assets/draw-flex.js?v=9",
+  "../assets/admin-app.js?v=94",
+  "../assets/draw-flex.js?v=11",
   "../assets/bracket-ui.js?v=42",
   "../assets/bracket-motion.js?v=4",
-  "../assets/admin-crud.js?v=14",
+  "../assets/admin-crud.js?v=15",
   "../assets/player-picker.js?v=3",
   "../assets/match-format.js?v=8",
   "../assets/team-lineup.js?v=8",
@@ -57,7 +57,7 @@ const CORE=[
   "./manifest.webmanifest",
   "./index.html","./login.html","./admin.html","./ranking.html","./tournament.html","./player.html","./checkin.html","./about.html","./offline.html",
   "./preview-api.js","./preview-public.js","./preview-pwa.js","./preview-guard.js",
-  "../assets/login.js?v=3","../assets/admin-app.js","../assets/team-lineup.js","../assets/player-avatar-input.js","../assets/admin-modules.js","../assets/admin-crud.js",
+  "../assets/login.js?v=4","../assets/admin-app.js","../assets/team-lineup.js","../assets/player-avatar-input.js","../assets/admin-modules.js","../assets/admin-crud.js",
   "../assets/bracket-ui.js","../assets/bracket-motion.js","../assets/csv-import.js","../assets/ui-motion.js","../assets/player.js","../assets/ranking.js",
   "../assets/tournament.js","../assets/checkin.js","../assets/app-icon-v2.svg","../assets/pickleup-logo-v2.svg"
 ];

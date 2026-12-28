@@ -34,8 +34,8 @@ const solo=(phone,name="Vận Động Viên A",extra)=>form([member(name)],phone
 test("migration is additive and keeps old divisions closed with data intact",()=>{
   const db=new DatabaseSync(":memory:"),dir=new URL("../migrations/",import.meta.url);
   const files=readdirSync(dir).filter(f=>f.endsWith(".sql")).sort();
-  assert.equal(files.at(-1),MIGRATION);
-  for(const file of files.slice(0,-1))db.exec(readFileSync(new URL(file,dir),"utf8"));
+  const at=files.indexOf(MIGRATION);assert.notEqual(at,-1);
+  for(const file of files.slice(0,at))db.exec(readFileSync(new URL(file,dir),"utf8"));
   db.exec("INSERT INTO tournaments(id,name,slug) VALUES('t','Cũ','cu');INSERT INTO divisions(id,tournament_id,name) VALUES('d','t','Đôi')");
   const before=db.prepare("SELECT * FROM divisions").get();
   db.exec(readFileSync(new URL(MIGRATION,dir),"utf8"));

@@ -69,7 +69,9 @@ export function publicUser(row){
     active:Boolean(row.active),
     tournamentId:row.tournament_id_scope||null,
     tournamentScope:row.tournament_id_scope||null,
-    clubId:row.club_id||null
+    clubId:row.club_id||null,
+    // Chỉ tài khoản trọng tài có giải được giao mới là trọng tài chính.
+    chief:row.role==="referee"&&Boolean(row.chief_referee)&&Boolean(row.tournament_id_scope)
   };
 }
 

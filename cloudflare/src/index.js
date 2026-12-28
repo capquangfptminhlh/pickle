@@ -1,5 +1,5 @@
 import {corsHeaders,ok,fail,bodyJson,route,uid,slugify,nowIso,audit,safeJsonParse,publicUser} from "./util.js";
-import {authenticate,ensureBootstrapAdmin,hashPassword,verifyPassword,signSession,requireRole,canManageTournament,tournamentForDivision,tournamentForTeam,tournamentForCourt,canEditPlayer} from "./auth.js";
+import {authenticate,ensureBootstrapAdmin,hashPassword,verifyPassword,signSession,requireRole,canManageTournament,canSetupTournament,isChiefReferee,tournamentForDivision,tournamentForTeam,tournamentForCourt,canEditPlayer} from "./auth.js";
 import {loadState,loadAdminState,listPublicPlayers,loadPublicPlayer} from "./state.js";
 import {TournamentRoom,broadcast} from "./realtime.js";
 import {handleOperations} from "./operations.js";
@@ -82,6 +82,20 @@ async function assertDivision(env,user,id){
 async function assertTeam(env,user,id){
   const tid=await tournamentForTeam(env,id);if(!tid)throw httpError("NOT_FOUND",404);
   await assertTournament(env,user,tid);return tid;
+}
+// Việc chuẩn bị giải (danh sách VĐV, chia cặp, quay chia bảng): chủ giải hoặc trọng tài chính của đúng giải đó.
+function requireSetupRole(user){
+  if(!(requireRole(user,"super_admin","organizer")||isChiefReferee(user)))throw httpError("FORBIDDEN",403);
+}
+async function assertSetupDivision(env,user,id){
+  const tid=await tournamentForDivision(env,id);if(!tid)throw httpError("NOT_FOUND",404);
+  if(!(await canSetupTournament(env,user,tid)))throw httpError("TOURNAMENT_SCOPE_FORBIDDEN",403);
+  return tid;
+}
+async function assertSetupTeam(env,user,id){
+  const tid=await tournamentForTeam(env,id);if(!tid)throw httpError("NOT_FOUND",404);
+  if(!(await canSetupTournament(env,user,tid)))throw httpError("TOURNAMENT_SCOPE_FORBIDDEN",403);
+  return tid;
 }
 async function assertCourt(env,user,id){
   const tid=await tournamentForCourt(env,id);if(!tid)throw httpError("NOT_FOUND",404);
@@ -354,7 +368,11 @@ async function handleApi(request,env,ctx){
     const user=await userRequired(request,env);
     await requireAdminRole(user,"super_admin","organizer","referee","club_manager");
     let data=await rows(env,"SELECT p.*,c.name AS club_name FROM players p LEFT JOIN clubs c ON c.id=p.club_id ORDER BY p.full_name");
-    if(user.role==="referee"){
+    const chief=isChiefReferee(user);let chiefPhones=null;
+    if(chief){
+      // Trọng tài chính thấy mọi VĐV để xếp vào đội, nhưng chỉ thấy số điện thoại của VĐV mình nhập hoặc thuộc giải được giao.
+      chiefPhones=new Set((await rows(env,"SELECT DISTINCT tp.player_id AS id FROM team_players tp JOIN teams t ON t.id=tp.team_id JOIN divisions d ON d.id=t.division_id WHERE d.tournament_id=?",user.tournamentScope)).map(x=>x.id));
+    }else if(user.role==="referee"){
       const ids=new Set((await loadAdminState(env,user)).players.map(x=>x.id));
       data=data.filter(x=>ids.has(x.id));
     }else if(user.role==="club_manager"){
@@ -363,12 +381,12 @@ async function handleApi(request,env,ctx){
     }
     return ok(data.map(x=>({
       ...x,
-      phone:user.role==="referee"?"":x.phone,
+      phone:chief?(x.created_by_user_id===user.id||chiefPhones.has(x.id)?x.phone:""):(user.role==="referee"?"":x.phone),
       active:Boolean(x.active),rating:Number(x.rating||0),skillLevel:skillLevel(x.skill_level)
     })),request,env);
   }
   if(path==="/api/players"&&method==="POST"){
-    const user=await userRequired(request,env);await requireAdminRole(user,"super_admin","organizer","club_manager");
+    const user=await userRequired(request,env);if(!isChiefReferee(user))await requireAdminRole(user,"super_admin","organizer","club_manager");
     const b=await bodyJson(request),fullName=String(b.fullName||"").trim();
     if(!fullName)return fail("NAME_REQUIRED",request,env,400);
     const clubId=user.role==="club_manager"?user.clubId:(b.clubId||user.clubId||null);
@@ -388,7 +406,7 @@ async function handleApi(request,env,ctx){
     if(!(await canEditPlayer(env,user,p.id)))return fail("FORBIDDEN",request,env,403);
     const before=await one(env,"SELECT * FROM players WHERE id=?",p.id);if(!before)return fail("NOT_FOUND",request,env,404);
     const b=await bodyJson(request);
-    const referee=user.role==="referee";
+    const chief=isChiefReferee(user),referee=user.role==="referee"&&!chief;
     const clubManager=user.role==="club_manager";
     const canCorrectRating=["super_admin","organizer"].includes(user.role);
     const fullName=String(b.fullName??before.full_name).trim();
@@ -400,10 +418,10 @@ async function handleApi(request,env,ctx){
     const clubId=(referee||clubManager)?before.club_id:requestedClub;
     if(clubId&&!(await one(env,"SELECT id FROM clubs WHERE id=? AND active=1",clubId)))return fail("INVALID_CLUB",request,env,400);
     const phone=referee?before.phone:String(b.phone??before.phone??"").trim();
-    const active=referee?before.active:(b.active===undefined?before.active:(asBool(b.active)?1:0));
+    const active=(referee||chief)?before.active:(b.active===undefined?before.active:(asBool(b.active)?1:0));
     const oldRating=Number(before.rating||0);
     const rating=canCorrectRating&&b.rating!==undefined?Number(b.rating):oldRating;
-    const level=canCorrectRating&&b.skillLevel!==undefined?skillLevel(b.skillLevel,""):skillLevel(before.skill_level);
+    const level=(canCorrectRating||chief)&&b.skillLevel!==undefined?skillLevel(b.skillLevel,""):skillLevel(before.skill_level);
     if(!Number.isFinite(rating)||rating<0)return fail("INVALID_RATING",request,env,400);
     if(!level)return fail("INVALID_SKILL_LEVEL",request,env,400);
     const ratingChanged=Math.abs(rating-oldRating)>1e-9;
@@ -578,8 +596,8 @@ async function handleApi(request,env,ctx){
 
   p=route(path,"/api/divisions/:id/draw-balanced-teams");
   if(p&&method==="POST"){
-    const user=await userRequired(request,env);await requireAdminRole(user,"super_admin","organizer");
-    const tid=await assertDivision(env,user,p.id),division=await one(env,"SELECT id,event_type FROM divisions WHERE id=?",p.id);
+    const user=await userRequired(request,env);requireSetupRole(user);
+    const tid=await assertSetupDivision(env,user,p.id),division=await one(env,"SELECT id,event_type FROM divisions WHERE id=?",p.id);
     if(!division||!["doubles","mixed_doubles"].includes(division.event_type))return fail("TEAM_DRAW_DOUBLES_ONLY",request,env,400);
     if(await one(env,"SELECT id FROM matches WHERE division_id=? LIMIT 1",p.id))return fail("TEAM_DRAW_LOCKED",request,env,409);
     const b=await bodyJson(request),requested=Array.isArray(b.playerIds)?[...new Set(b.playerIds.map(String).filter(Boolean))]:[];
@@ -629,7 +647,7 @@ async function handleApi(request,env,ctx){
 
   p=route(path,"/api/divisions/:id/teams");
   if(p&&method==="POST"){
-    const user=await userRequired(request,env),tid=await assertDivision(env,user,p.id),b=await bodyJson(request);
+    const user=await userRequired(request,env),tid=await assertSetupDivision(env,user,p.id),b=await bodyJson(request);
     const roster=await validateDivisionRoster(env,p.id,b.playerIds);
     const name=String(b.name||roster.players.map(player=>player.full_name).join(" / ")).trim();
     if(!name)return fail("NAME_REQUIRED",request,env,400);
@@ -645,7 +663,7 @@ async function handleApi(request,env,ctx){
   }
   p=route(path,"/api/teams/:id");
   if(p&&method==="PATCH"){
-    const user=await userRequired(request,env),tid=await assertTeam(env,user,p.id),before=await one(env,"SELECT * FROM teams WHERE id=?",p.id),b=await bodyJson(request);
+    const user=await userRequired(request,env),tid=await assertSetupTeam(env,user,p.id),before=await one(env,"SELECT * FROM teams WHERE id=?",p.id),b=await bodyJson(request);
     const oldRoster=await rows(env,"SELECT player_id,slot_no FROM team_players WHERE team_id=? ORDER BY CASE WHEN slot_no IS NULL THEN 1 ELSE 0 END,slot_no,player_id",p.id);
     const oldIds=oldRoster.map(x=>x.player_id),slotsAssigned=Boolean(rosterWithSequentialSlots(oldRoster));
     const status=String(b.status??before.status);
@@ -675,11 +693,14 @@ async function handleApi(request,env,ctx){
     await emitUpdate(env,tid);return ok(after,request,env);
   }
   if(p&&method==="DELETE"){
-    const user=await userRequired(request,env),tid=await assertTeam(env,user,p.id);await env.DB.prepare("DELETE FROM teams WHERE id=?").bind(p.id).run();await emitUpdate(env,tid);return ok({ok:true},request,env);
+    const user=await userRequired(request,env),tid=await assertSetupTeam(env,user,p.id);
+    // Trọng tài chính chỉ xoá được đội chưa có trận; đội đã vào lịch thi đấu do chủ giải xử lý.
+    if(isChiefReferee(user)&&await one(env,"SELECT id FROM matches WHERE team_a_id=? OR team_b_id=? LIMIT 1",p.id,p.id))return fail("TEAM_HAS_MATCHES",request,env,409);
+    await env.DB.prepare("DELETE FROM teams WHERE id=?").bind(p.id).run();await emitUpdate(env,tid);return ok({ok:true},request,env);
   }
   p=route(path,"/api/teams/:id/players");
   if(p&&method==="POST"){
-    const user=await userRequired(request,env),tid=await assertTeam(env,user,p.id),b=await bodyJson(request),playerId=String(b.playerId||"");
+    const user=await userRequired(request,env),tid=await assertSetupTeam(env,user,p.id),b=await bodyJson(request),playerId=String(b.playerId||"");
     const player=playerId?await one(env,"SELECT id,active FROM players WHERE id=?",playerId):null;
     if(!player)return fail("PLAYER_NOT_FOUND",request,env,404);
     if(!player.active)return fail("PLAYER_INACTIVE",request,env,400);
@@ -777,14 +798,14 @@ async function handleApi(request,env,ctx){
 
   p=route(path,"/api/divisions/:id/draw-config");
   if(p&&method==="GET"){
-    const user=await userRequired(request,env);await assertDivision(env,user,p.id);
+    const user=await userRequired(request,env);await assertSetupDivision(env,user,p.id);
     const row=await one(env,"SELECT value FROM app_settings WHERE key=?",`draw_config:${p.id}`);
     const division=await one(env,"SELECT * FROM divisions WHERE id=?",p.id),bracket=divisionBracketRules({},division);
     return ok({...safeJsonParse(row?.value,{}),seriesBEnabled:bracket.seriesBEnabled,seriesBThirdPlaceMatch:bracket.seriesBThirdPlaceMatch},request,env);
   }
   if(p&&method==="PUT"){
-    const user=await userRequired(request,env);await requireAdminRole(user,"super_admin","organizer");
-    await assertDivision(env,user,p.id);
+    const user=await userRequired(request,env);requireSetupRole(user);
+    await assertSetupDivision(env,user,p.id);
     const b=await bodyJson(request),mode=["random","seeded","manual"].includes(String(b.mode))?String(b.mode):"random";
     if(invalidDrawOptions(b))return fail("INVALID_DRAW_OPTIONS",request,env,400);
     const groupCount=Math.max(1,Math.min(26,Number(b.groupCount||2)));
@@ -809,8 +830,8 @@ async function handleApi(request,env,ctx){
   }
   p=route(path,"/api/divisions/:id/reset-draw");
   if(p&&["GET","POST"].includes(method)){
-    const user=await userRequired(request,env);await requireAdminRole(user,"super_admin","organizer");
-    const tid=await assertDivision(env,user,p.id);
+    const user=await userRequired(request,env);requireSetupRole(user);
+    const tid=await assertSetupDivision(env,user,p.id);
     if(method==="GET"){
       const {token,divisionName,summary}=await drawResetSnapshot(env,p.id);
       return ok({divisionId:p.id,tournamentId:tid,token,divisionName,summary},request,env);
@@ -821,8 +842,8 @@ async function handleApi(request,env,ctx){
   }
   p=route(path,"/api/divisions/:id/run-draw");
   if(p&&method==="POST"){
-    const user=await userRequired(request,env);await requireAdminRole(user,"super_admin","organizer");
-    const tid=await assertDivision(env,user,p.id),b=await bodyJson(request);
+    const user=await userRequired(request,env);requireSetupRole(user);
+    const tid=await assertSetupDivision(env,user,p.id),b=await bodyJson(request);
     if(invalidDrawOptions(b))return fail("INVALID_DRAW_OPTIONS",request,env,400);
     const division=await one(env,"SELECT * FROM divisions WHERE id=?",p.id);
     const revision=Number((await one(env,"SELECT revision FROM division_draw_revisions WHERE division_id=?",p.id))?.revision||0);
@@ -933,7 +954,7 @@ async function handleApi(request,env,ctx){
   }
   p=route(path,"/api/divisions/:id/auto-seed-groups");
   if(p&&method==="POST"){
-    const user=await userRequired(request,env),tid=await assertDivision(env,user,p.id),b=await bodyJson(request);
+    const user=await userRequired(request,env),tid=await assertSetupDivision(env,user,p.id),b=await bodyJson(request);
     const input=b.groupCount===undefined?2:b.groupCount,count=Number(input);
     if(!["number","string"].includes(typeof input)||!Number.isSafeInteger(count)||count<1||count>26)return fail("INVALID_DRAW_OPTIONS",request,env,400);
     const signature=(await one(env,"SELECT signature FROM division_draw_reset_state WHERE division_id=?",p.id)).signature;
@@ -976,7 +997,7 @@ async function handleApi(request,env,ctx){
 
   if(path==="/api/users"&&method==="GET"){
     const user=await userRequired(request,env);await requireAdminRole(user,"super_admin","organizer");
-    let data=await rows(env,"SELECT u.id,u.email,u.display_name,u.role,u.active,u.tournament_id_scope,u.club_id,u.created_at,t.name AS tournament_name,c.name AS club_name FROM app_users u LEFT JOIN tournaments t ON t.id=u.tournament_id_scope LEFT JOIN clubs c ON c.id=u.club_id ORDER BY u.display_name");
+    let data=await rows(env,"SELECT u.id,u.email,u.display_name,u.role,u.active,u.tournament_id_scope,u.club_id,u.chief_referee,u.created_at,t.name AS tournament_name,c.name AS club_name FROM app_users u LEFT JOIN tournaments t ON t.id=u.tournament_id_scope LEFT JOIN clubs c ON c.id=u.club_id ORDER BY u.display_name");
     if(user.role==="organizer"){
       const owned=new Set((await loadAdminState(env,user)).tournaments.map(x=>x.id));
       data=data.filter(x=>x.id===user.id||(x.role==="referee"&&x.tournament_id_scope&&owned.has(x.tournament_id_scope)));
@@ -1006,12 +1027,15 @@ async function handleApi(request,env,ctx){
     }else if(tournamentId&&!(await one(env,"SELECT id FROM tournaments WHERE id=?",tournamentId))){
       return fail("INVALID_TOURNAMENT",request,env,400);
     }
+    // Trọng tài chính luôn gắn với đúng một giải.
+    const chief=role==="referee"&&asBool(b.chief)?1:0;
+    if(chief&&!tournamentId)return fail("CHIEF_TOURNAMENT_REQUIRED",request,env,400);
     if(await one(env,"SELECT id FROM app_users WHERE email=?",email))return fail("EMAIL_EXISTS",request,env,409);
     const id=uid(),hash=await hashPassword(password),at=nowIso();
-    const after={id,email,display_name:name,role,active:1,tournament_id_scope:tournamentId,club_id:clubId};
+    const after={id,email,display_name:name,role,active:1,tournament_id_scope:tournamentId,club_id:clubId,chief_referee:chief};
     await env.DB.batch([
-      env.DB.prepare("INSERT INTO app_users(id,email,display_name,role,active,password_hash,auth_version,tournament_id_scope,club_id,created_at,updated_at) VALUES(?,?,?,?,1,?,0,?,?,?,?)")
-        .bind(id,email,name,role,hash,tournamentId,clubId,at,at),
+      env.DB.prepare("INSERT INTO app_users(id,email,display_name,role,active,password_hash,auth_version,tournament_id_scope,club_id,chief_referee,created_at,updated_at) VALUES(?,?,?,?,1,?,0,?,?,?,?,?)")
+        .bind(id,email,name,role,hash,tournamentId,clubId,chief,at,at),
       accountAudit(env,user,id,refereeWrite?"CREATE_REFEREE":"CREATE_CHILD_ACCOUNT",null,after)
     ]);
     const created=await one(env,"SELECT * FROM app_users WHERE id=?",id);
@@ -1047,16 +1071,18 @@ async function handleApi(request,env,ctx){
     }else if(tournamentId&&!(await one(env,"SELECT id FROM tournaments WHERE id=?",tournamentId))){
       return fail("INVALID_TOURNAMENT",request,env,400);
     }
+    const chief=role==="referee"&&(b.chief===undefined?Boolean(target.chief_referee):asBool(b.chief))?1:0;
+    if(chief&&!tournamentId)return fail("CHIEF_TOURNAMENT_REQUIRED",request,env,400);
     let hash=target.password_hash,authVersion=Number(target.auth_version||0);
     if(b.password){
       const pwd=String(b.password);if(pwd.length<12||pwd.length>64)return fail("PASSWORD_POLICY",request,env,400);
       hash=await hashPassword(pwd);authVersion++;
     }
     const active=b.active===undefined?target.active:(asBool(b.active)?1:0);
-    const after={...target,email,display_name:name,role,active,club_id:clubId,tournament_id_scope:tournamentId};
+    const after={...target,email,display_name:name,role,active,club_id:clubId,tournament_id_scope:tournamentId,chief_referee:chief};
     await env.DB.batch([
-      env.DB.prepare("UPDATE app_users SET email=?,display_name=?,role=?,active=?,club_id=?,tournament_id_scope=?,password_hash=?,auth_version=?,updated_at=? WHERE id=?")
-        .bind(email,name,role,active,clubId,tournamentId,hash,authVersion,nowIso(),p.id),
+      env.DB.prepare("UPDATE app_users SET email=?,display_name=?,role=?,active=?,club_id=?,tournament_id_scope=?,chief_referee=?,password_hash=?,auth_version=?,updated_at=? WHERE id=?")
+        .bind(email,name,role,active,clubId,tournamentId,chief,hash,authVersion,nowIso(),p.id),
       accountAudit(env,user,p.id,refereeWrite?"UPDATE_REFEREE":"UPDATE_CHILD_ACCOUNT",target,after,b.password?"Password reset":null)
     ]);
     const updated=await one(env,"SELECT * FROM app_users WHERE id=?",p.id);
@@ -1064,7 +1090,7 @@ async function handleApi(request,env,ctx){
   }
   if(path==="/api/users/referees"&&method==="GET"){
     const user=await userRequired(request,env);await requireAdminRole(user,"super_admin","organizer");
-    let refs=await rows(env,"SELECT u.id,u.email,u.display_name,u.role,u.active,u.tournament_id_scope,u.club_id,u.created_at,t.name AS tournament_name FROM app_users u LEFT JOIN tournaments t ON t.id=u.tournament_id_scope WHERE u.role='referee' ORDER BY u.display_name");
+    let refs=await rows(env,"SELECT u.id,u.email,u.display_name,u.role,u.active,u.tournament_id_scope,u.club_id,u.chief_referee,u.created_at,t.name AS tournament_name FROM app_users u LEFT JOIN tournaments t ON t.id=u.tournament_id_scope WHERE u.role='referee' ORDER BY u.display_name");
     if(user.role==="organizer"){
       const owned=new Set((await loadAdminState(env,user)).tournaments.map(x=>x.id));refs=refs.filter(x=>x.tournament_id_scope&&owned.has(x.tournament_id_scope));
     }
@@ -1099,7 +1125,7 @@ async function handleApi(request,env,ctx){
   }
   p=route(path,"/api/divisions/:id/registrations");
   if(p&&method==="POST"){
-    const user=await userRequired(request,env),tid=await assertDivision(env,user,p.id),b=await bodyJson(request),id=uid(),teamId=String(b.teamId||"");
+    const user=await userRequired(request,env),tid=await assertSetupDivision(env,user,p.id),b=await bodyJson(request),id=uid(),teamId=String(b.teamId||"");
     const team=await one(env,"SELECT id FROM teams WHERE id=? AND division_id=? AND status<>'withdrawn'",teamId,p.id);
     if(!team)return fail("TEAM_DIVISION_MISMATCH",request,env,400);
     const linked=await rows(env,"SELECT player_id FROM team_players WHERE team_id=? ORDER BY player_id",teamId);
