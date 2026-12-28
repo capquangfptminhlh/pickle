@@ -173,7 +173,7 @@ The repository contains the production backend/auth stack, but a public secure a
 
 ## Trang công khai
 
-- Một bộ điều hướng cho mọi trang (`assets/site-nav.js`): Trang chủ · Giải đấu · Xếp hạng · Tài khoản; "Open Play" chỉ hiện khi có buổi đang mở. Link của ban tổ chức nằm ở chân trang.
+- Một bộ điều hướng cho mọi trang (`assets/site-nav.js`): Trang chủ · Giải đấu · Xếp hạng · Quản trị; "Open Play" chỉ hiện khi có buổi đang mở. Link của ban tổ chức nằm ở chân trang.
 - Trang chủ: một nút chính theo tình hình, trận đang đấu, giải sắp tới, giải đã diễn ra (có đội vô địch), 5 người đứng đầu.
 - Trang giải: tab thật (Tổng quan, Lịch & tỉ số, Sơ đồ, Xếp hạng, Đội, Ảnh), mở đúng tab theo trạng thái giải.
 - Quy tắc, từ ngữ, số đo và việc chờ quyết định: [docs/GON_DE_HIEU.md](docs/GON_DE_HIEU.md).
