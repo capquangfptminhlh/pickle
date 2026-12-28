@@ -70,7 +70,7 @@ export async function verifySession(env,token){
     const payload=JSON.parse(dec.decode(fromB64url(parts[1])));
     if(!payload.exp||payload.exp<Math.floor(Date.now()/1000))return null;
     const row=await env.DB.prepare(
-      "SELECT id,email,display_name,role,active,auth_version,tournament_id_scope,club_id FROM app_users WHERE id=?"
+      "SELECT id,email,display_name,role,active,auth_version,tournament_id_scope,club_id,chief_referee FROM app_users WHERE id=?"
     ).bind(payload.sub).first();
     if(!row||!row.active||Number(row.auth_version||0)!==Number(payload.authVersion||0))return null;
     return publicUser(row);
@@ -109,6 +109,17 @@ export async function canManageTournament(env,user,tournamentId){
   return Boolean(row);
 }
 
+// Trọng tài chính: trọng tài có cờ chief và có giải được giao. Chỉ có quyền chuẩn bị giải đó
+// (danh sách VĐV, chia cặp, quay chia bảng), không có quyền quản lý giải.
+export function isChiefReferee(user){
+  return Boolean(user&&user.role==="referee"&&user.chief&&user.tournamentScope);
+}
+export async function canSetupTournament(env,user,tournamentId){
+  if(!user||!tournamentId)return false;
+  if(isChiefReferee(user))return user.tournamentScope===tournamentId;
+  return canManageTournament(env,user,tournamentId);
+}
+
 export async function tournamentForDivision(env,divisionId){
   const r=await env.DB.prepare("SELECT tournament_id FROM divisions WHERE id=?").bind(divisionId).first();
   return r?.tournament_id||null;
@@ -131,6 +142,14 @@ export async function canEditPlayer(env,user,playerId){
     const linked=await env.DB.prepare(
       "SELECT p.id FROM players p JOIN team_players tp ON tp.player_id=p.id JOIN teams t ON t.id=tp.team_id JOIN divisions d ON d.id=t.division_id JOIN tournaments tr ON tr.id=d.tournament_id WHERE p.id=? AND (tr.owner_user_id=? OR (? IS NOT NULL AND tr.id=?)) LIMIT 1"
     ).bind(playerId,user.id,user.tournamentScope||null,user.tournamentScope||null).first();
+    return Boolean(linked);
+  }
+  if(isChiefReferee(user)){
+    const own=await env.DB.prepare("SELECT id FROM players WHERE id=? AND created_by_user_id=?").bind(playerId,user.id).first();
+    if(own)return true;
+    const linked=await env.DB.prepare(
+      "SELECT p.id FROM players p JOIN team_players tp ON tp.player_id=p.id JOIN teams t ON t.id=tp.team_id JOIN divisions d ON d.id=t.division_id WHERE p.id=? AND d.tournament_id=? LIMIT 1"
+    ).bind(playerId,user.tournamentScope).first();
     return Boolean(linked);
   }
   if(user.role==="referee"){

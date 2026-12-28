@@ -23,6 +23,7 @@
       await ctx.refresh();
     }catch(e){
       const map={
+        TEAM_HAS_MATCHES:"Đội đã có trận trong lịch thi đấu. Nhờ ban tổ chức xử lý.",
         COMPLETED_MATCH_LOCKED:"Trận đã chốt kết quả. Không thể hủy bằng thao tác thường.",
         NOT_FOUND:"Dữ liệu không còn tồn tại."
       };
@@ -57,7 +58,9 @@
   }
 
   async function editPlayer(p,ctx){
-    const referee=ctx.user?.role==="referee";
+    // Trọng tài chính sửa được hồ sơ VĐV của giải mình (kể cả trình), nhưng không sửa rating và không khoá hồ sơ.
+    const chief=ctx.user?.role==="referee"&&Boolean(ctx.user?.chief);
+    const referee=ctx.user?.role==="referee"&&!chief;
     const clubManager=ctx.user?.role==="club_manager";
     const canChangeClub=!referee&&!clubManager;
     const canCorrectRating=["super_admin","organizer"].includes(ctx.user?.role);
@@ -66,12 +69,12 @@
       '<label class="field full">Họ tên<input id="crudPName" value="'+esc(p.full_name)+'"></label>'+
       '<label class="field">Biệt danh<input id="crudPNick" value="'+esc(p.nickname||"")+'"></label>'+
       '<label class="field">Giới tính<select id="crudPGender"><option value="">Chưa chọn</option><option value="male" '+(p.gender==="male"?"selected":"")+'>Nam</option><option value="female" '+(p.gender==="female"?"selected":"")+'>Nữ</option><option value="other" '+(p.gender==="other"?"selected":"")+'>Khác</option></select></label>'+
-      (canCorrectRating?'<label class="field">Trình<select id="crudPSkill">'+["A+","A","B+","B","C+","C"].map(v=>'<option value="'+v+'" '+(((p.skillLevel||p.skill_level||"B")===v)?"selected":"")+'>'+v+'</option>').join("")+'</select></label>':'')+
+      (canCorrectRating||chief?'<label class="field">Trình<select id="crudPSkill">'+["A+","A","B+","B","C+","C"].map(v=>'<option value="'+v+'" '+(((p.skillLevel||p.skill_level||"B")===v)?"selected":"")+'>'+v+'</option>').join("")+'</select></label>':'')+
       (referee?'<div class="field full security-note"><b>Quyền Trọng tài</b><span>Chỉ được sửa tên, biệt danh, giới tính và avatar của VĐV trong các trận được phân công.</span></div>':
       (canChangeClub?'<label class="field">CLB<select id="crudPClub"><option value="">Tự do</option>'+clubs.map(c=>'<option value="'+c.id+'" '+(c.id===p.club_id?"selected":"")+'>'+esc(c.name)+'</option>').join("")+'</select></label>':
       '<div class="field security-note"><b>CLB được giao</b><span>'+esc(p.club_name||"CLB hiện tại")+'</span></div>')+
       '<label class="field">Điện thoại<input id="crudPPhone" value="'+esc(p.phone||"")+'"></label>'+
-      '<label class="field" style="align-content:end"><span><input id="crudPActive" type="checkbox" '+(p.active?"checked":"")+'> Hoạt động</span></label>'+
+      (chief?'':'<label class="field" style="align-content:end"><span><input id="crudPActive" type="checkbox" '+(p.active?"checked":"")+'> Hoạt động</span></label>')+
       (canCorrectRating?'<label class="field">Rating<input id="crudPRating" type="number" min="0" step="0.1" value="'+Number(p.rating||0)+'"></label><label class="field full">Lý do đổi rating <small>(bắt buộc khi thay đổi)</small><textarea id="crudPRatingReason" rows="2"></textarea></label>':''))+
       '<div class="field full"><button id="crudSaveP" type="button" class="btn primary">Lưu VĐV</button></div></div>');
     $("#crudSaveP").onclick=async()=>{
@@ -82,7 +85,9 @@
           fullName,nickname:$("#crudPNick").value.trim(),
           gender:$("#crudPGender").value||"other"
         };
-        if(!referee)Object.assign(payload,{phone:$("#crudPPhone").value.trim(),active:$("#crudPActive").checked});
+        if(!referee)Object.assign(payload,{phone:$("#crudPPhone").value.trim()});
+        if(!referee&&!chief)payload.active=$("#crudPActive").checked;
+        if(chief)payload.skillLevel=$("#crudPSkill").value;
         if(canChangeClub)payload.clubId=$("#crudPClub").value||null;
         if(canCorrectRating){
           const rating=Number($("#crudPRating").value),ratingReason=$("#crudPRatingReason").value.trim();
@@ -208,6 +213,7 @@
   async function decorate(ctx){
     if(!ctx?.user)return;
     const full=["super_admin","organizer"].includes(ctx.user.role);
+    const chief=ctx.user.role==="referee"&&Boolean(ctx.user.chief);
     const rosterOnly=["club_manager","referee"].includes(ctx.user.role)&&ctx.page==="players";
     if(!full&&!rosterOnly)return;
     const page=ctx.page;
@@ -232,7 +238,7 @@
       });
       document.querySelectorAll("[data-crud-edit-player]").forEach(b=>b.onclick=()=>editPlayer(roster.find(p=>p.id===b.dataset.crudEditPlayer),ctx));
       document.querySelectorAll("[data-crud-disable-player]").forEach(b=>b.onclick=()=>danger("Khóa VĐV này khỏi danh sách công khai?",()=>API.deactivatePlayer(b.dataset.crudDisablePlayer),ctx));
-      if(full){
+      if(full||chief){
         ctx.state.teams.forEach(t=>{
           const row=document.querySelector('[data-team-row="'+t.id+'"]');if(!row||row.dataset.crud)return;row.dataset.crud="1";
           const td=document.createElement("td");td.innerHTML='<div class="actions"><button class="mini" data-crud-edit-team="'+t.id+'">Sửa</button><button class="mini danger-mini" data-crud-delete-team="'+t.id+'">Rút/Xóa</button></div>';row.appendChild(td);

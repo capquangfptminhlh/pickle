@@ -2,7 +2,8 @@
   const form=document.querySelector("#loginForm"),email=document.querySelector("#email"),password=document.querySelector("#password"),error=document.querySelector("#error");
   const rawNext=new URLSearchParams(location.search).get("next")||"";
   const safeNext=/^[a-zA-Z0-9._-]+(?:\?[a-zA-Z0-9%&=._-]*)?$/.test(rawNext)&&!rawNext.startsWith(".")?rawNext:"";
-  const destination=user=>safeNext||(user?.role==="referee"?"referee.html":"admin.html");
+  // Trọng tài chính vào trang quản trị để chuẩn bị giải; trọng tài thường vào thẳng màn hình chấm điểm.
+  const destination=user=>safeNext||(user?.role==="referee"&&!user?.chief?"referee.html":"admin.html");
   PickleAPI.session().then(s=>{if(s?.user)location.href=destination(s.user)}).catch(()=>{});
   form?.addEventListener("submit",async e=>{
     e.preventDefault();error.textContent="";

@@ -1,5 +1,5 @@
 import QRCode from "qrcode";
-import {authenticate,canManageTournament,tournamentForDivision,tournamentForCourt,canEditPlayer} from "./auth.js";
+import {authenticate,canManageTournament,canSetupTournament,isChiefReferee,tournamentForDivision,tournamentForCourt,canEditPlayer} from "./auth.js";
 import {ok,fail,bodyJson,route,uid,slugify,nowIso,safeJsonParse,publicUser} from "./util.js";
 import {loadAdminState} from "./state.js";
 import {generateBracket} from "./bracket.js";
@@ -398,15 +398,18 @@ export async function handleOperations(request,env){
 
   if(path==="/api/import/players"&&method==="POST"){
     const user=await userRequired(request,env);
-    if(!hasRole(user,"super_admin","organizer"))return fail("FORBIDDEN",request,env,403);
+    const chief=isChiefReferee(user);
+    if(!chief&&!hasRole(user,"super_admin","organizer"))return fail("FORBIDDEN",request,env,403);
     const b=await bodyJson(request),items=Array.isArray(b.rows)?b.rows:[];
     if(!items.length||items.length>5000)return fail("INVALID_IMPORT_SIZE",request,env,400);
-    let created=0,updated=0;const ids=[];
+    let created=0,updated=0,kept=0;const ids=[];
     for(const r of items){
       const name=String(r.fullName||r.name||"").trim();if(!name)continue;
       const existing=await one(env,"SELECT * FROM players WHERE lower(full_name)=lower(?) LIMIT 1",name);
       const club=r.clubId?await one(env,"SELECT * FROM clubs WHERE id=?",r.clubId):await getOrCreateClub(env,r.club);
       const avatar=String(r.avatarUrl||r.avatar_url||r.avatar||"").trim();
+      // Trọng tài chính không ghi đè hồ sơ VĐV đã có trong hệ thống: chỉ dùng lại hồ sơ đó.
+      if(existing&&chief){ids.push(existing.id);kept++;continue}
       if(existing){
         await env.DB.prepare("UPDATE players SET nickname=?,gender=?,rating=?,skill_level=?,phone=?,club_id=COALESCE(?,club_id),avatar_url=CASE WHEN ?<>'' THEN ? ELSE avatar_url END,active=1,updated_at=? WHERE id=?")
           .bind(String(r.nickname??existing.nickname??""),genderValue(r.gender||existing.gender),Number(r.rating||existing.rating||3),skillLevelValue(r.skillLevel||r.skill_level||existing.skill_level),String(r.phone??existing.phone??""),club?.id||null,avatar,avatar,nowIso(),existing.id).run();
@@ -417,12 +420,15 @@ export async function handleOperations(request,env){
         .bind(id,club?.id||null,user.id,name,String(r.nickname||""),genderValue(r.gender),Number(r.rating)||3,skillLevelValue(r.skillLevel||r.skill_level),String(r.phone||""),avatar||null,nowIso(),nowIso()).run();
       ids.push(id);created++;
     }
-    return ok({created,updated,ids},request,env,201);
+    return ok({created,updated,kept,ids},request,env,201);
   }
 
   p=route(path,"/api/divisions/:id/import-teams");
   if(p&&method==="POST"){
-    const user=await userRequired(request,env),tid=await assertDivision(env,user,p.id),body=await bodyJson(request),items=Array.isArray(body.rows)?body.rows:[];
+    const user=await userRequired(request,env),tid=await tournamentForDivision(env,p.id);
+    if(!tid)return fail("NOT_FOUND",request,env,404);
+    if(!(await canSetupTournament(env,user,tid)))return fail("TOURNAMENT_SCOPE_FORBIDDEN",request,env,403);
+    const body=await bodyJson(request),items=Array.isArray(body.rows)?body.rows:[];
     if(!items.length||items.length>5000)return fail("INVALID_IMPORT_SIZE",request,env,400);
     const division=await one(env,"SELECT id,event_type FROM divisions WHERE id=?",p.id);
     const plans=[],issues=[],plannedPlayerRows=new Map(),byName=new Map();

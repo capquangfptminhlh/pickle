@@ -5,12 +5,16 @@
     return Array.from({length:Math.max(1,Math.min(26,Number(count||1)))},(_,i)=>String.fromCharCode(65+i));
   }
 
+  // admin-app.js định nghĩa canSetup (chủ giải hoặc trọng tài chính). Nếu trang chưa có thì dùng quyền chủ giải.
+  const maySetup=()=>typeof canSetup==="function"?canSetup():canManage();
+
   function selectedCourtIds(modal){
     return [...modal.querySelectorAll("[data-flex-court]:checked")].map(x=>x.value);
   }
 
   async function openDrawReset(divisionId,knockout=false){
-    if(!canManage())return toast("Chỉ BTC được đặt lại bảng đấu.");
+    // Đặt lại vòng bảng: chủ giải hoặc trọng tài chính. Đặt lại vòng loại trực tiếp: chỉ chủ giải.
+    if(!(knockout?canManage():maySetup()))return toast("Chỉ BTC được đặt lại bảng đấu.");
     const division=state.divisions.find(d=>d.id===divisionId);
     if(!division)return toast("Không tìm thấy nội dung thi đấu.");
     const modal=document.createElement("dialog");
@@ -131,7 +135,7 @@
         <div><span>THIẾT LẬP CHIA BẢNG</span><h2>${esc(division.name||"Nội dung thi đấu")}</h2><p>${n} cặp/đội • setup xong mới quay công khai realtime</p></div>
         <button type="button" class="icon-btn" data-flex-close aria-label="Đóng">✕</button>
       </div>
-      ${canManage()&&(state.matches.some(m=>m.divisionId===divisionId)||state.teams.some(t=>t.divisionId===divisionId&&t.group))?`<div class="draw-reset-entry"><div><b>Muốn chia bảng lại từ đầu?</b><p>Đặt lại lịch/kết quả của nội dung này, giữ đội và VĐV.</p></div><button type="button" class="btn danger" data-flex-reset>Đặt lại bảng & quay lại</button></div>`:""}
+      ${maySetup()&&(state.matches.some(m=>m.divisionId===divisionId)||state.teams.some(t=>t.divisionId===divisionId&&t.group))?`<div class="draw-reset-entry"><div><b>Muốn chia bảng lại từ đầu?</b><p>Đặt lại lịch/kết quả của nội dung này, giữ đội và VĐV.</p></div><button type="button" class="btn danger" data-flex-reset>Đặt lại bảng & quay lại</button></div>`:""}
       <div class="draw-config-grid">
         <label class="field">Cách chia
           <select data-flex-mode>
