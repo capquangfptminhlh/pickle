@@ -41,6 +41,21 @@ for(const action of ["save","run"])test(`invalid ${action} draw counts show an a
   }finally{await browser.close()}
 });
 
+for(const [label,chief] of [["trọng tài chính",true],["trọng tài thường",false]])test(`đặt lại vòng bảng: ${label} ${chief?"thấy":"không thấy"} nút`,async()=>{
+  const require=createRequire(import.meta.url),{chromium}=require("playwright"),browser=await chromium.launch({headless:true});
+  try{
+    const page=await browser.newPage();page.setDefaultTimeout(3000);
+    await page.setContent('<button data-auto-draw="division">Draw</button>');
+    await page.evaluate(chief=>{
+      window.canManage=()=>false;window.canSetup=()=>chief;
+      window.state={divisions:[{id:"division",tournamentId:"tour",name:"Đôi",advanceCount:2}],teams:["a","b","c","d"].map(id=>({id,divisionId:"division",name:id,group:"A"})),courts:[{id:"court",tournamentId:"tour",name:"Sân 1"}],matches:[{id:"m1",divisionId:"division"}]};
+      window.toasts=[];window.toast=message=>toasts.push(message);window.API={drawConfig:async()=>({})};
+    },chief);
+    await page.addScriptTag({content:source});await page.locator("[data-auto-draw]").click();await page.locator("[data-flex-run]").waitFor();
+    assert.equal(await page.locator("[data-flex-reset]").count(),chief?1:0);
+  }finally{await browser.close()}
+});
+
 test("draw button polish stops mutating after labels are current",()=>{
   let writes=0,callback;
   const button=dataset=>{
