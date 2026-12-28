@@ -90,7 +90,7 @@ try{
         await page.waitForTimeout(180);
         assert.ok(await page.locator("#themeToggle").isVisible(),"theme choice available on every page");
         const publicHeader=page.locator(".public-header .public-nav"),isPreview=path.startsWith("preview/");
-        // Trang thật: lối vào tài khoản là mục "Tài khoản" của điều hướng dùng chung (thanh dưới trên điện thoại).
+        // Trang thật: lối vào đăng nhập là mục "Quản trị" của điều hướng dùng chung (thanh dưới trên điện thoại).
         const login=isPreview?publicHeader.getByRole("link",{name:"Đăng nhập",exact:true}):page.locator('nav[data-site-nav] a[data-nav="account"]').filter({visible:true});
         if(await publicHeader.count()){
           assert.equal(await login.count(),1,"public header must offer a visible login entry");

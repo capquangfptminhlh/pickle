@@ -9,7 +9,7 @@ const ITEMS=[
   {key:"home",label:"Trang chủ",href:"/",icon:svg('<path d="m3 10 9-7 9 7v11H3z"/><path d="M9 21v-7h6v7"/>')},
   {key:"events",label:"Giải đấu",href:"/#tournaments",icon:svg('<path d="M8 21h8M12 17v4M7 3h10v6a5 5 0 0 1-10 0z"/><path d="M7 5H3v3a4 4 0 0 0 4 4M17 5h4v3a4 4 0 0 1-4 4"/>')},
   {key:"ranking",label:"Xếp hạng",href:"/ranking.html",icon:svg('<path d="M3 21h18M5 18v-6h4v6M10 18V8h4v10M15 18V4h4v14"/>')},
-  {key:"account",label:"Tài khoản",href:"/login",icon:svg('<circle cx="12" cy="8" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/>')}
+  {key:"account",label:"Quản trị",href:"/login",icon:svg('<circle cx="12" cy="8" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/>')}
 ];
 // Chỉ thêm vào khi API công khai báo có buổi đang mở/sắp diễn ra.
 const OPEN_PLAY={key:"openplay",label:"Open Play",href:"/open-play-discover.html",icon:svg('<circle cx="12" cy="12" r="8"/><path d="M8 8c3 1 5 4 8 8M16 8c-3 1-5 4-8 8"/>')};

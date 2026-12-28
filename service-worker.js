@@ -1,7 +1,7 @@
 // The Cloudflare asset builder replaces this source version with a content hash.
 const VERSION="pickleup-v86-source";
 const STATIC=[
-  "/assets/site-nav.js?v=1",
+  "/assets/site-nav.js?v=2",
   "/assets/tournament-tabs.js?v=1",
   "/assets/api.js?v=60",
   "/assets/admin-registration.js?v=2",

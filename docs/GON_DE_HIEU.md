@@ -8,7 +8,7 @@ trận của mình ở đâu, kết quả ra sao. Không thêm tính năng, khô
 Một nguồn duy nhất: `assets/site-nav.js`. Thanh dưới (điện thoại) và thanh trên (màn hình rộng) giống hệt nhau.
 
 ```
-Trang chủ (/) · Giải đấu (/#tournaments) · [Open Play] · Xếp hạng (/ranking.html) · Tài khoản (/login)
+Trang chủ (/) · Giải đấu (/#tournaments) · [Open Play] · Xếp hạng (/ranking.html) · Quản trị (/login)
 ```
 
 `Open Play` chỉ hiện khi `/api/open-play/public/sessions` trả về ít nhất một buổi; lỗi mạng thì coi như không có. Khi
@@ -19,7 +19,7 @@ mục này hiện, trang chủ cũng có nút "Tìm Open Play". Trang Open Play 
 | Trang chủ | Trang chủ (`/#tournaments`: Giải đấu) | |
 | Trang giải, trận, bảng sân, timeline sân, đăng ký giải, trạng thái đơn, đăng giải | Giải đấu | timeline sân đặt thanh trong đầu trang sẵn có |
 | Xếp hạng, hồ sơ VĐV | Xếp hạng | |
-| Đăng nhập | Tài khoản | |
+| Đăng nhập | Quản trị | |
 | Open Play (công khai) | Open Play, hoặc Trang chủ khi mục đang ẩn | |
 | Giới thiệu | Trang chủ | |
 

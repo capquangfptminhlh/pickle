@@ -35,9 +35,9 @@ after(async()=>{await browser?.close();if(server)await new Promise(done=>server.
 const PAGES=["/","/tournament.html?id=tour","/match.html?id=match","/ranking.html","/player.html?id=p1","/about.html",
   "/court-board.html?tournament=tour","/court-timeline.html?tournament=tour","/register.html?division=division","/registration.html",
   "/submit-tournament.html","/login.html","/checkin.html","/open-play-discover.html","/open-play.html"];
-const BASE_ITEMS=[["Trang chủ","/"],["Giải đấu","/#tournaments"],["Xếp hạng","/ranking.html"],["Tài khoản","/login"]];
+const BASE_ITEMS=[["Trang chủ","/"],["Giải đấu","/#tournaments"],["Xếp hạng","/ranking.html"],["Quản trị","/login"]];
 const OPEN_ITEMS=[BASE_ITEMS[0],BASE_ITEMS[1],["Open Play","/open-play-discover.html"],BASE_ITEMS[2],BASE_ITEMS[3]];
-const CURRENT={"/":"Trang chủ","/ranking.html":"Xếp hạng","/player.html?id=p1":"Xếp hạng","/login.html":"Tài khoản","/checkin.html":"Tài khoản","/about.html":"Trang chủ"};
+const CURRENT={"/":"Trang chủ","/ranking.html":"Xếp hạng","/player.html?id=p1":"Xếp hạng","/login.html":"Quản trị","/checkin.html":"Quản trị","/about.html":"Trang chủ"};
 
 async function withPage(viewport,run){
   const context=await browser.newContext({viewport,serviceWorkers:"block",reducedMotion:"reduce"});
