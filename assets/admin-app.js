@@ -201,12 +201,29 @@ async function refresh({keepDialog=false}={}){
   }
   render();
 }
+// Menu dài (tài khoản quản trị cao nhất): hai nhóm ít dùng thu gọn sẵn, bấm tên nhóm để mở.
+// Nhóm đang chứa trang hiện tại luôn mở. Menu ngắn của các vai trò khác giữ nguyên.
+const NAV_COLLAPSIBLE=new Set(["Câu lạc bộ","Hệ thống"]),NAV_OPEN_KEY="pickle-admin-nav-open-v1";
+const navOpenGroups=new Set((()=>{try{const saved=JSON.parse(localStorage.getItem(NAV_OPEN_KEY)||"[]");return Array.isArray(saved)?saved:[]}catch{return []}})());
 function renderNav(){
   let group="";
-  $("#nav").innerHTML=visibleNav().map(([id,ico,label])=>{
-    const heading=NAV_GROUP[id]!==group?`<div class="nav-group-label" role="presentation">${NAV_GROUP[id]||""}</div>`:"";group=NAV_GROUP[id];
-    return heading+`<button class="nav-btn ${page===id?"active":""}" data-page="${id}"><span class="ico">${iconSvg(ico)}</span><span>${label}</span></button>`;
+  const items=visibleNav(),collapse=items.length>12;
+  $("#nav").innerHTML=items.map(([id,ico,label])=>{
+    const name=NAV_GROUP[id]||"",collapsible=collapse&&NAV_COLLAPSIBLE.has(name),open=!collapsible||navOpenGroups.has(name)||NAV_GROUP[page]===name;
+    const count=collapsible?items.filter(n=>NAV_GROUP[n[0]]===name).length:0;
+    const heading=name===group?"":collapsible
+      ?`<button type="button" class="nav-group-label nav-group-toggle" data-nav-group="${name}" aria-expanded="${open}"><span>${name}</span><small>${NAV_GROUP[page]===name?"":open?"Thu gọn ▾":count+" mục ▸"}</small></button>`
+      :`<div class="nav-group-label" role="presentation">${name}</div>`;
+    group=name;
+    return heading+`<button class="nav-btn ${page===id?"active":""}" data-page="${id}"${collapsible?` data-nav-in="${name}"`:""}${open?"":" hidden"}><span class="ico">${iconSvg(ico)}</span><span>${label}</span></button>`;
   }).join("");
+  document.querySelectorAll("[data-nav-group]").forEach(b=>b.onclick=()=>{
+    const name=b.dataset.navGroup;
+    if(NAV_GROUP[page]===name)return; // đang đứng trong nhóm này thì nhóm luôn mở
+    if(navOpenGroups.has(name))navOpenGroups.delete(name);else navOpenGroups.add(name);
+    try{localStorage.setItem(NAV_OPEN_KEY,JSON.stringify([...navOpenGroups]))}catch{}
+    renderNav();document.querySelector(`[data-nav-group="${name}"]`)?.focus();
+  });
   document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>switchAdminPage(b.dataset.page));
   window.PickleRegistrationAdmin?.badge(state,user);
   // The header pill used to say LIVE even with nothing on court.

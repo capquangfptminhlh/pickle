@@ -37,6 +37,7 @@ try{
       });
       const navigate=async pageName=>{
         if(viewport.width<=760&&!await page.locator("#sidebar").evaluate(el=>el.classList.contains("open")))await page.locator("#mobileMenu").click();
+        {const g=await page.locator(`[data-page="${pageName}"]`).getAttribute("data-nav-in");if(g){const t=page.locator(`[data-nav-group="${g}"][aria-expanded="false"]`);if(await t.count())await t.click()}}
         await page.locator(`[data-page="${pageName}"]`).click();
       };
       const refId=actor==="admin"?"foreign":"local",scope=actor==="admin"?"other":"own";

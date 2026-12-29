@@ -77,6 +77,8 @@ try{
         check(label+" readable main text",()=>assert.ok(contrast(bodyStyle.color,bodyStyle.bg)>=7));
         const metrics=await page.locator("[data-sport-metric]").evaluateAll(els=>Object.fromEntries(els.map(el=>[el.dataset.sportMetric,el.querySelector("strong").textContent])));
         check(label+" real manager metrics",()=>assert.deepEqual(metrics,{tournaments:actor==="admin"?"2":"1",teams:"4",live:"1",completed:"1"}));
+        const navState=await page.evaluate(()=>({toggles:document.querySelectorAll("#nav [data-nav-group]").length,hidden:document.querySelectorAll("#nav .nav-btn[hidden]").length}));
+        check(label+" rarely used menu groups start collapsed only on the long owner menu",()=>assert.deepEqual(navState,actor==="admin"?{toggles:2,hidden:11}:{toggles:0,hidden:0}));
         // Trang Tổng quan chỉ còn một danh sách bước; không lặp lại menu bằng thẻ lối tắt hay bảng tiến độ thứ hai.
         const steps=await page.locator(".organizer-step [data-organizer-step]").evaluateAll(els=>els.map(el=>el.dataset.organizerStep));
         check(label+" one step list",()=>assert.deepEqual(steps,["create","roster","draw","score"]));

@@ -55,7 +55,8 @@ try{
   const verify=async(step,fn)=>{try{await fn();note(step)}catch(e){failures.push(`${tag} ${step}: ${e.message}`);console.error('FAIL',failures.at(-1))}};
   const nav=async id=>{
     await page.locator(`[data-page="${id}"]`).waitFor({state:'attached'});
-    if(cfg.width<=760&&!(await page.locator(`[data-page="${id}"]`).isVisible()))await page.locator('#mobileMenu').click();
+    if(cfg.width<=760&&!(await page.locator('#sidebar').evaluate(el=>el.classList.contains('open'))))await page.locator('#mobileMenu').click();
+    {const g=await page.locator(`[data-page="${id}"]`).getAttribute('data-nav-in');if(g){const t=page.locator(`[data-nav-group="${g}"][aria-expanded="false"]`);if(await t.count())await t.click()}}
     await page.locator(`[data-page="${id}"]`).click();
   };
   const login=async(p,email)=>{
