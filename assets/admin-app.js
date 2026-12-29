@@ -357,7 +357,8 @@ function tournamentCard(t){
   const visibility=t.publicVisible===false?'<span class="badge wait">RIÊNG TƯ</span>':'<span class="badge done">CÔNG KHAI</span>';
   return `<article class="tour-card" data-open-tournament="${escHtml(t.id)}" style="cursor:pointer"><div class="tour-cover"><strong>${escHtml(t.format||"Tournament")}</strong><div class="actions">${visibility}${statusBadge(t.status)}</div></div><div class="tour-body">
     <h3><button class="tour-title-button" type="button" data-manage-tournament="${escHtml(t.id)}" aria-label="Điều hành ${escHtml(t.name)}">${escHtml(t.name)}</button></h3><div class="tour-meta-grid"><span><small>Ngày</small><b>${escHtml(t.date)}</b></span><span><small>Địa điểm</small><b>${escHtml(t.venue)}</b></span><span><small>Đăng ký</small><b>${teamCount} cặp/đội</b></span><span><small>Sân</small><b>${courtCount} sân</b></span></div>
-    <div class="actions tournament-quick-actions">${canManage()?`<button type="button" class="mini" data-gallery-tournament="${escHtml(t.id)}" data-gallery-name="${escHtml(t.name)}">📷 Ảnh kỷ niệm</button><button type="button" class="mini" data-toggle-public="${t.id}">${t.publicVisible===false?"🌐 Bật công khai":"🔒 Chuyển riêng tư"}</button>`:""}<button type="button" class="mini" data-tournament-roster="${t.id}">👥 VĐV đăng ký</button><button type="button" class="mini" data-share-roster="${t.id}">🔗 Chia sẻ VĐV</button><button type="button" class="mini draw-mini" data-tournament-draw="${t.id}">🎡 Quay số</button><button type="button" class="mini" data-tournament-bracket="${t.id}">🧩 Sơ đồ</button><button type="button" class="mini" data-open-public-live="${t.id}">🔴 Live</button><button type="button" class="mini" data-open-tv-board="${t.id}">📺 TV Board</button>${canManage()&&!["completed","done","cancelled"].includes(t.status)?`<button type="button" class="mini danger-mini" data-finish-tournament="${escHtml(t.id)}">🏁 Kết thúc giải</button>`:""}</div>
+    <div class="actions tournament-quick-actions"><button type="button" class="mini primary-mini" data-open-detail="${escHtml(t.id)}">Điều hành giải</button><button type="button" class="mini" data-tournament-roster="${t.id}">VĐV đăng ký</button><button type="button" class="mini draw-mini" data-tournament-draw="${t.id}">Quay số</button><button type="button" class="mini" data-tournament-bracket="${t.id}">Sơ đồ</button></div>
+    <details class="tour-more"><summary class="mini">Thêm</summary><div class="actions"><button type="button" class="mini" data-open-public-live="${t.id}">Trang Live</button><button type="button" class="mini" data-open-tv-board="${t.id}">Bảng TV</button><button type="button" class="mini" data-share-roster="${t.id}">Chia sẻ VĐV</button>${canManage()?`<button type="button" class="mini" data-gallery-tournament="${escHtml(t.id)}" data-gallery-name="${escHtml(t.name)}">Ảnh kỷ niệm</button><button type="button" class="mini" data-toggle-public="${t.id}">${t.publicVisible===false?"Bật công khai":"Chuyển riêng tư"}</button>`:""}${canManage()&&!["completed","done","cancelled"].includes(t.status)?`<button type="button" class="mini danger-mini" data-finish-tournament="${escHtml(t.id)}">Kết thúc giải</button>`:""}</div></details>
   </div></article>`;
 }
 async function ensurePublicAndOpen(tournamentId,target){
@@ -397,8 +398,8 @@ function tournaments(){
   const rows=state.tournaments.map(t=>({t,s:tournamentSnapshot(t)}));
   const active=rows.filter(x=>!x.s.isComplete).sort((a,b)=>new Date(a.t.startAt||0)-new Date(b.t.startAt||0));
   const history=rows.filter(x=>x.s.isComplete).sort((a,b)=>new Date(b.t.startAt||0)-new Date(a.t.startAt||0));
-  return `<div class="panel-head"><div><h2>Giải đang vận hành</h2><p>${active.length} giải đang mở / chuẩn bị • ${history.length} giải đã lưu lịch sử</p></div>${canManage()?'<div class="actions"><button class="btn secondary" data-test-16>🧪 Test 16 cặp</button><button class="btn secondary" data-action="newDivision">Nội dung</button><button class="btn primary" data-action="newTournament">＋ Tạo giải mới</button></div>':""}</div>
-  ${canManage()?`<section class="panel stale-matches-panel" id="staleMatches"><div class="panel-head"><div><h2>Trận treo</h2><p>Trận vẫn “đang đá” nhưng không có điểm mới trong 6 giờ. Chỉ xử lý sau khi đã xác nhận kết quả thật ngoài sân.</p></div></div><div id="staleMatchList" aria-live="polite"><div class="empty">Đang kiểm tra trận treo…</div></div></section>`:""}
+  return `<div class="panel-head"><div><h2>Giải đang vận hành</h2><p>${active.length} giải đang mở / chuẩn bị • ${history.length} giải đã lưu lịch sử</p></div>${canManage()?'<div class="actions"><button class="btn secondary" data-action="newDivision">Nội dung</button><button class="btn primary" data-action="newTournament">＋ Tạo giải mới</button></div>':""}</div>
+  ${canManage()?`<section class="panel stale-matches-panel" id="staleMatches" hidden><div class="panel-head"><div><h2>Trận treo</h2><p>Trận vẫn “đang đá” nhưng không có điểm mới trong 6 giờ. Chỉ xử lý sau khi đã xác nhận kết quả thật ngoài sân.</p></div></div><div id="staleMatchList" aria-live="polite"><div class="empty">Đang kiểm tra trận treo…</div></div></section>`:""}
   <div class="page-grid tournament-active-grid">${active.map(({t})=>tournamentCard(t)).join("")||(canManage()?'<div class="empty"><b>Chưa có giải đang vận hành.</b><br>Bấm “Tạo giải mới” để bắt đầu theo quy trình Organizer.':'<div class="empty">Chưa có giải đang vận hành.</div>')}</div>
   <section id="tournamentHistory" class="tournament-history-section">
     <div class="panel-head"><div><span class="admin-app-overline">LỊCH SỬ</span><h2>Giải đã tổ chức</h2><p>Kết quả, nhà vô địch và thống kê được giữ lại để xem lại bất cứ lúc nào.</p></div><span class="badge done">${history.length} GIẢI</span></div>
@@ -423,9 +424,10 @@ async function finishTournament(id){
 async function loadStaleMatches(){
   const box=$("#staleMatchList");if(!box)return;
   let data;
-  try{data=await API.staleMatches()}catch(e){box.innerHTML=`<div class="empty">Không tải được danh sách trận treo: ${escHtml(e.message)}</div>`;return}
+  try{data=await API.staleMatches()}catch(e){$("#staleMatches").hidden=false;box.innerHTML=`<div class="empty">Không tải được danh sách trận treo: ${escHtml(e.message)}</div>`;return}
   if(!$("#staleMatchList"))return;
   const list=data.matches||[];
+  $("#staleMatches").hidden=!list.length;
   box.innerHTML=list.length?`<div class="stale-match-list">${list.map(m=>`<article class="stale-match" data-stale-match="${escHtml(m.id)}">
     <div><small>${escHtml(m.tournamentName)} • ${escHtml(m.divisionName)} • ${escHtml(m.stage||"")}${m.courtName?" • "+escHtml(m.courtName):""}</small>
     <b>${escHtml(m.teamA)} <span class="stale-score">${m.score[0]} – ${m.score[1]}</span> ${escHtml(m.teamB)}</b>
@@ -468,42 +470,6 @@ function openStaleDialog(m,action){
     }catch(e){toast(staleError(e))}
     finally{btn.disabled=false}
   };
-}
-async function create16PairTestTournament(){
-  const existing=state.tournaments.find(t=>String(t.name||"").startsWith("TEST 16 CẶP"));
-  if(existing){await openTournamentDetail(existing.id);toast("Đã mở giải test 16 cặp hiện có.");return}
-  if(!confirm("Tạo giải TEST 16 CẶP, quay 4 bảng × 4 cặp và sinh sơ đồ Tứ kết → Bán kết → Chung kết?"))return;
-  const overlay=document.createElement("div");overlay.className="draw-wheel-overlay";
-  overlay.innerHTML='<div class="draw-wheel-card"><div class="draw-wheel"><div class="draw-wheel-ring"></div><strong>16</strong></div><h3>Đang tạo 16 cặp VĐV...</h3><p>Tạo VĐV → quay 4 bảng → 24 trận vòng bảng → Top 8 → sơ đồ Chung kết.</p></div>';
-  document.body.appendChild(overlay);
-  try{
-    const created=await API.createTournament({name:"TEST 16 CẶP – AUTO DRAW",venue:"Sân Demo Pickleup",eventType:"doubles",publicVisible:true});
-    const tid=created.tournament.id,did=created.division.id;
-    await API.updateDivisionFull(did,{name:"Đôi 16 cặp",eventType:"doubles",format:"pool_to_knockout",bestOf:3,pointsToWin:11,winByTwo:true,advanceCount:2,active:true});
-    for(let i=1;i<=6;i++)await API.createCourt(tid,{name:"Sân "+i});
-    for(let i=1;i<=16;i++){
-      const p1=await API.createPlayer({fullName:"VĐV "+String(i*2-1).padStart(2,"0"),rating:2+((i*7)%16)/10});
-      const p2=await API.createPlayer({fullName:"VĐV "+String(i*2).padStart(2,"0"),rating:2+((i*11)%16)/10});
-      const team=await API.createTeam(did,{name:"Cặp "+String(i).padStart(2,"0"),club:"Test Pickleup",group:"A",seed:i,playerIds:[p1.id,p2.id]});
-      await API.createRegistration(did,{teamId:team.id,amount:0});
-    }
-    overlay.querySelector("h3").textContent="🎡 Đang quay số chia 4 bảng...";
-    await API.autoSeedGroups(did,4);
-    const rr=await API.generateRoundRobin(did);
-    let snapshot=await API.adminState();
-    const gm=snapshot.matches.filter(m=>m.divisionId===did&&!m.bracketSlot&&(m.stage||"").startsWith("Bảng "));
-    for(let i=0;i<gm.length;i++){
-      const a=11,b=5+(i%5);
-      await API.quickScore(gm[i].id,{sets:[[a,b],[a,Math.min(9,b+1)]]});
-    }
-    const ko=await API.generateBracket(did);
-    overlay.querySelector("h3").textContent="✅ Test 16 cặp hoàn tất";
-    overlay.querySelector("p").textContent="4 bảng × 4 cặp • "+rr.created+" trận vòng bảng • "+ko.created+" trận knockout.";
-    await new Promise(r=>setTimeout(r,900));
-    overlay.remove();await refresh();await openTournamentDetail(tid);
-    setTimeout(()=>document.querySelector(".tournament-bracket-preview")?.scrollIntoView({behavior:"smooth",block:"center"}),120);
-    toast("Đã tạo 16 cặp, chia 4 bảng và sinh sơ đồ đến Chung kết.");
-  }catch(e){overlay.remove();toast("Test 16 cặp lỗi: "+e.message)}
 }
 async function openTournamentDetail(tournamentId){
   const t=state.tournaments.find(x=>x.id===tournamentId);if(!t)return;
@@ -785,7 +751,7 @@ async function players(){
       ${roster.map(p=>{
         const id=escHtml(p.id),name=escHtml(p.full_name),initials=escHtml((p.full_name||"P").trim().split(/\s+/).slice(-2).map(x=>x[0]).join("").toUpperCase());
         const gender={male:"Nam",female:"Nữ",other:"Khác"}[p.gender]||"—";
-        return `<tr data-player-row="${id}"><td><div class="athlete-identity">${p.avatar_url?`<img class="athlete-avatar" loading="lazy" decoding="async" src="${escHtml(p.avatar_url)}" alt="">`:`<span class="athlete-avatar" aria-hidden="true">${initials}</span>`}<span class="athlete-meta"><b>${name}</b>${p.nickname?`<small>${escHtml(p.nickname)}</small>`:""}</span></div></td><td>${escHtml(p.club_name||"Tự do")}</td><td>${gender}</td><td><span class="badge blue">${escHtml(p.skillLevel||p.skill_level||"B")}</span></td><td><b class="athlete-rating">${fmtRating(p.rating)}</b></td><td>${p.active?'<span class="badge blue">HOẠT ĐỘNG</span>':'<span class="badge wait">KHÓA</span>'}</td><td><div class="actions">${canRoster()?`<button class="mini primary-mini" data-crud-edit-player="${id}">Sửa</button><a class="mini" href="player.html?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">Hồ sơ</a><button class="mini" data-avatar-player="${id}" data-avatar-name="${name}">Avatar</button>`:""}</div></td></tr>`;
+        return `<tr data-player-row="${id}"><td><div class="athlete-identity">${p.avatar_url?`<img class="athlete-avatar" loading="lazy" decoding="async" src="${escHtml(p.avatar_url)}" alt="">`:`<span class="athlete-avatar" aria-hidden="true">${initials}</span>`}<span class="athlete-meta"><b>${name}</b>${p.nickname?`<small>${escHtml(p.nickname)}</small>`:""}</span></div></td><td>${escHtml(p.club_name||"Tự do")}</td><td>${gender}</td><td><span class="badge blue">${escHtml(p.skillLevel||p.skill_level||"B")}</span></td><td><b class="athlete-rating">${fmtRating(p.rating)}</b></td><td>${p.active?'<span class="badge blue">HOẠT ĐỘNG</span>':'<span class="badge wait">KHÓA</span>'}</td><td><div class="actions">${canRoster()?`<button class="mini primary-mini" data-crud-edit-player="${id}">Sửa</button><details class="row-more"><summary class="mini">Thêm</summary><div class="actions" data-row-more><a class="mini" href="player.html?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">Hồ sơ</a><button class="mini" data-avatar-player="${id}" data-avatar-name="${name}">Avatar</button></div></details>`:""}</div></td></tr>`;
       }).join("")}
     </tbody></table></div>
   </div>
@@ -850,15 +816,16 @@ function streamStatusChip(id,state){
   const [label,cls]=map[state]||map.none;
   return `<span class="${cls} court-stream-status" data-court-stream-status="${id}" data-state="${state}" role="status">${label}</span>`;
 }
+const openCameras=new Set(); // sân đang mở khung camera: vẽ lại trang không làm đóng khung
 function courtStreamField(c){
   const id=escHtml(c.id);
   let kind="";try{kind=window.PickleCamera?.normalize?.(c.streamUrl||"")?.kind||""}catch{}
-  return `<div class="court-stream-field"><div class="court-stream-head"><label for="courtStream-${id}"><b>Link camera / livestream</b></label>${streamStatusChip(id,c.streamUrl?"saved":"none")}</div>
+  return `<details class="court-stream-field" data-court-camera="${id}"${c.streamUrl||openCameras.has(String(c.id))?" open":""}><summary class="court-stream-head"><b>Camera sân</b>${streamStatusChip(id,c.streamUrl?"saved":"none")}</summary>
     <p class="court-stream-meta" data-court-stream-meta="${id}">${c.streamUrl?`<span class="court-stream-source" data-court-stream-source="${id}">${escHtml(STREAM_SOURCE[kind]||"Link")}</span> <span class="court-stream-short">${escHtml(shortStreamLink(c.streamUrl))}</span>`:"Chưa có link."}</p>
-    <input id="courtStream-${id}" type="url" inputmode="url" autocomplete="off" spellcheck="false" maxlength="2048" data-court-stream="${id}" value="${escHtml(c.streamUrl||"")}" placeholder="https://youtube.com/live/… · facebook.com/…/videos/… · …/index.m3u8">
+    <input id="courtStream-${id}" aria-label="Link camera / livestream" type="url" inputmode="url" autocomplete="off" spellcheck="false" maxlength="2048" data-court-stream="${id}" value="${escHtml(c.streamUrl||"")}" placeholder="https://youtube.com/live/… · facebook.com/…/videos/… · …/index.m3u8">
     <p class="court-stream-hint" data-court-stream-hint="${id}" aria-live="polite">${c.streamUrl?"Đang gắn camera cho sân này.":"Chưa gắn camera. Dán link YouTube, Facebook video hoặc HLS (.m3u8)."}</p>
     <div class="court-stream-row"><button type="button" class="mini ds-btn ds-btn--accent" data-court-stream-save="${id}">Kết nối</button><button type="button" class="mini" data-court-stream-preview="${id}">Xem thử</button>${c.streamUrl?`<button type="button" class="mini danger-mini" data-court-stream-clear="${id}">Gỡ</button>`:""}</div>
-    <div class="court-stream-preview" data-court-stream-box="${id}" hidden></div></div>`;
+    <div class="court-stream-preview" data-court-stream-box="${id}" hidden></div></details>`;
 }
 // HLS only: native <video> where the browser plays HLS (Safari), hls.js elsewhere. YouTube/Facebook cannot be probed
 // from the page, so they never report "playing".
@@ -884,6 +851,7 @@ function probeHls(url,ms=8000){
 }
 function bindCourtStreams(){
   const inputs=[...document.querySelectorAll("[data-court-stream]")];if(!inputs.length)return;
+  document.querySelectorAll("[data-court-camera]").forEach(d=>d.ontoggle=()=>{d.open?openCameras.add(d.dataset.courtCamera):openCameras.delete(d.dataset.courtCamera)});
   const check=input=>{
     const hint=document.querySelector(`[data-court-stream-hint="${CSS.escape(input.dataset.courtStream)}"]`);
     const normalize=window.PickleCamera?.normalize;if(!normalize||!hint)return null;
@@ -919,7 +887,7 @@ function bindCourtStreams(){
 function courts(){
   setHeader("Sân thi đấu","Theo dõi và cấu hình sân theo giải");
   const activeCourts=state.courts.filter(c=>c.active!==false);
-  const cards=activeCourts.map(c=>{const live=state.matches.find(m=>m.courtId===c.id&&m.status==="live"),waiting=state.matches.filter(m=>m.courtId===c.id&&m.status==="wait").sort((a,b)=>({warming_up:0,on_deck:1,called:2,scheduled:3}[a.courtState||"scheduled"]??4)-({warming_up:0,on_deck:1,called:2,scheduled:3}[b.courtState||"scheduled"]??4)||String(a.scheduledAt||"").localeCompare(String(b.scheduledAt||""))),active=live||waiting.find(m=>(m.courtState||"scheduled")!=="scheduled"),next=waiting.find(m=>m.id!==active?.id),meta=courtStateMeta(live?"live":active?.courtState||"scheduled");return `<div class="panel" data-court-card="${escHtml(c.id)}"><div class="panel-head"><h2>${escHtml(c.name)}</h2>${active?`<span class="court-state-chip ${meta[1]}">${meta[0]}</span>`:'<span class="badge done">TRỐNG</span>'}</div><p style="font-size:13px"><b>Hiện tại:</b> ${active?escHtml(teamName(active.a))+" vs "+escHtml(teamName(active.b)):"Không có trận"}</p><p style="font-size:12px;color:var(--ink-3)"><b>Tiếp theo:</b> ${next?next.time+" • "+escHtml(teamName(next.a))+" vs "+escHtml(teamName(next.b)):"Chưa xếp"}</p>${canManage()?courtStreamField(c):""}</div>`});
+  const cards=activeCourts.map(c=>{const live=state.matches.find(m=>m.courtId===c.id&&m.status==="live"),waiting=state.matches.filter(m=>m.courtId===c.id&&m.status==="wait").sort((a,b)=>({warming_up:0,on_deck:1,called:2,scheduled:3}[a.courtState||"scheduled"]??4)-({warming_up:0,on_deck:1,called:2,scheduled:3}[b.courtState||"scheduled"]??4)||String(a.scheduledAt||"").localeCompare(String(b.scheduledAt||""))),active=live||waiting.find(m=>(m.courtState||"scheduled")!=="scheduled"),next=waiting.find(m=>m.id!==active?.id),meta=courtStateMeta(live?"live":active?.courtState||"scheduled");return `<div class="panel" data-court-card="${escHtml(c.id)}"><div class="panel-head"><h2>${escHtml(c.name)}</h2>${active?`<span class="court-state-chip ${meta[1]}">${meta[0]}</span>`:'<span class="badge done">TRỐNG</span>'}</div><p style="font-size:13px"><b>Hiện tại:</b> ${active?escHtml(teamName(active.a))+" vs "+escHtml(teamName(active.b)):"Không có trận"}</p><p style="font-size:12px;color:var(--ink-3)"><b>Tiếp theo:</b> ${next?(next.time&&next.time!=="—"?next.time+" • ":"")+escHtml(teamName(next.a))+" vs "+escHtml(teamName(next.b)):"Chưa xếp"}</p>${canManage()?courtStreamField(c):""}</div>`});
   return `<div class="panel-head"><div><h2>Danh sách sân</h2><p>${activeCourts.length} sân hoạt động • mặc định 6 sân / giải</p><a class="mini" href="/court-timeline.html" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:none;margin-top:8px">Xem timeline & hàng chờ chưa phân sân →</a></div>${canManage()?'<div class="actions"><button class="btn secondary" data-action="courtCount">Cấu hình số sân</button><button class="btn primary" data-action="newCourt">Thêm sân</button></div>':""}</div><div class="page-grid">${cards.join("")||'<div class="panel empty">Chưa khai báo sân.</div>'}</div>`;
 }
 async function refereesPage(){
@@ -1028,12 +996,12 @@ function applyMatchFilters(){
   const empty=$("#matchFilterEmpty");if(empty)empty.hidden=visible!==0||cards.length===0;
 }
 function bindDynamic(){
-  document.querySelector("[data-test-16]")?.addEventListener("click",create16PairTestTournament);
   document.querySelectorAll("[data-open-tournament]").forEach(card=>card.onclick=e=>{
-    const control=e.target.closest("button,a,select,input");
+    const control=e.target.closest("button,a,select,input,summary,details");
     if(control&&control!==card)return;
     openTournamentDetail(card.dataset.openTournament);
   });
+  document.querySelectorAll("[data-open-detail]").forEach(button=>button.onclick=()=>openTournamentDetail(button.dataset.openDetail));
   document.querySelectorAll("[data-manage-tournament]").forEach(button=>button.onclick=()=>openTournamentDetail(button.dataset.manageTournament));
   document.querySelectorAll("[data-tournament-roster]").forEach(b=>b.onclick=e=>{e.stopPropagation();openTournamentDetail(b.dataset.tournamentRoster)});
   document.querySelectorAll("[data-share-roster]").forEach(b=>b.onclick=e=>{e.stopPropagation();shareTournamentRoster(b.dataset.shareRoster)});

@@ -23,6 +23,8 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const base=`http://127.0.0.1:${server.address().port}`;
+// Nút phụ của thẻ giải nằm trong "Thêm"; mở bằng cách bấm như người dùng.
+const openTourMore=async page=>{const more=page.locator('.tour-card[data-open-tournament="own"] .tour-more');await more.waitFor();if(!await more.evaluate(d=>d.open))await more.locator("summary").click()};
 const recent=()=>new Date(Date.now()-10*60000).toISOString();
 
 async function fixture(){
@@ -97,7 +99,7 @@ try{
 
       // Finishing is refused while a match still claims to be live.
       page.once("dialog",d=>{assert.match(d.message(),/Kết thúc giải “Giải Bình Lợi 11\/10”/);d.accept()});
-      await page.locator('[data-finish-tournament="own"]').click();
+      await openTourMore(page);await page.locator('[data-finish-tournament="own"]').click();
       await toast(page,"Giải còn trận đang đá");
       assert.equal(f.db.prepare("SELECT status FROM tournaments WHERE id='own'").get().status,"registration");
 
@@ -124,14 +126,14 @@ try{
       await page.locator("#staleSubmit").click();
       await toast(page,"Đã lưu kết quả trận treo.");
       assert.deepEqual({...f.db.prepare("SELECT status,winner_team_id FROM matches WHERE id='other-stale'").get()},{status:"completed",winner_team_id:"oa"});
-      await page.locator("#staleMatchList").getByText("Không có trận treo").waitFor();
+      await page.locator("#staleMatches").waitFor({state:"hidden"}); // hết trận treo thì khung tự ẩn
 
       // The fresh match finishes normally, then the tournament can be closed.
       f.db.exec("UPDATE matches SET status='completed',winner_team_id='c',court_state='done' WHERE id='fresh'");
       await page.locator('[data-page="dashboard"]').evaluate(b=>b.click());
       await page.locator('[data-page="tournaments"]').evaluate(b=>b.click());
       page.once("dialog",d=>{assert.match(d.message(),/ghi nhật ký/);d.accept()});
-      await page.locator('[data-finish-tournament="own"]').click();
+      await openTourMore(page);await page.locator('[data-finish-tournament="own"]').click();
       await toast(page,"Đã kết thúc giải");
       assert.equal(f.db.prepare("SELECT status FROM tournaments WHERE id='own'").get().status,"completed");
       assert.equal(f.db.prepare("SELECT COUNT(*) n FROM audit_logs WHERE entity_id='own' AND action='FINISH_TOURNAMENT'").get().n,1);

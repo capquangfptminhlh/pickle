@@ -106,6 +106,8 @@ try{
         assert.match(await page.locator('[data-player-row="p1"]').innerText(),/Nam/);assert.match(await page.locator('[data-player-row="p2"]').innerText(),/Nữ/);
         assert.match(await page.locator('[data-player-row="p1"]').innerText(),/A\+/);assert.match(await page.locator('[data-player-row="p2"]').innerText(),/\bC\b/);
         assert.equal(await page.locator('[data-player-row="p1"] .athlete-avatar').textContent(),"NM");
+        // Trên điện thoại bảng thành thẻ: không giá trị nào được bị đẩy ra ngoài màn hình.
+        if(viewport.width<=760)assert.ok(await page.locator('[data-player-row="p1"] td').evaluateAll(cells=>cells.every(td=>td.getBoundingClientRect().right<=innerWidth+1)),"player values stay on screen");
         await noOverflow();await capture("players");
         await page.locator('[data-action="newTeam"]').click();await page.locator("#teamPlayerPicker input").first().fill("Nguyễn");
         await page.locator(".player-picker-result").filter({hasText:"Nguyễn Minh"}).click();
