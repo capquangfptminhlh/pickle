@@ -72,9 +72,17 @@ await Promise.all([
 await page.waitForLoadState("networkidle");
 if(!(await page.locator("#nav").isVisible()))failures.push({label:"prod admin",errors:["admin nav not visible"]});
 
+// Nhóm menu ít dùng thu gọn sẵn với tài khoản quản trị: mở nhóm trước khi bấm mục bên trong.
+async function openNavGroup(target,id){
+  const group=await target.locator('[data-page="'+id+'"]').first().getAttribute("data-nav-in").catch(()=>null);
+  if(!group)return;
+  const toggle=target.locator('[data-nav-group="'+group+'"][aria-expanded="false"]');
+  if(await toggle.count())await toggle.click();
+}
 for(const id of ["dashboard","club_events","players","clubs","club_attendance","treasury","tournaments","registrations","matches","scores","standings","bracket","courts","bookings","referees","accounts","payments","sponsors","content","reports","audit","settings"]){
   const b=page.locator('[data-page="'+id+'"]');
   if(await b.count()){
+    await openNavGroup(page,id);
     await b.click();
     await page.waitForTimeout(120);
     const text=(await page.locator("#content").innerText()).trim();
@@ -86,6 +94,7 @@ for(const id of ["dashboard","club_events","players","clubs","club_attendance","
 async function modalSmoke(page,pageId,selector,label){
   const nav=page.locator('[data-page="'+pageId+'"]');
   if(!(await nav.count()))return;
+  await openNavGroup(page,pageId);
   await nav.click();
   const trigger=page.locator(selector).first();
   const ready=await trigger.waitFor({state:"attached",timeout:2500}).then(()=>true).catch(()=>false);
@@ -348,6 +357,7 @@ await ppage.reload({waitUntil:"domcontentloaded"});await ppage.waitForTimeout(25
 for(const id of ["dashboard","tournaments","registrations","players","clubs","matches","scores","standings","bracket","courts","bookings","referees","accounts","payments","sponsors","content","reports","audit","settings"]){
   const b=ppage.locator('[data-page="'+id+'"]');
   if(await b.count()){
+    await openNavGroup(ppage,id);
     await b.click();
     await ppage.waitForTimeout(100);
     const text=(await ppage.locator("#content").innerText()).trim();

@@ -34,6 +34,8 @@ try{
    const pages=await page.locator('[data-page]').evaluateAll(nodes=>nodes.map(n=>n.dataset.page));
    for(const id of pages){
     if(width<=760&&!await page.locator('#sidebar').evaluate(el=>el.classList.contains('open')))await page.locator('#mobileMenu').click();
+    // Nhóm menu ít dùng thu gọn sẵn với tài khoản quản trị: mở nhóm trước khi bấm mục bên trong.
+    {const g=await page.locator(`[data-page="${id}"]`).getAttribute('data-nav-in');if(g){const t=page.locator(`[data-nav-group="${g}"][aria-expanded="false"]`);if(await t.count())await t.click()}}
     await page.locator(`[data-page="${id}"]`).click();
     await page.waitForFunction(id=>document.querySelector('#nav .nav-btn.active')?.dataset.page===id,id);
     // Pages rendered from existing state make no request; networkidle from the
