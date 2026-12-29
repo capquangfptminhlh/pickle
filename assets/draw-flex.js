@@ -132,7 +132,7 @@
     modal.setAttribute("aria-label",`Thiết lập chia bảng: ${division.name||"Nội dung thi đấu"}`);
     modal.innerHTML=`<div class="draw-setup-card">
       <div class="draw-setup-head">
-        <div><span>THIẾT LẬP CHIA BẢNG</span><h2>${esc(division.name||"Nội dung thi đấu")}</h2><p>${n} cặp/đội • setup xong mới quay công khai realtime</p></div>
+        <div><span>THIẾT LẬP CHIA BẢNG</span><h2>${esc(division.name||"Nội dung thi đấu")}</h2><p>${n} cặp/đội • thiết lập xong rồi mới quay • người xem thấy kết quả ngay</p></div>
         <button type="button" class="icon-btn" data-flex-close aria-label="Đóng">✕</button>
       </div>
       ${maySetup()&&(state.matches.some(m=>m.divisionId===divisionId)||state.teams.some(t=>t.divisionId===divisionId&&t.group))?`<div class="draw-reset-entry"><div><b>Muốn chia bảng lại từ đầu?</b><p>Đặt lại lịch/kết quả của nội dung này, giữ đội và VĐV.</p></div><button type="button" class="btn danger" data-flex-reset>Đặt lại bảng & quay lại</button></div>`:""}
@@ -165,7 +165,7 @@
       <div class="draw-setup-summary" data-flex-summary></div>
       <div class="draw-setup-actions">
         <button type="button" class="btn secondary" data-flex-save>💾 Lưu thiết lập</button>
-        <button type="button" class="btn primary" data-flex-run>🎡 QUAY & CÔNG KHAI REALTIME</button>
+        <button type="button" class="btn primary" data-flex-run>🎡 QUAY CHIA BẢNG</button>
       </div>
     </div>`;
     document.body.appendChild(modal);
@@ -276,7 +276,7 @@
       if(oldMatches.some(m=>m.status==="live"||m.status==="done"||m.status==="completed"||m.status==="walkover"||(m.sets||[]).length)){
         return toast("Vòng bảng đã bắt đầu. Dùng ‘Đặt lại bảng & quay lại’ nếu muốn bốc thăm lại từ đầu.");
       }
-      if(!confirm(`Bắt đầu quay ${n} cặp/đội thành ${payload.groupCount} bảng và phát realtime cho người đang xem app?`))return;
+      if(!confirm(`Bắt đầu quay ${n} cặp/đội thành ${payload.groupCount} bảng và hiện ngay cho người đang xem?`))return;
 
       const card=modal.querySelector(".draw-setup-card");
       card.innerHTML=`<div class="draw-live-stage"><div class="draw-wheel"><div class="draw-wheel-ring"></div><strong>🎡</strong></div><h2>Đang quay bốc thăm...</h2><p>Mọi người đang online cũng đang thấy phiên quay này.</p></div>`;
@@ -298,7 +298,7 @@
         await refresh();
         document.querySelector("#genericDialog")?.close();
         await openTournamentDetail(tournamentId);
-        toast(`Đã bốc thăm ${result.groupCount} bảng, tạo ${result.created} trận và phát realtime.`);
+        toast(`Đã bốc thăm ${result.groupCount} bảng, tạo ${result.created} trận. Người xem đã thấy kết quả.`);
       }catch(e){
         closeModal();
         const msg={
