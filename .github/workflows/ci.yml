@@ -103,7 +103,7 @@ jobs:
       - name: Court camera link rules and shared module publishing
         run: node --test scripts/stream-url.test.mjs
       - name: Admin password reset rules
-        run: node --test scripts/reset-admin-password.test.mjs
+        run: node --test scripts/reset-admin-password.test.mjs scripts/roster-paste.test.mjs
       - name: Multi-court timeline and unplaced queue tests
         run: node --test scripts/court-timeline.test.mjs
       - name: Multi-court timeline browser operations and role isolation

@@ -126,7 +126,7 @@ const ciCheck=[
   "assets/admin-app.js","assets/player-avatar-input.js","assets/referee-courtside.js","assets/timeout-clock.js",
   "assets/team-lineup.js","assets/court-timeline.js","assets/court-timeline-model.mjs","assets/court-board.js",
   "assets/legacy-migrate.js","assets/open-play-admin.js","assets/open-play-discover.js","assets/open-play-page.js",
-  "assets/match-live.js","assets/admin-modules.js","assets/admin-crud.js","assets/player-picker.js",
+  "assets/match-live.js","assets/admin-modules.js","assets/admin-crud.js","assets/player-picker.js","assets/roster-paste.js",
   "shared/team-player-selection.js","shared/scoring-rules.js","shared/relay-draw.js","assets/public.js",
   "assets/player.js","assets/checkin.js","assets/pwa.js","assets/api.js","assets/login.js",
   "preview/preview-guard.js","preview/preview-api.js","scripts/e2e.mjs","scripts/ui-smoke.mjs",
