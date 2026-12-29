@@ -258,7 +258,7 @@ function operationsDashboard(){
   const hasDraw=!!activeTournament&&activeStats.matches.length>0;
   const steps=[
     {n:1,title:"Tạo giải",sub:activeTournament?activeTournament.name:"Tên giải, thời gian, địa điểm",done:!!activeTournament,action:"create",cta:activeTournament?"Tạo giải khác":"Tạo giải"},
-    {n:2,title:"Thêm VĐV",sub:activeTournament?`${activeStats.playerCount} VĐV • ${activeStats.teamCount} cặp/đội`:"Thêm danh sách tham dự",done:!!activeTournament&&activeStats.playerCount>0,action:"roster",cta:"Quản lý VĐV"},
+    {n:2,title:"Thêm VĐV",sub:activeTournament?`${activeStats.playerCount} VĐV • ${activeStats.teamCount} cặp/đội`:"Thêm danh sách tham dự",done:!!activeTournament&&activeStats.playerCount>0,action:"roster",cta:"Dán danh sách VĐV"},
     {n:3,title:"Bốc thăm & chia bảng",sub:hasDraw?`${activeStats.matchCount} trận đã được tạo`:"Ghép đội, chia bảng, xếp sân",done:hasDraw,action:"draw",cta:"Bốc thăm"},
     {n:4,title:"Thi đấu & kết quả",sub:activeTournament?`${activeStats.completedCount}/${activeStats.matchCount} trận hoàn tất`:"Nhập điểm trực tiếp và xếp hạng",done:!!activeTournament&&activeStats.completedCount>0,action:"score",cta:"Vào nhập điểm"}
   ];
@@ -540,7 +540,7 @@ async function openTournamentDetail(tournamentId){
     const topHtml=qualifiers.length?`<div style="margin-top:14px;padding:12px;border-radius:14px;background:var(--surface-2)"><b style="font-size:12px">Serie A: Top ${advanceCount}${d.seriesBEnabled?" • Serie B: hạng 3":""} • ${knockoutMatches.length?"đã chốt":"tạm thời — chưa chốt vòng bảng"}</b><div style="display:grid;gap:5px;margin-top:8px">${qualifiers.map(q=>`<div style="display:flex;justify-content:space-between;gap:10px;font-size:12px"><span>Serie ${q.series} • Bảng ${q.group} • ${q.rank===1?"Nhất":q.rank===2?"Nhì":"Hạng "+q.rank}</span><b>${escHtml(q.team.name)}</b></div>`).join("")}</div></div>`:"";
     return `<section class="panel" style="box-shadow:none;margin:0 0 16px;border:1px solid var(--line)">
       <div class="panel-head"><div><h2>${escHtml(d.name)}</h2><p>${[...new Set(teams.flatMap(team=>teamPlayers[team.id]||[]))].length} VĐV • ${teams.length} cặp/đội • ${groupMatches.length?completed+"/"+groupMatches.length+" trận vòng bảng đã xong":"Chưa tạo lịch vòng bảng"}</p></div>
-      ${canSetup()?`<div class="actions"><button type="button" class="btn primary" data-add-participants="${d.id}">＋ Thêm VĐV tham gia</button>${canManage()?`<button type="button" class="btn secondary" data-center-rules="${d.id}">Luật thi đấu</button>`:""}${["doubles","mixed_doubles"].includes(d.eventType)?`<button type="button" class="btn secondary" data-skill-team-draw="${d.id}">⚖️ Bốc thăm ghép đội</button>`:""}<button type="button" class="btn secondary" data-auto-draw="${d.id}" data-team-count="${teams.length}">🎛 Thiết lập & bốc thăm</button>${(divisionMatches.length||allTeams.some(t=>t.group))?`<button type="button" class="btn danger" data-reset-draw="${d.id}">Đặt lại bảng & quay lại</button>`:""}${canManage()?`<button type="button" class="btn secondary" data-auto-courts="${d.id}">🏟 Xếp lại sân</button><button type="button" class="btn secondary" data-top2-bracket="${d.id}" data-advance-count="${advanceCount}">🏆 ${d.seriesBEnabled?"Tạo Serie A + B":"Tạo nhánh Top "+advanceCount}</button>`:""}</div>`:""}</div>
+      ${canSetup()?`<div class="actions">${d.eventType!=="team"?`<button type="button" class="btn primary" data-paste-roster="${d.id}">📋 Dán danh sách</button>`:""}<button type="button" class="btn ${d.eventType!=="team"?"secondary":"primary"}" data-add-participants="${d.id}">＋ Thêm VĐV tham gia</button>${canManage()?`<button type="button" class="btn secondary" data-center-rules="${d.id}">Luật thi đấu</button>`:""}${["doubles","mixed_doubles"].includes(d.eventType)?`<button type="button" class="btn secondary" data-skill-team-draw="${d.id}">⚖️ Bốc thăm ghép đội</button>`:""}<button type="button" class="btn secondary" data-auto-draw="${d.id}" data-team-count="${teams.length}">🎛 Thiết lập & bốc thăm</button>${(divisionMatches.length||allTeams.some(t=>t.group))?`<button type="button" class="btn danger" data-reset-draw="${d.id}">Đặt lại bảng & quay lại</button>`:""}${canManage()?`<button type="button" class="btn secondary" data-auto-courts="${d.id}">🏟 Xếp lại sân</button><button type="button" class="btn secondary" data-top2-bracket="${d.id}" data-advance-count="${advanceCount}">🏆 ${d.seriesBEnabled?"Tạo Serie A + B":"Tạo nhánh Top "+advanceCount}</button>`:""}</div>`:""}</div>
       <div class="table-wrap"><table class="table"><thead><tr><th>Cặp / VĐV</th><th>CLB</th><th>Rating TB</th><th>Bảng</th><th>Đăng ký</th></tr></thead><tbody>${rosterRows||'<tr><td colspan="5">Chưa có VĐV/cặp đăng ký nội dung này.</td></tr>'}</tbody></table></div>
       ${groupSummary}${topHtml}
       <div class="tournament-ops-grid">
@@ -695,6 +695,7 @@ async function openTournamentDetail(tournamentId){
     };
     rebuild();
   };
+  document.querySelectorAll("[data-paste-roster]").forEach(btn=>btn.onclick=()=>openPasteRoster(tournamentId,btn.dataset.pasteRoster,true));
   document.querySelectorAll("[data-add-participants]").forEach(btn=>btn.onclick=()=>{const did=btn.dataset.addParticipants;$("#genericDialog").close();openTeamModal(did,true)});
   document.querySelectorAll("[data-center-rules]").forEach(btn=>btn.onclick=()=>{
     const division=state.divisions.find(d=>d.id===btn.dataset.centerRules);
@@ -1029,7 +1030,7 @@ function bindDynamic(){
     if(action==="create")return openTournamentModal();
     if(action==="history"){await switchAdminPage("tournaments");setTimeout(()=>document.querySelector("#tournamentHistory")?.scrollIntoView({behavior:"smooth",block:"start"}),60);return}
     if(!tid)return toast("Hãy tạo giải trước.");
-    if(action==="roster")return openTournamentDetail(tid);
+    if(action==="roster")return await openPasteRoster(tid)||openTournamentDetail(tid);
     if(action==="pair"){
       await openTournamentDetail(tid);
       const pairBtn=document.querySelector("[data-skill-team-draw]");
@@ -1692,6 +1693,14 @@ function openAutoSeedModal(){
     const r=await API.autoSeedGroups($("#seedDivision").value,Number($("#seedGroups").value));
     $("#genericDialog").close();await refresh();toast(`Đã chia ${r.groupCount??r.groups} bảng.`);
   }catch(e){const m={MORE_GROUPS_THAN_TEAMS:"Số bảng nhiều hơn số đội.",INVALID_GROUP_COUNT:"Số bảng không hợp lệ.",INVALID_DRAW_OPTIONS:"Số bảng phải là số nguyên từ 1 đến 26.",GROUP_DRAW_RESET_REQUIRED:"Đã có lịch thi đấu. Dùng ‘Đặt lại bảng & quay lại’ trước khi chia lại.",DRAW_RESET_CONFLICT:"Bảng đấu vừa thay đổi. Tải lại và kiểm tra."}[e.message]||e.message;toast("Không thể chia bảng: "+m)}};
+}
+async function openPasteRoster(tournamentId,divisionId=null,fromDetail=false){
+  return window.PickleRosterPaste.open({API,state,escHtml,toast,tournamentId,divisionId,done:async({added,finished,unit})=>{
+    await refresh();
+    if(!finished)return;
+    if(fromDetail)await openTournamentDetail(tournamentId);
+    toast(`Đã thêm ${added} ${unit}. Tiếp theo: bốc thăm chia bảng.`);
+  }});
 }
 async function openTeamModal(presetDivisionId=null,autoRegister=false){
   if(!state.divisions.length)return toast("Cần tạo giải/nội dung trước.");
