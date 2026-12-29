@@ -77,18 +77,21 @@ try{
         check(label+" readable main text",()=>assert.ok(contrast(bodyStyle.color,bodyStyle.bg)>=7));
         const metrics=await page.locator("[data-sport-metric]").evaluateAll(els=>Object.fromEntries(els.map(el=>[el.dataset.sportMetric,el.querySelector("strong").textContent])));
         check(label+" real manager metrics",()=>assert.deepEqual(metrics,{tournaments:actor==="admin"?"2":"1",teams:"4",live:"1",completed:"1"}));
-        const shortcuts=await page.locator(".club-home-actions [data-goto]").evaluateAll(els=>els.map(el=>el.dataset.goto));
-        check(label+" management shortcuts",()=>assert.deepEqual(shortcuts,["tournaments","players","scores","referees"]));
-        const actions=await page.locator(".club-home-actions button").evaluateAll(els=>els.map(el=>({height:el.getBoundingClientRect().height,font:parseFloat(getComputedStyle(el.querySelector("b")).fontSize)})));
-        check(label+" readable touch targets",()=>assert.ok(actions.every(a=>a.height>=44&&a.font>=14)));
-        const surfaces=await page.locator('.club-home-actions button,.organizer-step').evaluateAll(els=>els.map(el=>({bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderTopColor})));
+        // Trang Tổng quan chỉ còn một danh sách bước; không lặp lại menu bằng thẻ lối tắt hay bảng tiến độ thứ hai.
+        const steps=await page.locator(".organizer-step [data-organizer-step]").evaluateAll(els=>els.map(el=>el.dataset.organizerStep));
+        check(label+" one step list",()=>assert.deepEqual(steps,["create","roster","draw","score"]));
+        const duplicates=await page.locator(".ops-stage,.club-home-actions").count();
+        check(label+" no duplicate step board or shortcut cards",()=>assert.equal(duplicates,0));
+        const actions=await page.locator(".organizer-step button").evaluateAll(els=>els.map(el=>({height:el.getBoundingClientRect().height,font:parseFloat(getComputedStyle(el).fontSize)})));
+        check(label+" readable touch targets",()=>assert.ok(actions.length===4&&actions.every(a=>a.height>=44&&a.font>=14),JSON.stringify(actions)));
+        const surfaces=await page.locator('.organizer-step').evaluateAll(els=>els.map(el=>({bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderTopColor})));
         for(const surface of surfaces){
           check(label+" distinct card surface",()=>assert.ok(theme==="light"?luminance(surface.bg)>.5:contrast(surface.bg,bodyStyle.bg)>=1.5,"selected card separation"));
           check(label+" readable card boundary",()=>assert.ok(contrast(surface.border,surface.bg)>=1.5,"card borders must remain visible"));
         }
         await noOverflow();
         if(process.env.DESIGN_BASELINE)continue;
-        const muted=await page.locator(".club-home-actions small").first().evaluate(el=>({fg:getComputedStyle(el).color,bg:getComputedStyle(el.closest("button")).backgroundColor,font:parseFloat(getComputedStyle(el).fontSize)}));
+        const muted=await page.locator(".organizer-step small").first().evaluate(el=>({fg:getComputedStyle(el).color,bg:getComputedStyle(el.closest(".organizer-step")).backgroundColor,font:parseFloat(getComputedStyle(el).fontSize)}));
         assert.ok(contrast(muted.fg,muted.bg)>=6,"secondary text contrast");assert.ok(muted.font>=12);
         if(motion==="reduce")assert.ok(await page.locator("#nav button").first().evaluate(el=>getComputedStyle(el).transitionDuration.split(",").every(t=>parseFloat(t)<=.01)),"reduced motion suppresses navigation animation");
         if(viewport.width<=760){

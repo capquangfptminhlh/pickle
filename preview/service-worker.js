@@ -1,7 +1,7 @@
 const VERSION="pickleup-preview-v56-full-motion-20261019-design-system";
 const CORE=[
   "../assets/typography.css?v=2",
-  "../assets/admin.css?v=4","../assets/admin.css","../assets/typography.css",
+  "../assets/admin.css?v=7","../assets/admin.css","../assets/typography.css",
   "../assets/fonts/barlow-400-vietnamese.woff2",
   "../assets/fonts/barlow-400-latin.woff2",
   "../assets/fonts/barlow-500-vietnamese.woff2",
@@ -41,8 +41,8 @@ const CORE=[
   "../assets/court-camera.css?v=5",
   "../assets/tournament.js?v=67",
   "../assets/player-avatar-input.js?v=1",
-  "../assets/admin-app.js?v=94",
-  "../assets/draw-flex.js?v=11",
+  "../assets/admin-app.js?v=95",
+  "../assets/draw-flex.js?v=12",
   "../assets/bracket-ui.js?v=42",
   "../assets/bracket-motion.js?v=4",
   "../assets/admin-crud.js?v=15",

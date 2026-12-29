@@ -110,7 +110,7 @@
   }
 
   async function sponsors(ctx){
-    ctx.setHeader("Sponsor","Logo, hạng tài trợ và liên kết hiển thị");
+    ctx.setHeader("Nhà tài trợ","Logo, hạng tài trợ và liên kết hiển thị");
     const rows=await API.sponsors().catch(()=>[]);
     const html='<div class="module-toolbar standalone"><div><h2>Nhà tài trợ</h2><p>'+rows.length+' sponsor</p></div><button class="btn primary" data-module-action="new-sponsor">Thêm sponsor</button></div>'+
       '<div class="sponsor-grid">'+(rows.map(s=>'<article class="sponsor-card">'+(s.logo_url?'<img src="'+s.logo_url+'" alt="">':'<div class="sponsor-placeholder">'+s.name.slice(0,1).toUpperCase()+'</div>')+'<div><h3>'+s.name+'</h3><p>'+(s.tier||"Sponsor")+'</p></div><div class="actions"><button class="mini danger-mini" data-delete-sponsor="'+s.id+'">Xóa</button></div></article>').join("")||empty("Chưa có sponsor"))+'</div>';
@@ -158,7 +158,7 @@
   }
 
   async function settings(ctx){
-    ctx.setHeader("Cấu hình & Branding","Nhận diện hệ thống và rule thi đấu");
+    ctx.setHeader("Cấu hình & Branding","Tên, logo của hệ thống và luật thi đấu");
     const brand=await API.branding().catch(()=>({}));
     const mf=window.PickleMatchFormat;
     const html='<div class="settings-layout"><div class="panel pro-panel"><div class="panel-head"><div><h2>Branding</h2><p>Tên hệ thống, màu thương hiệu và logo</p></div></div><div class="form-grid"><label class="field full">Tên thương hiệu<input id="brandName" value="'+(brand.name||"Pickle Tour")+'"></label><label class="field">Màu chính<input id="brandColor" type="color" value="'+(brand.primaryColor||"#0a8b55")+'"></label><label class="field">Màu nhấn<input id="brandAccent" type="color" value="'+(brand.accentColor||"#dfff69")+'"></label><label class="field full">Logo URL<input id="brandLogo" value="'+(brand.logoUrl||"")+'"></label><div class="field full"><button class="btn primary" type="button" id="saveBranding">Lưu Branding</button></div></div></div><div class="brand-preview" style="--brand-preview:'+(brand.primaryColor||"#0a8b55")+';--accent-preview:'+(brand.accentColor||"#dfff69")+'"><span>LIVE TOURNAMENT OS</span><h2>'+(brand.name||"Pickle Tour")+'</h2><p>Preview nhận diện thương hiệu</p></div></div>'+
