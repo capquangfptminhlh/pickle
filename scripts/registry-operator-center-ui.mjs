@@ -70,6 +70,7 @@ try{
         await page.locator('#courtCountValue').fill('4');await page.locator('#saveCourtCount').click();
         await page.locator('[data-flex-run]').waitFor();
         assert.equal(f.db.prepare("SELECT COUNT(*) n FROM courts WHERE tournament_id='own' AND active=1").get().n,4);
+        await page.locator('[data-flex-custom] > summary').click();
         await Promise.all([page.waitForResponse(r=>r.url().includes('/draw-config')&&r.request().method()==='PUT'),page.locator('[data-flex-save]').click()]);
         const toast=page.locator('.toast').filter({hasText:'Đã lưu thiết lập'});
         await toast.waitFor();

@@ -35,7 +35,7 @@ for(const action of ["save","run"])test(`invalid ${action} draw counts show an a
       const reject=async()=>{throw new Error("INVALID_DRAW_OPTIONS")};
       window.API={drawConfig:async()=>({}),saveDrawConfig:reject,runDraw:reject};
     });
-    await page.addScriptTag({content:source});await page.locator("[data-auto-draw]").click();await page.locator("[data-flex-advance]").fill("1.5");
+    await page.addScriptTag({content:source});await page.locator("[data-auto-draw]").click();await page.locator("[data-flex-custom] > summary").click();await page.locator("[data-flex-advance]").fill("1.5");
     await page.locator(`[data-flex-${action}]`).click();await page.waitForFunction(()=>toasts.some(t=>t.includes("phải là số nguyên")));
     assert.equal(await page.evaluate(()=>toasts.some(t=>t.includes("INVALID_DRAW_OPTIONS"))),false);
   }finally{await browser.close()}
@@ -53,6 +53,30 @@ for(const [label,chief] of [["trọng tài chính",true],["trọng tài thườn
     },chief);
     await page.addScriptTag({content:source});await page.locator("[data-auto-draw]").click();await page.locator("[data-flex-run]").waitFor();
     assert.equal(await page.locator("[data-flex-reset]").count(),chief?1:0);
+  }finally{await browser.close()}
+});
+
+test("chia bảng chỉ cần chọn số bảng rồi bấm một nút",async()=>{
+  const require=createRequire(import.meta.url),{chromium}=require("playwright"),browser=await chromium.launch({headless:true});
+  try{
+    const page=await browser.newPage();page.setDefaultTimeout(3000);
+    let asked=0;page.on("dialog",dialog=>{asked++;dialog.accept()});
+    await page.setContent('<button data-auto-draw="division">Draw</button>');
+    await page.evaluate(()=>{
+      window.canManage=()=>true;window.state={divisions:[{id:"division",tournamentId:"tour",name:"Đôi nam",eventType:"doubles",advanceCount:2}],teams:Array.from({length:12},(_,i)=>({id:"t"+i,divisionId:"division",name:"Cặp "+i})),courts:[{id:"court",tournamentId:"tour",name:"Sân 1"}],matches:[]};
+      window.runs=[];window.toast=()=>{};
+      window.API={drawConfig:async()=>({}),runDraw:async(id,payload)=>{runs.push(payload);return new Promise(()=>{})}};
+    });
+    await page.addScriptTag({content:source});await page.locator("[data-auto-draw]").click();await page.locator("[data-flex-run]").waitFor();
+    assert.equal(await page.locator("[data-flex-advance]").isVisible(),false,"tuỳ chỉnh được gập lại");
+    assert.equal(await page.locator('[data-flex-choice="3"]').getAttribute("aria-pressed"),"true");
+    assert.match(await page.locator('[data-flex-choice="3"]').innerText(),/3 bảng[\s\S]*mỗi bảng 4 cặp[\s\S]*18 trận/);
+    await page.locator('[data-flex-choice="4"]').click();
+    assert.match(await page.locator("[data-flex-summary]").textContent(),/2 cặp đứng đầu mỗi bảng/);
+    await page.locator("[data-flex-run]").click();await page.waitForFunction(()=>runs.length===1);
+    const sent=await page.evaluate(()=>runs[0]);
+    assert.deepEqual([sent.mode,sent.groupCount,sent.teamsPerGroup,sent.advanceCount,sent.courtIds],["random",4,3,2,["court"]]);
+    assert.equal(asked,0,"chia lần đầu không hỏi lại");
   }finally{await browser.close()}
 });
 
@@ -74,9 +98,9 @@ test("draw button polish stops mutating after labels are current",()=>{
     MutationObserver:class {constructor(fn){callback=fn}observe(){}},
     addEventListener(){}
   });
-  assert.equal(draw.textContent,"🎛 Thiết lập & bốc thăm");
+  assert.equal(draw.textContent,"🎡 Bốc thăm chia bảng");
   assert.equal(bracket.textContent,"🏆 Tạo nhánh Top 3");
-  assert.equal(center.textContent,"🎡 Thiết lập / quay chia bảng");
+  assert.equal(center.textContent,"🎡 Bốc thăm chia bảng");
   const initialWrites=writes;
   callback();callback();
   assert.equal(writes,initialWrites,"observer callbacks must not write current labels again");
@@ -114,7 +138,7 @@ test("draw setup opens above the operator dialog and restores it after close or 
     assert.equal(await setup.evaluate(el=>el.tagName),"DIALOG","draw setup must participate in the native modal top layer");
     assert.equal(await setup.evaluate(el=>el.matches(":modal")),true);
     assert.ok(await setup.getAttribute("aria-label")||await setup.getAttribute("aria-labelledby"),"setup dialog needs an accessible name");
-    await page.locator("[data-flex-save]").click();
+    await page.locator("[data-flex-custom] > summary").click();await page.locator("[data-flex-save]").click();
     await page.waitForFunction(()=>savedPayloads.length===1);
     const saved=await page.evaluate(()=>savedPayloads[0]);
     assert.equal(saved.id,"division");assert.deepEqual(saved.payload.courtIds,["court"]);

@@ -126,6 +126,7 @@ try{
         await noOverflow();await capture("skill-pairing");await page.locator('[data-skill-close]').click();
         assert.equal(await page.locator('#genericDialog').evaluate(el=>el.matches(':modal')),true,"operator must remain modal after closing skill pairing");
         await page.locator('[data-auto-draw="division"]').click();await page.locator(".draw-setup-card").waitFor();
+        await noOverflow();await capture("draw-simple");await page.locator('[data-flex-custom] > summary').click();
         await page.locator('[data-flex-save]').scrollIntoViewIfNeeded();assert.ok(await page.locator('[data-flex-save]').isVisible());
         await inViewport('[data-flex-save]');
         await page.locator('[data-flex-save]').click();await page.locator('.toast').filter({hasText:"Đã lưu thiết lập chia bảng."}).waitFor();
