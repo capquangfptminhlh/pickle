@@ -39,7 +39,7 @@ export async function resetAdminPassword({ query, password, preferredEmail, now 
   return { loginIsPreferred: target.email === preferredEmail };
 }
 
-function wranglerQuery(target) {
+export function wranglerQuery(target) {
   return (sql) => {
     const run = spawnSync(process.execPath, [WORKER_DIR + "node_modules/wrangler/bin/wrangler.js", "d1", "execute", "DB", ...target, "--json", "--command", sql], { cwd: WORKER_DIR, encoding: "utf8" });
     if (run.status !== 0) {
