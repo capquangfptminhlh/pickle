@@ -7,6 +7,8 @@ import {chromium} from 'playwright';
 import worker from '../cloudflare/src/index.js';
 import {accountFixture} from '../cloudflare/tests/helpers/accounts-fixture.mjs';
 
+// Nút phụ của thẻ giải nằm trong "Thêm"; mở bằng cách bấm như người dùng.
+const openTourMore=async page=>{const more=page.locator('.tour-card[data-open-tournament="own"] .tour-more');await more.waitFor();if(!await more.evaluate(d=>d.open))await more.locator("summary").click()};
 const root=fileURLToPath(new URL('../',import.meta.url));
 const server=createServer(async(req,res)=>{try{
   const pathname=new URL(req.url,'http://localhost').pathname;
@@ -29,7 +31,7 @@ try{
   await page.addInitScript(token=>localStorage.setItem('pickle-api-token-v1',token),f.tokens.organizer);
   await page.route('**/api/**',async route=>{const r=route.request(),headers=r.headers();if(!headers.authorization)headers.authorization='Bearer '+f.tokens.organizer;const response=await worker.fetch(new Request(r.url(),{method:r.method(),headers,...(r.postDataBuffer()?{body:r.postDataBuffer()}:{})}),f.env);await route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:Buffer.from(await response.arrayBuffer())})});
   await page.goto(base+'/admin.html');await page.locator('#mobileMenu').waitFor({state:'attached',timeout:5000}).catch(async()=>{throw new Error('Admin shell missing at '+page.url()+' title='+await page.title())});if(width<=760)await page.locator('#mobileMenu').click();await page.locator('[data-page="tournaments"]').click();
-  await page.locator('[data-gallery-tournament="own"]').first().click();await page.locator('.gallery-manager').waitFor();
+  await openTourMore(page);await page.locator('[data-gallery-tournament="own"]').first().click();await page.locator('.gallery-manager').waitFor();
   assert.match(await page.locator('.gallery-local-note').count()?await page.locator('.gallery-local-note').textContent():'',/^$/,'production manager must not claim local-only storage');
   await page.locator('.gallery-manager input[type=file]').setInputFiles([
     {name:'memory-1.png',mimeType:'image/png',buffer:png},
@@ -50,7 +52,7 @@ try{
   assert.equal(await page.locator('[data-gallery-view]').count(),2);assert.ok((await page.locator('.gallery-caption').allTextContents()).includes('Đã chỉnh chú thích'));
   await page.locator('[data-gallery-view]').first().click();await page.locator('.gallery-viewer').waitFor();await page.keyboard.press('ArrowRight');await page.locator('.gallery-viewer-nav span').filter({hasText:'2 / 2'}).waitFor();await page.keyboard.press('Escape');
   await page.locator('.gallery-viewer').waitFor({state:'detached'});
-  await page.goto(base+'/admin.html');if(width<=760)await page.locator('#mobileMenu').click();await page.locator('[data-page="tournaments"]').click();await page.locator('[data-gallery-tournament="own"]').first().click();
+  await page.goto(base+'/admin.html');if(width<=760)await page.locator('#mobileMenu').click();await page.locator('[data-page="tournaments"]').click();await openTourMore(page);await page.locator('[data-gallery-tournament="own"]').first().click();
   await page.locator(`[data-gallery-remove="${first.id}"]`).click();await page.locator(`[data-gallery-confirm-remove="${first.id}"]`).click();
   await page.waitForFunction(()=>document.querySelectorAll('.gallery-photo-card').length===1);assert.equal(f.db.prepare('SELECT count(*) n FROM tournament_photos WHERE removed_at IS NULL').get().n,1);
   assert.deepEqual(errors,[]);

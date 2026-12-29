@@ -233,7 +233,7 @@
       roster.forEach(p=>{
         const row=document.querySelector('[data-player-row="'+p.id+'"]'),cell=row?.lastElementChild;
         if(ctx.user.role!=="referee"&&p.active&&cell&&!cell.querySelector("[data-crud-disable-player]")){
-          cell.insertAdjacentHTML("beforeend",'<button class="mini danger-mini" data-crud-disable-player="'+p.id+'">Khóa</button>');
+          (cell.querySelector("[data-row-more]")||cell).insertAdjacentHTML("beforeend",'<button class="mini danger-mini" data-crud-disable-player="'+p.id+'">Khóa</button>');
         }
       });
       document.querySelectorAll("[data-crud-edit-player]").forEach(b=>b.onclick=()=>editPlayer(roster.find(p=>p.id===b.dataset.crudEditPlayer),ctx));

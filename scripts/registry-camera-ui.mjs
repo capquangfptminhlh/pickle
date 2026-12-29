@@ -211,8 +211,12 @@ try{
       if(width<=760)await s.page.locator("#mobileMenu").click();
       await s.page.locator('[data-page="courts"]').click();
       const input=s.page.locator('[data-court-stream="c1"]'),hint=s.page.locator('[data-court-stream-hint="c1"]');
-      await input.waitFor();
       const status=s.page.locator('[data-court-stream-status="c1"]');
+      const camera=s.page.locator('[data-court-camera="c1"]');
+      await camera.waitFor();
+      assert.equal(await camera.evaluate(d=>d.open),false,"an unconnected camera box starts collapsed");
+      await camera.locator("summary").click();
+      await input.waitFor();
       assert.equal((await status.textContent()).trim(),"Chưa kết nối");
       await input.fill("javascript:alert(1)");
       await hint.filter({hasText:"Chỉ nhận link https://"}).waitFor();
