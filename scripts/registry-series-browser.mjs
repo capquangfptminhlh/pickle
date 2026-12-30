@@ -38,6 +38,7 @@ try{
     try{
       await page.goto(base+'/admin.html');await page.locator('button[data-open-tournament="tour"]').click();
       await page.locator('[data-auto-draw="division"]').click();
+      await page.locator('[data-flex-custom] > summary').click();
       await page.locator('[data-flex-series-b]').check();await page.locator('[data-flex-series-b-third]').check();
       await page.locator('[data-flex-groups]').fill('4');
       await page.locator('[data-flex-advance]').fill(String(advance));

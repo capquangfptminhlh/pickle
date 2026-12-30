@@ -125,7 +125,7 @@ try{
     });
     if(await page.locator('.draw-setup-overlay').count())await page.keyboard.press('Escape');
     await page.locator(`[data-auto-draw="${did}"]`).click();await page.locator('[data-flex-run]').waitFor();
-    await page.locator('[data-flex-groups]').fill('2');await page.locator('[data-flex-per-group]').fill('2');
+    await page.locator('[data-flex-custom] > summary').click();await page.locator('[data-flex-groups]').fill('2');await page.locator('[data-flex-per-group]').fill('2');
     await page.locator('[data-flex-run]').click();
     await page.locator('#genericBody .tournament-insight-grid strong').filter({hasText:/^0\/2$/}).waitFor({timeout:12000});
     assert.equal(f.db.prepare('SELECT count(*) n FROM matches WHERE division_id=?').get(did).n,2);note('draw-two-groups');

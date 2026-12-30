@@ -393,7 +393,31 @@ dialog.draw-setup-overlay:not([open]) { display:none; }
 :is([data-draw-group-courts],[data-flex-group-courts]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .draw-group-row select { flex:1; width:0; }
 .draw-manual-list select { min-width:100px; }
+.admin-sport .draw-setup-card:has([data-flex-choices]) { width:min(640px,100%); }
+.admin-sport .draw-setup-head span { font-size:11px; }
+.admin-sport .draw-setup-head p { font-size:14px; }
+.draw-question { margin:4px 0 10px; font-size:17px; font-weight:800; }
+.draw-choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); gap:8px; }
+.admin-sport .draw-choice { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:104px; padding:10px; border:2px solid var(--line); border-radius:var(--r-sm); background:var(--surface); color:var(--ink); font:inherit; cursor:pointer; }
+.draw-choice b { font-size:22px; }
+.draw-choice span { font-size:13px; }
+.draw-choice small { color:var(--ink-3); font-size:12px; }
+.draw-choice em { color:var(--green); font-size:11px; font-style:normal; font-weight:800; text-transform:uppercase; }
+.admin-sport .draw-choice[aria-pressed="true"] { border-color:var(--green); background:var(--bg); box-shadow:inset 0 0 0 1px var(--green); }
+.admin-sport .draw-setup-summary { font-size:14px; }
+.admin-sport .btn.draw-run { width:100%; min-height:56px; margin-top:12px; font-size:17px; }
+.draw-run-note { margin:8px 0 0; color:var(--ink-3); font-size:13px; text-align:center; }
+.draw-custom { margin-top:12px; border-top:1px solid var(--line); }
+.draw-custom summary { min-height:48px; padding:14px 0; color:var(--ink-3); font-size:14px; font-weight:700; cursor:pointer; }
 .draw-reset-entry { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.admin-sport [data-flex-choices] ~ .draw-reset-entry { margin-top:14px; padding:12px; border:1px solid var(--line); border-radius:var(--r-sm); font-size:13px; }
+[data-flex-choices] ~ .draw-reset-entry p { margin:4px 0 0; color:var(--ink-3); }
+/* draw-reveal.css tô trắng cố định; kéo về màu theo giao diện sáng/tối. */
+.admin-sport .draw-setup-overlay :is(.draw-court-chips span,.draw-manual-list label) { border-color:var(--line); background:var(--surface); color:var(--ink); font-size:13px; }
+.admin-sport .draw-setup-overlay .draw-court-chips input:checked + span { border-color:var(--green); color:var(--green); box-shadow:inset 0 0 0 1px var(--green); }
+.admin-sport .draw-setup-overlay :is(.draw-group-row,.draw-manual-list) select { min-height:44px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-size:14px; }
+.admin-sport .draw-setup-overlay .draw-setup-actions { background:var(--surface); }
+.admin-sport .draw-setup-overlay .draw-custom .draw-setup-actions { position:static; margin:12px 0 0; padding:0; }
 .admin-sport .draw-reset-entry .btn { text-transform:none; } /* nhãn dài cả câu */
 .draw-reset-dialog .draw-setup-card { width:min(680px,100%); }
 .draw-reset-dialog .field input { display:block; width:100%; }

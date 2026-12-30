@@ -5,6 +5,17 @@
     return Array.from({length:Math.max(1,Math.min(26,Number(count||1)))},(_,i)=>String.fromCharCode(65+i));
   }
 
+  // Vài cách chia để bấm chọn (mỗi bảng 3–8), luôn gồm cách đang được chọn sẵn.
+  function groupChoices(n,suggested){
+    const all=[];
+    for(let g=1;g<=Math.min(26,Math.floor(n/3));g++)if(Math.ceil(n/g)<=8)all.push(g);
+    if(!all.includes(suggested))all.push(suggested);
+    return all.sort((a,b)=>Math.abs(a-suggested)-Math.abs(b-suggested)||a-b).slice(0,4).sort((a,b)=>a-b);
+  }
+  function poolMatches(n,g){
+    return Array.from({length:g},(_,i)=>Math.floor(n/g)+(i<n%g?1:0)).reduce((sum,size)=>sum+size*(size-1)/2,0);
+  }
+
   // admin-app.js định nghĩa canSetup (chủ giải hoặc trọng tài chính). Nếu trang chưa có thì dùng quyền chủ giải.
   const maySetup=()=>typeof canSetup==="function"?canSetup():canManage();
 
@@ -99,7 +110,7 @@
     if(available.length===1)return openFlexibleDraw({dataset:{autoDraw:available[0].division.id}});
     const dialog=document.querySelector("#genericDialog");
     document.querySelector("#genericTitle").textContent="Chọn nội dung chia bảng";
-    document.querySelector("#genericBody").innerHTML=`<div class="form-grid"><label class="field full">Nội dung thi đấu<select id="drawDivisionChoice">${available.map(x=>`<option value="${esc(x.division.id)}">${esc(x.division.name)} • ${x.count} cặp/đội</option>`).join("")}</select></label><div class="field full"><button type="button" class="btn primary" id="openDivisionDraw">Thiết lập & bốc thăm</button></div></div>`;
+    document.querySelector("#genericBody").innerHTML=`<div class="form-grid"><label class="field full">Nội dung thi đấu<select id="drawDivisionChoice">${available.map(x=>`<option value="${esc(x.division.id)}">${esc(x.division.name)} • ${x.count} cặp/đội</option>`).join("")}</select></label><div class="field full"><button type="button" class="btn primary" id="openDivisionDraw">Tiếp tục</button></div></div>`;
     document.querySelector("#openDivisionDraw").onclick=()=>openFlexibleDraw({dataset:{autoDraw:document.querySelector("#drawDivisionChoice").value}});
     if(!dialog.open)dialog.showModal();
   }
@@ -125,17 +136,30 @@
 
     const saved=await API.drawConfig(divisionId).catch(()=>({}));
     const defaultPer=Math.max(2,Number(saved.teamsPerGroup||4));
-    const defaultGroups=Math.max(1,Math.min(26,Number(saved.groupCount||Math.ceil(n/defaultPer))));
+    const defaultGroups=Math.max(1,Math.min(26,Math.floor(n/2),Number(saved.groupCount||Math.ceil(n/defaultPer))));
+    const unit=division.eventType==="team"?"đội":division.eventType==="singles"?"người":"cặp";
+    const savedMode=["random","seeded","manual"].includes(saved.mode)?saved.mode:"random";
+    const choices=groupChoices(n,defaultGroups).map(g=>{
+      const low=Math.floor(n/g),high=Math.ceil(n/g);
+      return `<button type="button" class="draw-choice" data-flex-choice="${g}" aria-pressed="false"><b>${g} bảng</b><span>mỗi bảng ${low===high?low:`${low}–${high}`} ${unit}</span><small>${poolMatches(n,g)} trận</small>${g===defaultGroups?"<em>Nên chọn</em>":""}</button>`;
+    }).join("");
 
     const modal=document.createElement("dialog");
     modal.className="draw-setup-overlay";
     modal.setAttribute("aria-label",`Thiết lập chia bảng: ${division.name||"Nội dung thi đấu"}`);
     modal.innerHTML=`<div class="draw-setup-card">
       <div class="draw-setup-head">
-        <div><span>THIẾT LẬP CHIA BẢNG</span><h2>${esc(division.name||"Nội dung thi đấu")}</h2><p>${n} cặp/đội • thiết lập xong rồi mới quay • người xem thấy kết quả ngay</p></div>
+        <div><span>BỐC THĂM CHIA BẢNG</span><h2>${esc(division.name||"Nội dung thi đấu")}</h2><p>${n} ${unit} đã sẵn sàng</p></div>
         <button type="button" class="icon-btn" data-flex-close aria-label="Đóng">✕</button>
       </div>
+      <p class="draw-question" id="drawQuestion">Chia thành mấy bảng?</p>
+      <div class="draw-choices" role="group" aria-labelledby="drawQuestion" data-flex-choices>${choices}</div>
+      <p class="draw-setup-summary" data-flex-summary></p>
+      <button type="button" class="btn primary draw-run" data-flex-run></button>
+      <p class="draw-run-note" data-flex-note></p>
       ${maySetup()&&(state.matches.some(m=>m.divisionId===divisionId)||state.teams.some(t=>t.divisionId===divisionId&&t.group))?`<div class="draw-reset-entry"><div><b>Muốn chia bảng lại từ đầu?</b><p>Đặt lại lịch/kết quả của nội dung này, giữ đội và VĐV.</p></div><button type="button" class="btn danger" data-flex-reset>Đặt lại bảng & quay lại</button></div>`:""}
+      <details class="draw-custom" data-flex-custom ${savedMode==="random"?"":"open"}>
+      <summary>Tùy chỉnh thêm (không bắt buộc)</summary>
       <div class="draw-config-grid">
         <label class="field">Cách chia
           <select data-flex-mode>
@@ -145,7 +169,7 @@
           </select>
         </label>
         <label class="field">Số bảng<input type="number" min="1" max="26" value="${defaultGroups}" data-flex-groups></label>
-        <label class="field">Tối đa đội / bảng<input type="number" min="2" max="32" value="${defaultPer}" data-flex-per-group></label>
+        <label class="field">Tối đa đội / bảng<input type="number" min="2" max="32" value="${Math.max(2,Math.ceil(n/defaultGroups))}" data-flex-per-group></label>
         <label class="field">Serie A: lấy Top / bảng<input type="number" min="1" max="16" value="${Math.max(1,Number(saved.advanceCount||division.advanceCount||2))}" data-flex-advance></label>
         <label class="field"><span><input type="checkbox" data-flex-series-b ${(saved.seriesBEnabled??division.seriesBEnabled)?"checked":""}> Bật Serie B: hạng 3 mỗi bảng</span></label>
         <label class="field"><span><input type="checkbox" data-flex-series-b-third ${(saved.seriesBThirdPlaceMatch??division.seriesBThirdPlaceMatch)?"checked":""}> Tranh hạng ba Serie B</span><small class="field-hint">4 bảng → 2 bán kết, chung kết và tranh hạng ba nếu bật.</small></label>
@@ -162,11 +186,10 @@
         <div class="draw-section-title"><b>✍️ Xếp đội thủ công</b><small>Chọn bảng cho từng cặp/đội</small></div>
         <div class="draw-manual-list" data-flex-manual></div>
       </div>
-      <div class="draw-setup-summary" data-flex-summary></div>
       <div class="draw-setup-actions">
         <button type="button" class="btn secondary" data-flex-save>💾 Lưu thiết lập</button>
-        <button type="button" class="btn primary" data-flex-run>🎡 QUAY CHIA BẢNG</button>
       </div>
+      </details>
     </div>`;
     document.body.appendChild(modal);
 
@@ -175,7 +198,7 @@
     const perEl=modal.querySelector("[data-flex-per-group]");
     const advanceEl=modal.querySelector("[data-flex-advance]");
     const courtsHost=modal.querySelector("[data-flex-courts]");
-    modeEl.value=["random","seeded","manual"].includes(saved.mode)?saved.mode:"random";
+    modeEl.value=savedMode;
 
     courtsHost.innerHTML=courts.map(court=>{
       const checked=!saved.courtIds?.length||saved.courtIds.includes(court.id);
@@ -203,12 +226,17 @@
       }).join("");
 
       modal.querySelector("[data-flex-manual-section]").hidden=modeEl.value!=="manual";
-      const maxGroupSize=Math.ceil(n/gs.length);
-      advanceEl.max=Math.max(1,maxGroupSize);
-      if(Number(advanceEl.value)>maxGroupSize)advanceEl.value=Math.max(1,Math.min(2,maxGroupSize));
-      const modeName=modeEl.options[modeEl.selectedIndex]?.text||"";
-      modal.querySelector("[data-flex-summary]").innerHTML=
-        `<b>Dự kiến:</b> ${gs.length} bảng • khoảng ${Math.floor(n/gs.length)}–${Math.ceil(n/gs.length)} đội/bảng • Serie A: Top ${advanceEl.value}${modal.querySelector("[data-flex-series-b]")?.checked?" • Serie B: hạng 3 mỗi bảng":""} • ${chosen.length} sân • ${esc(modeName)}`;
+      // Số đội vào vòng trong không được lớn hơn bảng ít đội nhất.
+      const smallest=Math.max(1,Math.floor(n/gs.length));
+      advanceEl.max=smallest;
+      if(Number(advanceEl.value)>smallest)advanceEl.value=Math.min(2,smallest);
+      modal.querySelectorAll("[data-flex-choice]").forEach(x=>x.setAttribute("aria-pressed",String(Number(x.dataset.flexChoice)===gs.length)));
+      const lead={random:"",seeded:"Chia đều theo hạt giống. ",manual:"Xếp theo bảng bạn chọn trong Tùy chỉnh. "}[modeEl.value];
+      const next=division.format==="round_robin"?"":`, ${advanceEl.value} ${unit} đứng đầu${gs.length>1?" mỗi bảng":""} vào vòng trong`;
+      const seriesB=modal.querySelector("[data-flex-series-b]")?.checked?" Hạng 3 mỗi bảng đá Serie B.":"";
+      modal.querySelector("[data-flex-summary]").textContent=`${lead}${gs.length>1?"Mỗi bảng":"Tất cả"} đá vòng tròn${next}.${seriesB}`;
+      modal.querySelector("[data-flex-run]").textContent={random:"🎡 Quay chia bảng",seeded:"⚖️ Chia bảng theo hạt giống",manual:"✍️ Chia bảng như đã xếp"}[modeEl.value];
+      modal.querySelector("[data-flex-note]").textContent=chosen.length?`Dùng ${chosen.length} sân. Bấm là người đang xem thấy kết quả ngay.`:"Chưa chọn sân nào — mở Tùy chỉnh để chọn sân.";
     }
 
     function makePayload(){
@@ -235,6 +263,12 @@
     }
 
     modeEl.onchange=rebuild;
+    modal.querySelector("[data-flex-series-b]").onchange=rebuild;
+    modal.querySelectorAll("[data-flex-choice]").forEach(x=>x.onclick=()=>{
+      groupsEl.value=x.dataset.flexChoice;
+      perEl.value=Math.max(2,Math.ceil(n/Number(groupsEl.value)));
+      rebuild();
+    });
     groupsEl.oninput=()=>{
       groupsEl.value=Math.max(1,Math.min(26,Number(groupsEl.value||1)));
       perEl.value=Math.max(2,Math.ceil(n/Number(groupsEl.value)));
@@ -276,7 +310,8 @@
       if(oldMatches.some(m=>m.status==="live"||m.status==="done"||m.status==="completed"||m.status==="walkover"||(m.sets||[]).length)){
         return toast("Vòng bảng đã bắt đầu. Dùng ‘Đặt lại bảng & quay lại’ nếu muốn bốc thăm lại từ đầu.");
       }
-      if(!confirm(`Bắt đầu quay ${n} cặp/đội thành ${payload.groupCount} bảng và hiện ngay cho người đang xem?`))return;
+      // Chia lần đầu: bấm là chạy. Chỉ hỏi lại khi sắp thay lịch đã có.
+      if(oldMatches.length&&!confirm(`Bảng đã chia rồi. Quay lại ${n} ${unit} thành ${payload.groupCount} bảng sẽ thay lịch vòng bảng cũ. Tiếp tục?`))return;
 
       const card=modal.querySelector(".draw-setup-card");
       card.innerHTML=`<div class="draw-live-stage"><div class="draw-wheel"><div class="draw-wheel-ring"></div><strong>🎡</strong></div><h2>Đang quay bốc thăm...</h2><p>Mọi người đang online cũng đang thấy phiên quay này.</p></div>`;
@@ -308,6 +343,8 @@
           GROUP_TOO_SMALL:"Mỗi bảng phải có ít nhất 2 đội.",
           GROUP_CAPACITY_EXCEEDED:"Số đội/bảng vượt cấu hình.",
           ADVANCE_COUNT_TOO_HIGH:"Số đội lấy vào vòng trong lớn hơn số đội của bảng.",
+          NOT_ENOUGH_SERIES_B_QUALIFIERS:"Serie B cần ít nhất 2 bảng, mỗi bảng ít nhất 3 đội. Chọn lại số bảng hoặc tắt Serie B trong Tùy chỉnh.",
+          SERIES_B_ADVANCE_COUNT_OVERLAP:"Serie A chỉ lấy Top 1 hoặc Top 2 khi bật Serie B.",
           MANUAL_GROUP_ASSIGNMENT_REQUIRED:"Chưa xếp đủ đội vào bảng.",
           NO_COURTS:"Chưa có sân hoạt động."
         }[e.message]||e.message;
@@ -352,8 +389,8 @@
 
   function polishButtons(){
     document.querySelectorAll("[data-auto-draw]").forEach(btn=>{
-      const label="🎛 Thiết lập & bốc thăm";
-      const title="Chọn số bảng, đội/bảng, sân, số đội đi tiếp hoặc xếp thủ công";
+      const label="🎡 Bốc thăm chia bảng";
+      const title="Chọn số bảng rồi bấm quay";
       if(btn.textContent!==label)btn.textContent=label;
       if(btn.title!==title)btn.title=title;
     });
@@ -364,7 +401,7 @@
       if(btn.textContent!==label)btn.textContent=label;
     });
     document.querySelectorAll("[data-center-draw]").forEach(btn=>{
-      const label="🎡 Thiết lập / quay chia bảng";
+      const label="🎡 Bốc thăm chia bảng";
       if(btn.textContent!==label)btn.textContent=label;
     });
   }
