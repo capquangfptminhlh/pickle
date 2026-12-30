@@ -4,9 +4,33 @@
   const apiUrl=url=>/^https?:\/\//i.test(url)?url:(API_BASE?API_BASE+url:url);
   const token=()=>localStorage.getItem(TOKEN_KEY)||"";
   const authHeaders=extra=>{const t=token();return {...(t?{Authorization:"Bearer "+t}:{}),...(extra||{})}};
+  // Trạng thái lưu trong giải chỉ đổi khi BTC tự bấm, nên khách xem vẫn thấy "Sắp diễn ra"
+  // dù đã có nhà vô địch. Suy ra từ chính các trận đã đấu.
+  function playProgress(state,tournamentId){
+    const played=m=>["done","completed","walkover"].includes(m.status);
+    const known=id=>Boolean(id)&&id!=="TBD";
+    const isB=m=>m.bracketSeries==="B"||String(m.bracketSlot).startsWith("B-");
+    const matchesOf=d=>(state.matches||[]).filter(m=>m.divisionId===d.id&&m.status!=="cancelled");
+    const divisions=(state.divisions||[]).filter(d=>d.tournamentId===tournamentId&&d.active!==false&&
+      (state.teams||[]).some(x=>x.divisionId===d.id&&x.status!=="withdrawn"));
+    const over=divisions.length>0&&divisions.every(d=>{
+      const own=matchesOf(d);
+      if(!own.length||!own.every(played))return false;
+      if(d.format==="round_robin")return true;
+      const finals=own.filter(m=>m.bracketSlot&&/^Chung kết( tổng)?$/i.test(m.stage||"")&&m.winner);
+      return finals.some(m=>!isB(m))&&(!d.seriesBEnabled||finals.some(isB));
+    });
+    if(over)return "over";
+    return divisions.some(d=>matchesOf(d).some(m=>m.status==="live"||(played(m)&&known(m.a)&&known(m.b))))?"started":"";
+  }
   function spectatorView(state){
     for(const m of state?.matches||[])if(m&&m.stale&&m.status==="live"){m.status="paused";m.courtState="paused"}
-    for(const t of state?.tournaments||[])if(t&&t.pastEvent&&!["completed","cancelled"].includes(t.status))t.status="past";
+    for(const t of state?.tournaments||[])if(t&&!["completed","cancelled"].includes(t.status)){
+      const progress=playProgress(state,t.id);
+      if(progress==="over")t.status="completed";
+      else if(t.pastEvent)t.status="past";
+      else if(progress==="started")t.status="live";
+    }
     return state;
   }
   async function request(url, options={}){

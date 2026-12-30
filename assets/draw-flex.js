@@ -363,9 +363,11 @@
     if(!confirm(`Tạo Serie A từ Top ${advance} mỗi bảng${division?.seriesBEnabled?" và Serie B từ hạng 3 mỗi bảng":""}?`))return;
     try{
       const result=await API.generateBracket(divisionId);
+      // Xếp sân luôn cho các trận vừa tạo; không xếp được thì BTC vẫn xếp tay sau.
+      try{await API.autoScheduleCourts(divisionId)}catch{}
       await refresh();
       const tournamentId=division?.tournamentId;
-      if(tournamentId){
+      if(tournamentId&&btn.closest("#genericDialog")){
         document.querySelector("#genericDialog")?.close();
         await openTournamentDetail(tournamentId);
       }
@@ -397,6 +399,7 @@
     document.querySelectorAll("[data-top2-bracket]").forEach(btn=>{
       const d=state.divisions.find(x=>x.id===btn.dataset.top2Bracket);
       const advance=Math.max(1,Number(d?.advanceCount||2));
+      if(btn.hasAttribute?.("data-keep-label"))return;
       const label=d?.seriesBEnabled?"🏆 Tạo Serie A + B":`🏆 Tạo nhánh Top ${advance}`;
       if(btn.textContent!==label)btn.textContent=label;
     });

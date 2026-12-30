@@ -46,7 +46,7 @@ try{
       assert.equal(f.db.prepare("SELECT series_b_enabled FROM divisions WHERE id='division'").get().series_b_enabled,1);
       assert.equal(f.db.prepare("SELECT series_b_third_place_match FROM divisions WHERE id='division'").get().series_b_third_place_match,1);
       await page.locator('[data-flex-close]').click();
-      const generation=page.waitForResponse(r=>r.url().endsWith('/generate-bracket'));await page.locator('[data-top2-bracket="division"]').click();assert.equal((await generation).status(),200);
+      const generation=page.waitForResponse(r=>r.url().endsWith('/generate-bracket'));await page.locator('#genericBody [data-top2-bracket="division"]').click();assert.equal((await generation).status(),200);
       const a=page.locator('#genericBody [data-bracket-series="A"]'),b=page.locator('#genericBody [data-bracket-series="B"]');
       await b.waitFor();assert.equal(await a.locator('[data-bracket-match]').count(),advance===2?8:4);assert.equal(await b.locator('[data-bracket-match]').count(),4);
       assert.match(await b.locator('.bracket-round-pro h3').first().innerText(),/bán kết/i);assert.match(await b.innerText(),/A đội 3/i);
