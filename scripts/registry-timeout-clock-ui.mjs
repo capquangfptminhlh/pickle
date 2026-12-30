@@ -85,7 +85,7 @@ async function scoringSurface(kind,width){
   try{
     f.db.exec("UPDATE divisions SET scoring_mode='rally',event_type='team' WHERE id='division'; INSERT INTO players(id,full_name) VALUES ('a1','Nguyễn Minh'),('a2','Trần Thuỳ Anh'),('a3','Vũ An'),('b1','Hoàng Nam'),('b2','Lê Thanh Hà'),('b3','Đặng Mai'); INSERT INTO team_players(team_id,player_id,slot_no) VALUES ('a','a1',1),('a','a2',2),('a','a3',3),('b','b1',1),('b','b2',2),('b','b3',3)");
     await page.goto(base+(admin?'/admin.html':'/referee.html?match=match'));
-    const openAdmin=async()=>{await page.evaluate(()=>{page='scores';return refresh()});await page.locator('[data-score-match="match"]').click();await page.locator('#scoreDialog').waitFor()};
+    const openAdmin=async()=>{await page.evaluate(()=>{page='scores';return refresh()});await page.locator('[data-score-match="match"]').click();await page.locator('#scoreDialog').waitFor();await page.locator('[data-score-tab="live"]').click();await page.locator('#scoreMore').evaluate(el=>{el.open=true})};
     if(admin){await page.locator('#userName').filter({hasText:'Admin'}).waitFor({state:'attached'});await openAdmin()}else await page.locator('#scoreSurface').waitFor();
     for(const eventType of ['doubles','mixed_doubles','team']){
       f.db.prepare("UPDATE divisions SET event_type=? WHERE id='division'").run(eventType);await refresh();
