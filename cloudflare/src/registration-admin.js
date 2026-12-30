@@ -28,11 +28,11 @@ function parseDeadline(value){
 }
 
 async function settings(env,tournamentId){
-  const t=await one(env,"SELECT id,name,public_visible,status,registration_note FROM tournaments WHERE id=?",tournamentId);
+  const t=await one(env,"SELECT id,name,public_visible,status,registration_note,entry_fee FROM tournaments WHERE id=?",tournamentId);
   if(!t)throw httpError("NOT_FOUND",404);
   const divisions=await rows(env,"SELECT id,name,event_type,active,registration_open,registration_deadline,registration_max_teams,(SELECT COUNT(*) FROM registrations r WHERE r.division_id=divisions.id AND r.status='approved') AS approved FROM divisions WHERE tournament_id=? ORDER BY rowid",t.id);
   return {
-    tournamentId:t.id,name:t.name,publicVisible:Boolean(t.public_visible),status:t.status,registrationNote:t.registration_note||"",
+    tournamentId:t.id,name:t.name,publicVisible:Boolean(t.public_visible),status:t.status,registrationNote:t.registration_note||"",entryFee:t.entry_fee||"",
     divisions:divisions.map(d=>({id:d.id,name:d.name,eventType:d.event_type,active:Boolean(d.active),open:Boolean(d.registration_open),
       deadline:d.registration_deadline||null,maxTeams:d.registration_max_teams??null,approved:Number(d.approved)}))
   };
@@ -149,10 +149,14 @@ export async function handleRegistrationAdmin(request,env,deps){
     if(method==="GET")return ok(await settings(env,id),request,env);
     if(method!=="PATCH")return null;
     const body=await bodyJson(request),note=String(body.registrationNote??"").normalize("NFC").replace(/\r\n?/g,"\n").trim();
-    if([...note].length>1000)throw httpError("TEXT_TOO_LONG");
-    const saved=await env.DB.prepare("UPDATE tournaments SET registration_note=?,updated_at=? WHERE id=?").bind(note||null,nowIso(),id).run();
+    const fee=body.entryFee===undefined?undefined:String(body.entryFee??"").normalize("NFC").replace(/\s+/g," ").trim();
+    if([...note].length>1000||[...(fee||"")].length>120)throw httpError("TEXT_TOO_LONG");
+    // A caller that sends only one of the two leaves the other as it is.
+    const changed={...(body.registrationNote!==undefined||fee===undefined?{registrationNote:note}:{}),...(fee===undefined?{}:{entryFee:fee})};
+    const columns={registrationNote:"registration_note",entryFee:"entry_fee"},keys=Object.keys(changed);
+    const saved=await env.DB.prepare("UPDATE tournaments SET "+keys.map(k=>columns[k]+"=?").join(",")+",updated_at=? WHERE id=?").bind(...keys.map(k=>changed[k]||null),nowIso(),id).run();
     if(!changes(saved))throw httpError("NOT_FOUND",404);
-    await auditStatement(env,user,"tournament",id,"UPDATE_REGISTRATION_NOTE",{registrationNote:note}).run();
+    await auditStatement(env,user,"tournament",id,"UPDATE_REGISTRATION_NOTE",changed).run();
     return ok(await settings(env,id),request,env);
   }
 

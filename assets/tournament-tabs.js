@@ -21,6 +21,8 @@ function paint(){
     if(on)tab.removeAttribute("tabindex");else tab.tabIndex=-1;
     document.getElementById(key).hidden=!on;
   }
+  // Chỉ có một mục thì thanh tab là thừa.
+  nav.hidden=tabs.filter(t=>!t.hidden).length<2;
 }
 // Cuộn ngang thanh tab (không đụng cuộn dọc của trang).
 function reveal(){

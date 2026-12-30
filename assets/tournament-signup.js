@@ -23,11 +23,13 @@
 
   const openDivisions=()=>(info?.divisions||[]).filter(d=>d.open);
 
+  const signupUrl=d=>"register.html?tournament="+encodeURIComponent(currentId)+"&division="+encodeURIComponent(d.id);
+
   function divisionHtml(d){
     const facts=[C.EVENT[d.eventType]||"",info.tournament.entryFee?"Lệ phí: "+info.tournament.entryFee:"",d.deadline?"Hạn: "+C.vnTime(d.deadline):"",
       d.open&&d.remaining>0?"Còn "+d.remaining+" chỗ":""].filter(Boolean);
     const full=d.open&&d.remaining===0;
-    const url="register.html?tournament="+encodeURIComponent(currentId)+"&division="+encodeURIComponent(d.id);
+    const url=signupUrl(d);
     return '<li class="signup-division"><div><b>'+C.esc(d.name)+"</b><small>"+C.esc(facts.join(" · "))+"</small>"+
       (full?'<small class="signup-full">Đã đủ đội — vẫn nhận danh sách chờ</small>':"")+
       (d.open?"":"<small>"+C.esc(CLOSED[d.closedReason]||"Đang đóng")+"</small>")+"</div>"+
@@ -38,7 +40,9 @@
     const link=document.querySelector("#tourRegisterLink");
     if(!link||!openDivisions().length)return;
     link.hidden=false;link.style.removeProperty("display");
-    link.setAttribute("href","#dang-ky");link.removeAttribute("target");link.removeAttribute("rel");
+    // Chỉ một nội dung đang mở và chưa có đơn: vào thẳng tờ đăng ký, khỏi bấm lần nữa.
+    const open=openDivisions();
+    link.setAttribute("href",open.length===1&&!mine.length?signupUrl(open[0]):"#dang-ky");link.removeAttribute("target");link.removeAttribute("rel");
     link.textContent="Đăng ký";
     const other=document.querySelector("#tourMainLink");if(other)other.hidden=true;
   }

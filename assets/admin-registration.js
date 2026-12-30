@@ -112,6 +112,7 @@
       box.querySelector("small").textContent="Đã duyệt: "+d.approved;
     }
     set(body.querySelector("#regNote"),String(data.registrationNote??""));
+    set(body.querySelector("#regFee"),String(data.entryFee??""));
   }
 
   function settingsHtml(data){
@@ -123,8 +124,9 @@
         '<label class="field">Hạn đăng ký (giờ Việt Nam)<input type="datetime-local" data-field="deadline" value="'+esc(vnInput(d.deadline))+'"></label>'+
         '<label class="field">Số đội tối đa<input type="number" min="1" max="1024" inputmode="numeric" data-field="maxTeams" placeholder="Không giới hạn" value="'+esc(d.maxTeams??"")+'"></label>'+
         "<small>Đã duyệt: "+esc(d.approved)+'</small><button type="button" class="btn primary" data-reg-save>Lưu nội dung</button></fieldset>').join("")+
+      '<label class="field full">Lệ phí (người chơi nhìn thấy)<input id="regFee" maxlength="120" placeholder="Ví dụ: 200.000đ / đội" value="'+esc(data.entryFee??"")+'"></label>'+
       '<label class="field full">Ghi chú đăng ký (cách nộp lệ phí, người nhận, nội dung chuyển khoản)<textarea id="regNote" rows="4" maxlength="1000">'+esc(data.registrationNote)+"</textarea></label>"+
-      '<button type="button" class="btn secondary" data-reg-note>Lưu ghi chú</button>';
+      '<button type="button" class="btn secondary" data-reg-note>Lưu lệ phí & ghi chú</button>';
   }
 
   async function section(ctx){
@@ -199,7 +201,7 @@
       }
     };
     select.onchange=load;
-    const dirty=event=>{if(event.target.matches("[data-field],#regNote"))event.target.dataset.dirty="1"};
+    const dirty=event=>{if(event.target.matches("[data-field],#regNote,#regFee"))event.target.dataset.dirty="1"};
     body.oninput=dirty;body.onchange=dirty;
     const read=el=>el.type==="checkbox"?el.checked:el.value;
     // Saved fields follow the server again, unless they were edited while saving.
@@ -218,10 +220,10 @@
       try{
         let saved;
         if(button.hasAttribute("data-reg-note")){
-          const note=body.querySelector("#regNote"),sent=[[note,note.value]];
-          saved=await API.saveRegistrationNote(id,note.value);
+          const note=body.querySelector("#regNote"),fee=body.querySelector("#regFee"),sent=[[note,note.value],[fee,fee.value]];
+          saved=await API.saveRegistrationNote(id,note.value,fee.value);
           settle(sent);
-          ctx.toast("Đã lưu ghi chú đăng ký.");
+          ctx.toast("Đã lưu ghi chú đăng ký và lệ phí.");
         }else{
           const box=button.closest("[data-reg-division]"),field=name=>box.querySelector('[data-field="'+name+'"]');
           const sent=[...box.querySelectorAll("[data-field]")].map(el=>[el,read(el)]);
