@@ -376,11 +376,18 @@ body.admin-sport { margin:0; min-height:100vh; background:var(--bg); color:var(-
 .score-lead-tip { display:flex; align-items:center; gap:6px; margin:8px 0; padding:8px 12px; border:1px solid var(--green); border-radius:var(--r-sm); background:var(--surface-2); font-size:13px; font-weight:700; }
 .score-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
 .quick-score-card { margin-top:14px; padding:12px; border:1px solid var(--line); border-radius:var(--r); }
-.quick-score-card h3 { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:10px; }
-.quick-score-card h3 small { color:var(--green) !important; /* thắng style nội tuyến */ font-size:13px !important; }
-.quick-set-row { display:grid; grid-template-columns:minmax(70px,1fr) 64px 16px 64px; align-items:center; gap:6px; margin-bottom:8px; }
+.quick-set-row,.quick-set-head { display:grid; grid-template-columns:minmax(64px,.8fr) minmax(64px,1fr) 12px minmax(64px,1fr); align-items:center; gap:6px; margin-bottom:8px; }
+.quick-set-head b { font-size:13px; line-height:1.25; text-align:center; overflow-wrap:anywhere; }
+.admin-sport .quick-set-row input { min-height:52px; font-size:24px; }
+.admin-sport .quick-score-card .btn { width:100%; min-height:52px; margin-top:8px; font-size:17px; }
+.quick-hint { margin:8px 0 0; color:var(--ink-3); font-size:13px; text-align:center; }
+.score-tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin:12px 0; padding:4px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--bg); }
+.admin-sport .score-tab { min-height:48px; border:0; border-radius:var(--r-sm); background:transparent; color:var(--ink-3); font:inherit; font-size:15px; font-weight:800; cursor:pointer; }
+.admin-sport .score-tab[aria-pressed="true"] { background:var(--green); color:var(--surface); }
+.score-more summary { min-height:44px; padding:12px 0; color:var(--ink-3); font-size:14px; font-weight:700; cursor:pointer; }
+.score-more > div { margin-top:8px; }
+.set-history:empty { display:none; }
 .admin-sport .quick-set-row input { width:100%; padding:6px; text-align:center; font-weight:800; }
-.score-note { color:var(--ink-3); font-size:12px; }
 
 /* ---------- Bốc thăm ---------- */
 .admin-sport .draw-setup-overlay:not(.realtime-draw-overlay) { z-index:150; }
@@ -523,7 +530,6 @@ dialog.draw-setup-overlay:not([open]) { display:none; }
   .admin-sport .score-dialog .score-control button { width:100%; }
   .score-dialog .score-actions { position:sticky; bottom:0; display:grid; grid-template-columns:1fr 1fr; padding:8px 0; background:var(--surface); }
   .score-dialog #finishMatch { grid-column:1/-1; }
-  .score-dialog .score-note { display:none; }
   .service-controls,.timeout-controls { display:grid; grid-template-columns:1fr 1fr; }
   .service-controls > span { grid-column:1/-1; }
   :is(.generic-dialog[open]) { inset:auto 0 0; align-items:flex-end; padding-top:env(safe-area-inset-top,0px); }

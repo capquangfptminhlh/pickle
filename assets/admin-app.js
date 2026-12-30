@@ -1106,22 +1106,34 @@ function openScore(id){
   $("#targetScore").value=String(matchRule.pointsToWin||11);$("#targetScore").disabled=true;
   $("#winByTwo").checked=matchRule.winByTwo!==false;$("#winByTwo").disabled=true;
 
-  const maxSets=Number(matchRule.bestOf||1);
-  const roster=(state.teamPlayers?.[activeMatch.a]||[]).length||(state.teamPlayers?.[activeMatch.b]||[]).length;
-  const relay=Number(d?.relaySegmentPoints||0)>0;
-  const mlpLabels=relay?[`Chạy điểm đến ${d.pointsToWin}`]:window.PickleMatchFormat.teamGameLabels(roster);
-  const existingSets=activeMatch.sets||[];
-  let setsHtml="";
-  for(let i=0;i<maxSets;i++){
-    const label=isMlp?(mlpLabels[i]||`Trận ${i+1}`):`Set ${i+1}`;
-    const curA=existingSets[i]?.[0]??(i===existingSets.length?activeMatch.current?.[0]||"":"");
-    const curB=existingSets[i]?.[1]??(i===existingSets.length?activeMatch.current?.[1]||"":"");
-    setsHtml+=`<div class="quick-set-row"><span>${label}</span><input type="number" min="0" max="99" class="quick-score-a" value="${curA}" placeholder="0"><span>:</span><input type="number" min="0" max="99" class="quick-score-b" value="${curB}" placeholder="0"></div>`;
-  }
-  const qList=$("#quickSetsList");
-  if(qList)qList.innerHTML=setsHtml;
-
+  $("#quickSetsList").dataset.key="";
+  renderQuickRows();
+  $("#scoreMore").open=false;
+  // Trận đang đấu hoặc đã xong mở thẳng bảng điểm; trận chưa đấu mở ô nhập kết quả.
+  const started=activeMatch.status==="live"||["done","completed","walkover","cancelled"].includes(activeMatch.status)||Boolean(activeMatch.winner)||Boolean(activeMatch.sets?.length)||(activeMatch.current||[]).some(n=>Number(n)>0);
+  setScoreTab(started?"live":"result");
   syncScoreDialog();$("#scoreDialog").showModal();
+}
+function setScoreTab(name){
+  document.querySelectorAll("#scoreDialog [data-score-panel]").forEach(p=>p.hidden=p.dataset.scorePanel!==name);
+  document.querySelectorAll("#scoreDialog [data-score-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.scoreTab===name)));
+}
+// Ô nhập tỉ số chỉ dựng lại khi điểm trên máy chủ đã đổi, để không xoá số đang gõ dở.
+function renderQuickRows(){
+  const list=$("#quickSetsList"),key=activeMatch.id+":"+activeMatch.version;
+  if(list.dataset.key===key)return;
+  const d=divisionForMatch(activeMatch),rule={...d,...activeMatch.matchRules},maxSets=Number(rule.bestOf||1);
+  const roster=(state.teamPlayers?.[activeMatch.a]||[]).length||(state.teamPlayers?.[activeMatch.b]||[]).length;
+  const mlpLabels=Number(d?.relaySegmentPoints||0)>0?[`Chạy điểm đến ${d.pointsToWin}`]:window.PickleMatchFormat.teamGameLabels(roster);
+  const nameA=teamName(activeMatch.a),nameB=teamName(activeMatch.b),sets=activeMatch.sets||[];
+  $("#quickTeamA").textContent=nameA;$("#quickTeamB").textContent=nameB;
+  list.innerHTML=Array.from({length:maxSets},(_,i)=>{
+    const label=d?.eventType==="team"?(mlpLabels[i]||`Trận ${i+1}`):maxSets===1?"Tỉ số":`Set ${i+1}${i>=Math.ceil(maxSets/2)?" (nếu có)":""}`;
+    const value=side=>sets[i]?.[side]??(i===sets.length?activeMatch.current?.[side]||"":"");
+    const input=(side,name)=>`<input type="number" inputmode="numeric" min="0" max="99" class="quick-score-${side?"b":"a"}" value="${value(side)}" aria-label="${escHtml(label+" – "+name)}">`;
+    return `<div class="quick-set-row"><span>${escHtml(label)}</span>${input(0,nameA)}<span>:</span>${input(1,nameB)}</div>`;
+  }).join("");
+  list.dataset.key=key;
 }
 function syncScoreDialog(){
   if(!activeMatch)return;
@@ -1134,7 +1146,7 @@ function syncScoreDialog(){
   $("#scoreA").textContent=specialResult?"—":finalScore?finalScore[0]:a;$("#scoreB").textContent=specialResult?"—":finalScore?finalScore[1]:b;
   const lineupA=window.PickleTeamLineup?.match(activeMatch.a,d,a,b,state,activeMatch),lineupB=window.PickleTeamLineup?.match(activeMatch.b,d,a,b,state,activeMatch);
   $("#teamAName").textContent=locked?teamName(activeMatch.a):(lineupA?.label||teamName(activeMatch.a));$("#teamBName").textContent=locked?teamName(activeMatch.b):(lineupB?.label||teamName(activeMatch.b));
-  $("#scoreSets").innerHTML=activeMatch.sets?.length?activeMatch.sets.map((s,i)=>`<span class="set-chip">Set ${i+1}: ${s[0]}–${s[1]}</span>`).join(""):'<span style="font-size:12px;color:var(--ink-3)">Chưa có set hoàn tất</span>';
+  $("#scoreSets").innerHTML=(activeMatch.sets||[]).map((s,i)=>`<span class="set-chip">Set ${i+1}: ${s[0]}–${s[1]}</span>`).join("");
   const isDoubles=["doubles","mixed_doubles","team"].includes(d?.eventType),mode=d?.scoringMode||"side_out";
   const serveSide=activeMatch.servingSide||"A",serverNo=Number(activeMatch.serverNumber||(isDoubles?2:1));
   window.PickleTeamLineup?.renderRoster($("#teamARoster"),lineupA,!locked&&serveSide==="A"?serverNo:0,locked);
@@ -1168,6 +1180,7 @@ function syncScoreDialog(){
   const setWon=window.PickleMatchFormat?window.PickleMatchFormat.gameWon(a,b,target,winByTwo):(a!==b&&hi>=target&&(!winByTwo||hi-lo>=2));
   $("#finishSet").disabled=locked||!setWon;
   const need=Math.ceil(Number(rule.bestOf||1)/2);
+  $("#finishSet").hidden=need===1; // một set thì chỉ cần "Kết thúc trận"
   const winsA=(activeMatch.sets||[]).filter(s=>Number(s[0])>Number(s[1])).length;
   const winsB=(activeMatch.sets||[]).filter(s=>Number(s[1])>Number(s[0])).length;
   const decider=setWon&&(a>b?winsA+1:winsB+1)>=need;
@@ -1180,12 +1193,12 @@ function syncScoreDialog(){
   });
   const tip=$("#scoreStatusTip");
   if(tip){
-    if(locked){tip.hidden=false;tip.textContent=activeMatch.status==="cancelled"?"Trận đã hủy, không thể nhập điểm.":"Trận đã kết thúc. Dùng Undo để sửa kết quả nếu nhánh sau chưa bắt đầu."}
+    if(locked){tip.hidden=false;tip.textContent=activeMatch.status==="cancelled"?"Trận đã hủy, không thể nhập điểm.":"Trận đã kết thúc. Bấm Hoàn tác để sửa kết quả, nếu trận vòng sau chưa đánh."}
     else if(setWon){
       const winName=hi===a?teamName(activeMatch.a):teamName(activeMatch.b);
       const isMatchDecider=(hi===a?winsA+1:winsB+1)>=need;
       tip.hidden=false;
-      tip.innerHTML=`✅ <b>${escHtml(winName)}</b> đã đủ điều kiện thắng ${isMatchDecider?'trận':'set'} (${hi}–${lo})! Bấm <b>${isMatchDecider?'Kết thúc trận':'Hoàn tất set'}</b> để lưu.`;
+      tip.innerHTML=`✅ <b>${escHtml(winName)}</b> đã đủ điều kiện thắng ${isMatchDecider?'trận':'set'} (${hi}–${lo})! Bấm <b>${isMatchDecider?'Kết thúc trận':'Xong set'}</b> để lưu.`;
     }else{
       tip.hidden=true;
       tip.innerHTML="";
@@ -2000,6 +2013,9 @@ document.addEventListener("click",e=>{
   const service=e.target.closest("[data-service-side]");if(service&&activeMatch)return setService(service.dataset.serviceSide,service.dataset.serverNumber);
   const timeout=e.target.closest("[data-timeout-side]");if(timeout&&activeMatch)return useTimeout(timeout.dataset.timeoutSide,timeout.dataset.timeoutKind);
 });
+document.querySelectorAll("[data-score-tab]").forEach(b=>b.onclick=()=>{if(activeMatch&&b.dataset.scoreTab==="result")renderQuickRows();setScoreTab(b.dataset.scoreTab)});
+// Phím Enter trên bàn phím điện thoại lưu kết quả, không đóng hộp thoại làm mất số đã gõ.
+$("#quickSetsList").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();saveQuickScore()}});
 $("#finishSet").onclick=finishSet;$("#finishMatch").onclick=finishMatch;$("#undoScore").onclick=undoScore;
 $("#saveQuickScore")?.addEventListener("click",saveQuickScore);
 $("#mobileMenu").onclick=()=>$("#sidebar").classList.toggle("open");

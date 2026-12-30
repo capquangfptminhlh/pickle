@@ -132,7 +132,9 @@ try{
         await page.locator('[data-flex-save]').click();await page.locator('.toast').filter({hasText:"Đã lưu thiết lập chia bảng."}).waitFor();
         await noOverflow();await capture("draw");await page.locator('[data-flex-close]').click();await page.locator('#genericDialog .score-head button').click();
         await navigate("scores");await page.locator('[data-score-match="match"]').click();
-        await page.locator("#scoreDialog").waitFor();await page.locator("#saveQuickScore").scrollIntoViewIfNeeded();await noOverflow();await inViewport("#saveQuickScore");
+        await page.locator("#scoreDialog").waitFor();await page.locator('[data-score-tab="result"]').click();
+        await page.locator("#saveQuickScore").scrollIntoViewIfNeeded();await noOverflow();await inViewport("#saveQuickScore");await capture("scoring-result");
+        await page.locator('[data-score-tab="live"]').click();await noOverflow();
         const control=await page.locator('[data-score="a"][data-delta="1"]').boundingBox();assert.ok(control.height>=44);
         await capture("scoring");await page.locator("#scoreDialog .score-head button").click();
         assert.deepEqual(errors,[]);console.log("PASS sport UI real Worker",label);

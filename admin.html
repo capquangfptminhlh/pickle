@@ -26,7 +26,7 @@
   <script src="assets/motion-system.js?v=2"></script>
   <script src="assets/bracket-motion.js?v=4"></script>
 <link rel="stylesheet" href="assets/court-camera.css?v=6">
-<link rel="stylesheet" href="assets/admin.css?v=11">
+<link rel="stylesheet" href="assets/admin.css?v=12">
 </head>
 <body class="admin-sport site-sport arena-360 arena-admin">
   <a class="admin-skip-link" href="#content">Bỏ qua menu, đến nội dung</a>
@@ -95,6 +95,21 @@
 
       <div id="scoreSets" class="set-history"></div>
       <section id="relayDrawPanel" class="relay-draw-panel" aria-label="Bốc thăm cặp thi đấu" hidden><b>THỨ TỰ CẶP THI ĐẤU</b><div class="relay-draw-orders" aria-live="polite"></div><button id="relayDrawButton" type="button" class="btn primary" data-relay-draw>Bốc thăm thứ tự cặp</button></section>
+      <div class="score-tabs" role="group" aria-label="Cách nhập điểm">
+        <button type="button" class="score-tab" data-score-tab="result" aria-pressed="false">Nhập kết quả</button>
+        <button type="button" class="score-tab" data-score-tab="live" aria-pressed="false">Chấm từng điểm</button>
+      </div>
+
+      <div data-score-panel="result">
+        <div class="quick-score-card">
+          <div class="quick-set-head"><span></span><b id="quickTeamA"></b><span></span><b id="quickTeamB"></b></div>
+          <div id="quickSetsList"></div>
+          <button type="button" class="btn primary" id="saveQuickScore">Lưu kết quả</button>
+          <p class="quick-hint">Gõ tỉ số rồi bấm lưu. Bảng xếp hạng tự cập nhật.</p>
+        </div>
+      </div>
+
+      <div data-score-panel="live" hidden>
       <div id="relayLeg" class="relay-leg" role="status" hidden></div>
 
       <div class="score-board">
@@ -122,9 +137,17 @@
           <div><small>ĐANG GIAO</small><strong id="serveStatus">Chưa chọn</strong></div>
         </div>
         <div class="rally-controls">
-          <button type="button" class="btn primary" data-rally="A">🏓 Rally đội A</button>
-          <button type="button" class="btn primary" data-rally="B">🏓 Rally đội B</button>
+          <button type="button" class="btn primary" data-rally="A">🏓 Bên A thắng bóng</button>
+          <button type="button" class="btn primary" data-rally="B">🏓 Bên B thắng bóng</button>
         </div>
+        <small class="referee-console-note">Bấm bên nào thắng bóng, máy tự tính điểm và lượt giao. Nút − ＋ chỉ để sửa khi bấm nhầm.</small>
+        <section id="scoreTimeoutClock" class="timeout-clock" aria-label="Đồng hồ timeout" hidden>
+          <span data-timeout-label></span><strong data-timeout-value role="timer" aria-live="off"></strong>
+          <span data-timeout-status role="status" aria-live="polite"></span>
+          <div class="timeout-clock-track" aria-hidden="true"><i data-timeout-progress></i></div>
+        </section>
+        <details class="score-more" id="scoreMore">
+          <summary>Timeout, y tế, đổi người giao</summary>
         <div class="service-controls">
           <span>Chỉnh người giao:</span>
           <button type="button" class="mini" data-service-side="A" data-server-number="1">A • S1</button>
@@ -132,20 +155,16 @@
           <button type="button" class="mini" data-service-side="B" data-server-number="1">B • S1</button>
           <button type="button" class="mini" data-service-side="B" data-server-number="2">B • S2</button>
         </div>
-        <section id="scoreTimeoutClock" class="timeout-clock" aria-label="Đồng hồ timeout" hidden>
-          <span data-timeout-label></span><strong data-timeout-value role="timer" aria-live="off"></strong>
-          <span data-timeout-status role="status" aria-live="polite"></span>
-          <div class="timeout-clock-track" aria-hidden="true"><i data-timeout-progress></i></div>
-        </section>
         <div class="timeout-controls">
           <button type="button" class="mini" data-timeout-side="A" data-timeout-kind="standard">⏱ Timeout A <b id="timeoutA">0/2</b></button>
           <button type="button" class="mini" data-timeout-side="B" data-timeout-kind="standard">⏱ Timeout B <b id="timeoutB">0/2</b></button>
           <button type="button" class="mini" data-timeout-side="A" data-timeout-kind="medical">🩺 Medical A <b id="medicalA">0/1</b></button>
           <button type="button" class="mini" data-timeout-side="B" data-timeout-kind="medical">🩺 Medical B <b id="medicalB">0/1</b></button>
         </div>
-        <small class="referee-console-note">Nút Rally tự xử lý side-out/server. Nút +/− phía trên chỉ dùng để sửa điểm thủ công.</small>
+        </details>
       </div>
 
+      <div hidden>
       <div class="score-options">
         <label>Điểm thắng set
           <select id="targetScore">
@@ -157,20 +176,15 @@
         <label><input id="winByTwo" type="checkbox" checked> Thắng cách 2</label>
       </div>
 
+      </div>
       <div id="scoreStatusTip" class="score-lead-tip" hidden></div>
 
       <div class="score-actions">
-        <button type="button" class="btn secondary" id="undoScore">↶ Undo</button>
-        <button type="button" class="btn dark" id="finishSet">Hoàn tất set</button>
+        <button type="button" class="btn secondary" id="undoScore">↶ Hoàn tác</button>
+        <button type="button" class="btn dark" id="finishSet">Xong set</button>
         <button type="button" class="btn primary" id="finishMatch">Kết thúc trận</button>
       </div>
-
-      <div class="quick-score-card">
-        <h3><span>⚡ Nhập nhanh tỉ số các set</span><small style="color:#0b7b50;font-size:10px">Tự tính Nhất/Nhì bảng</small></h3>
-        <div id="quickSetsList"></div>
-        <button type="button" class="btn primary" id="saveQuickScore" style="width:100%;margin-top:8px">Lưu tỉ số & Tự động xếp Nhất/Nhì bảng</button>
       </div>
-      <p class="score-note">Mọi thay đổi kết quả được lưu trên server và ghi audit log.</p>
     </form>
   </dialog>
 
@@ -198,7 +212,7 @@
   <script src="assets/player-picker.js?v=3"></script>
   <script src="assets/player-avatar-input.js?v=1"></script>
   <script src="assets/roster-paste.js?v=1"></script>
-  <script src="assets/admin-app.js?v=98"></script>
+  <script src="assets/admin-app.js?v=99"></script>
   <script type="module" src="assets/court-camera.js?v=7"></script>
   <script defer src="assets/operator-launcher.js?v=1"></script>
   <script src="assets/draw-reveal.js?v=1"></script>
