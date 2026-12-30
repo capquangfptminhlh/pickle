@@ -156,6 +156,8 @@ body.admin-sport { margin:0; min-height:100vh; background:var(--bg); color:var(-
 .admin-sport .organizer-step small { color:var(--ink-2); }
 .organizer-step .mini { grid-column:1/-1; align-self:end; }
 .organizer-step:is(.done,.is-done) .organizer-step-no { background:var(--lime); color:var(--lime-ink); }
+.organizer-step.is-now { border:2px solid var(--green); }
+.admin-sport .mini.is-next { border-color:var(--green); background:var(--green); color:var(--surface); }
 .activity-item { display:grid; grid-template-columns:10px minmax(0,1fr); gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
 .activity-item i { width:8px; height:8px; margin-top:6px; border-radius:50%; background:var(--green); }
 .activity-item :is(strong,small) { display:block; }
