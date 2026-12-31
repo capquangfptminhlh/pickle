@@ -38,6 +38,10 @@ test("organizer opens registration with deadline in Vietnam time and a note",asy
   assert.deepEqual([d.open,d.deadline,d.maxTeams],[true,"2099-05-01T11:00:00.000Z",8]);
   const note=await f.call("/api/tournaments/own/registration-settings",{registrationNote:"Nộp phí cho BTC"},"PATCH");
   assert.equal(note.data.registrationNote,"Nộp phí cho BTC");
+  const fee=await f.call("/api/tournaments/own/registration-settings",{entryFee:"  200.000đ /  đội "},"PATCH");
+  assert.equal(fee.data.entryFee,"200.000đ / đội");
+  assert.equal(fee.data.registrationNote,"Nộp phí cho BTC","saving the fee keeps the note");
+  assert.equal((await f.call("/api/tournaments/own/registration-settings",{entryFee:"x".repeat(121)},"PATCH")).data.error,"TEXT_TOO_LONG");
   assert.equal((await f.call("/api/divisions/doubles/registration-settings",{maxTeams:0},"PATCH")).data.error,"INVALID_MAX_TEAMS");
   assert.equal((await f.call("/api/divisions/doubles/registration-settings",{deadline:"mai"},"PATCH")).data.error,"INVALID_DEADLINE");
   const cleared=await f.call("/api/divisions/doubles/registration-settings",{open:false,deadline:null,maxTeams:null},"PATCH");

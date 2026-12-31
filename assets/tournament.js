@@ -29,6 +29,10 @@ const detailIcon=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
   card:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 15h4"/>',
   pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>'
 }[name]||'')+'</svg>';
+// Ô "Tìm trận của bạn": giữ nguyên khi trang vẽ lại theo cập nhật trực tiếp.
+let matchQuery="",repaintMatches=null;
+const fold=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/gi,"d").toLowerCase();
+document.addEventListener("input",e=>{if(e.target.id!=="tourFind")return;matchQuery=e.target.value;repaintMatches?.()});
 // <details> người xem đã mở vẫn mở sau khi trang vẽ lại theo cập nhật trực tiếp.
 const openDetails=new Set();
 const keptOpen=key=>openDetails.has(key)?" open":"";
@@ -163,20 +167,34 @@ function render(){
    ...courtDefs.map(c=>String(c.sortOrder||c.name?.replace(/\D+/g,"")||c.name||"—")),
    ...ordered.map(m=>String(m.court??"—"))
  ])].sort((a,b)=>Number(a)-Number(b)||a.localeCompare(b,"vi"));
- const scoreOf=(m,side)=>m.status==="live"||m.status==="paused"?(m.current?.[side]??0):(m.status==="done"||m.status==="completed"?(m.sets||[]).filter(s=>side===0?s[0]>s[1]:s[1]>s[0]).length:"—");
+ const isDone=m=>m.status==="done"||m.status==="completed";
+ // Trận một game: hiện điểm thật (11–8) chứ không phải "1–0".
+ const scoreOf=(m,side)=>m.status==="live"||m.status==="paused"?(m.current?.[side]??0):!isDone(m)?"—":!m.resultReason&&m.sets?.length===1?m.sets[0][side]:(m.sets||[]).filter(s=>side===0?s[0]>s[1]:s[1]>s[0]).length;
  const courtTeamRow=(m,side)=>{
    const tid=side===0?m.a:m.b,av=teamAvatar(tid),name=m.winner||["done","completed","walkover","cancelled"].includes(m.status)?team(tid):(window.PickleTeamLineup?.match(tid,state.divisions.find(d=>d.id===m.divisionId),m.current?.[0],m.current?.[1],state,m)?.label||team(tid)),score=scoreOf(m,side);
-   return '<div class="court-team-row" data-score-side>'+(av?'<img src="'+esc(av)+'" alt="" loading="lazy">':'<span class="court-team-avatar">'+esc(initials(name))+'</span>')+'<b>'+esc(name)+'</b><strong data-score-key="'+esc("tour:"+m.id+":"+m.status+":"+(m.sets||[]).length+":"+side)+'">'+esc(score)+'</strong></div>';
+   const lost=isDone(m)&&Boolean(m.winner)&&m.winner!==tid;
+   return '<div class="court-team-row'+(lost?' is-loser':'')+'" data-score-side>'+(av?'<img src="'+esc(av)+'" alt="" loading="lazy">':'<span class="court-team-avatar">'+esc(initials(name))+'</span>')+'<b>'+esc(name)+'</b><strong data-score-key="'+esc("tour:"+m.id+":"+m.status+":"+(m.sets||[]).length+":"+side)+'">'+esc(score)+'</strong></div>';
  };
+ const matchCard=(m,mi,ci,where)=>{
+     const statusClass=m.status==="live"?"is-live":(m.status==="done"||m.status==="completed"?"is-done":"is-wait");
+     const queueText=m.status==="live"?'<span class="live-dot"></span> Đang diễn ra':m.status==="paused"?'⏸ Tạm dừng · chưa có kết quả':m.status==="done"||m.status==="completed"?'✓ Đã kết thúc':m.courtState==="warming_up"?'🔥 Đang khởi động':m.courtState==="on_deck"?'⏭ On deck':m.courtState==="called"?'📣 Đang gọi VĐV':'◷ Sắp diễn ra';
+     return '<article data-motion-key="match:'+esc(m.id)+'" class="court-match-card '+statusClass+'" style="--match-delay:'+((ci*90)+(mi*45))+'ms"><div class="court-match-meta"><span><b>'+esc(m.time||"--:--")+'</b> • '+(where?esc(where)+' • ':'')+esc(window.PickleBracket?.stageLabel(m)||m.stage||"Trận đấu")+'</span>'+badge(m.status)+'</div>'+courtTeamRow(m,0)+courtTeamRow(m,1)+'<footer>'+queueText+'</footer></article>';
+ };
+ const paintMatches=()=>{
+ const typed=matchQuery.trim(),query=fold(typed),box=$("#tourFindBox"),count=$("#tourFindCount");
+ if(box)box.hidden=!matches.length;
+ if(query&&box){
+   const found=ordered.filter(m=>[m.a,m.b].some(x=>fold([team(x),...teamPlayers(x).map(p=>p.full_name)].join(" | ")).includes(query)));
+   if(count)count.textContent=found.length?found.length+" trận của “"+typed+"”":"Không thấy trận nào của “"+typed+"”.";
+   $("#tourMatches").innerHTML=found.length?'<div class="court-board-grid"><section class="court-board"><div class="court-match-stack">'+found.map((m,mi)=>matchCard(m,mi,0,m.court?"Sân "+m.court:"")).join("")+'</div></section></div>':"";
+   return;
+ }
+ if(count)count.textContent="";
  $("#tourMatches").innerHTML=courtKeys.length?'<div class="court-board-grid">'+courtKeys.map((court,ci)=>{
    const rows=ordered.filter(m=>String(m.court??"—")===court);
    const liveCount=rows.filter(m=>m.status==="live").length;
    const shown=new Set(courtHighlights(rows));
-   const card=(m,mi)=>{
-     const statusClass=m.status==="live"?"is-live":(m.status==="done"||m.status==="completed"?"is-done":"is-wait");
-     const queueText=m.status==="live"?'<span class="live-dot"></span> Đang diễn ra':m.status==="paused"?'⏸ Tạm dừng · chưa có kết quả':m.status==="done"||m.status==="completed"?'✓ Đã kết thúc':m.courtState==="warming_up"?'🔥 Đang khởi động':m.courtState==="on_deck"?'⏭ On deck':m.courtState==="called"?'📣 Đang gọi VĐV':'◷ Sắp diễn ra';
-     return '<article data-motion-key="match:'+esc(m.id)+'" class="court-match-card '+statusClass+'" style="--match-delay:'+((ci*90)+(mi*45))+'ms"><div class="court-match-meta"><span><b>'+esc(m.time||"--:--")+'</b> • '+esc(window.PickleBracket?.stageLabel(m)||m.stage||"Trận đấu")+'</span>'+badge(m.status)+'</div>'+courtTeamRow(m,0)+courtTeamRow(m,1)+'<footer>'+queueText+'</footer></article>';
-   };
+   const card=(m,mi)=>matchCard(m,mi,ci);
    const rest=rows.filter(m=>!shown.has(m));
    const cards=rows.filter(m=>shown.has(m)).map(card).join("")+(rest.length?'<details class="court-more" data-keep-open="court:'+esc(court)+'"'+keptOpen("court:"+court)+'><summary>Xem thêm '+rest.length+' trận</summary><div class="court-match-stack">'+rest.map(card).join("")+'</div></details>':"");
    const courtDef=courtDefs.find(c=>String(c.sortOrder||c.name?.replace(/\D+/g,"")||c.name||"—")===court)||courtDefs.find(c=>rows.some(m=>m.courtId===c.id));
@@ -187,6 +205,9 @@ function render(){
    const empty='<div class="court-empty-slot"><span>🏟</span><b>Sân đang trống</b><small>Chưa có trận được xếp</small></div>';
    return '<section class="court-board court-tone-'+((ci%4)+1)+'" style="--court-delay:'+(ci*70)+'ms"><header class="court-board-head"><div><h3>Sân '+esc(court)+'</h3></div><div class="court-board-actions">'+watch+'<b>'+(liveCount?'● '+liveCount+' trận đang đấu':rows.length+' trận')+'</b></div></header><div class="court-match-stack">'+(cards||empty)+'</div></section>';
  }).join("")+'</div>':empty("🏓","Chưa có lịch đấu","Lịch thi đấu sẽ xuất hiện khi BTC xếp trận.");
+ };
+ repaintMatches=()=>{paintMatches();animateNewTournamentCards()};
+ paintMatches();
 
   function sortGroupTeams(arr){return [...arr].sort((a,b)=>Number(a.standingRank||999)-Number(b.standingRank||999)||Number(a.seed||999)-Number(b.seed||999));}
   const hasGroupMatches=matches.some(m=>m.stage&&(m.stage.startsWith("Bảng")||/bảng/i.test(m.stage)||m.stage==="group"));

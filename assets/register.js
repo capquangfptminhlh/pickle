@@ -27,11 +27,12 @@
     const p="members."+i+".";
     return '<fieldset class="signup-member" data-member="'+i+'"><legend>'+title+"</legend>"+
       input(p+"fullName","Họ và tên",'type="text" maxlength="80" autocomplete="'+(i===0?"name":"off")+'"'+(optional?"":" required"))+
+      '<details class="signup-more"><summary>Thêm thông tin (không bắt buộc)</summary>'+
       '<div class="signup-row">'+
       (mixed()?"":select(p+"gender","Giới tính",'<option value="">Không chọn</option><option value="male">Nam</option><option value="female">Nữ</option>'))+
       input(p+"rating","Trình độ (1–8)",'type="text" inputmode="decimal" maxlength="4" placeholder="Ví dụ 3.5"')+
       input(p+"birthYear","Năm sinh",'type="text" inputmode="numeric" maxlength="4"')+
-      "</div></fieldset>";
+      "</div></details></fieldset>";
   }
 
   function formHtml(){
@@ -45,9 +46,10 @@
       '<fieldset class="signup-member"><legend>Liên hệ</legend>'+
       input("contactName","Tên người liên hệ",'type="text" maxlength="80" autocomplete="name" required')+
       input("contactPhone","Số điện thoại",'type="tel" inputmode="tel" maxlength="20" autocomplete="tel" required',"Chỉ BTC của giải xem được.")+
-      input("clubName","CLB (không bắt buộc)",'type="text" maxlength="80" autocomplete="organization"')+
-      '<div class="signup-field"><label for="f-note">Ghi chú cho BTC (không bắt buộc)</label><textarea id="f-note" name="note" rows="2" maxlength="500"></textarea><p class="signup-error" id="f-note-error" hidden></p></div>'+
-      "</fieldset>"+
+      '<details class="signup-more"><summary>CLB, ghi chú cho BTC (không bắt buộc)</summary>'+
+      input("clubName","CLB",'type="text" maxlength="80" autocomplete="organization"')+
+      '<div class="signup-field"><label for="f-note">Ghi chú cho BTC</label><textarea id="f-note" name="note" rows="2" maxlength="500"></textarea><p class="signup-error" id="f-note-error" hidden></p></div>'+
+      "</details></fieldset>"+
       '<div class="signup-trap" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>'+
       '<div class="signup-field"><label class="signup-consent"><input type="checkbox" id="f-consent" name="consent" required><span>Tôi đồng ý cho BTC dùng thông tin này để liên hệ về giải</span></label><p class="signup-error" id="f-consent-error" hidden></p></div>'+
       '<p class="signup-alert" id="signupAlert" role="alert"></p>'+
@@ -94,6 +96,8 @@
     const alert=document.querySelector("#signupAlert");
     const shown=errors.filter(([name,message])=>setError(name,message));
     alert.textContent=shown.length?"Còn "+shown.length+" chỗ cần sửa.":(errors[0]?.[1]||"");
+    // A problem inside a folded part must not stay out of sight.
+    document.querySelectorAll('[aria-invalid="true"]').forEach(control=>{const fold=control.closest("details");if(fold)fold.open=true});
     const first=document.querySelector('[aria-invalid="true"]')||(shown.length?document.getElementById(fieldId(shown[0][0])+"-error"):null);
     first?.focus();
   }
@@ -162,6 +166,15 @@
     root.innerHTML=formHtml();
     const form=document.querySelector("#signupForm");
     form.addEventListener("submit",submit);
+    // The first player is usually the contact: fill the name, ready to be typed over.
+    const contact=form.elements.contactName;
+    let copied="";
+    form.addEventListener("change",event=>{
+      if(event.target.name!=="members.0.fullName"||(contact.value&&contact.value!==copied))return;
+      copied=contact.value=event.target.value.trim();
+      contact.dispatchEvent(new Event("input",{bubbles:true}));
+    });
+    contact.addEventListener("focus",()=>{if(copied&&contact.value===copied)contact.select()});
     // A corrected field loses its error at once, and the summary follows.
     form.addEventListener("input",event=>{
       const control=event.target;

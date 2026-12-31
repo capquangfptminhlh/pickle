@@ -137,3 +137,11 @@ html[data-theme="dark"] .app-count-pill:not(.is-idle)#tourLiveCount { color:#2A0
   .court-team-row strong { font-size:26px; }
   .court-match-card footer { padding:2px 12px 0; }
 }
+/* Người chơi tự tìm trận của mình; một nội dung duy nhất thì ẩn thanh tab. */
+.tournament-tabs[hidden],.tour-find[hidden] { display:none; }
+.tour-find { display:grid; gap:6px; margin-bottom:var(--s4); }
+.tour-find label { font-weight:800; }
+.tour-find input { box-sizing:border-box; width:100%; min-height:var(--tap); }
+.tour-find p { margin:0; color:var(--ink-2); font-weight:700; }
+.tour-find p:empty { display:none; }
+.court-team-row.is-loser :is(b,strong) { color:var(--ink-3); }

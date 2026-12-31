@@ -150,7 +150,8 @@ try{
     const player=await open(width),page=player.page;
     await tournamentReady(page,tour.id);
     await page.locator("#dang-ky").waitFor();
-    assert.equal(await page.locator("#tourRegisterLink").getAttribute("href"),"#dang-ky");
+    // One open division: the hero button goes straight to the form.
+    assert.match(await page.locator("#tourRegisterLink").getAttribute("href"),/^register\.html\?tournament=[^&]+&division=/);
     await layout(page,"tournament "+width,{touch:false});
     await page.screenshot({path:resolve(artifacts,"tournament-"+width+".png")});
     await page.locator("#dang-ky a.btn").click();

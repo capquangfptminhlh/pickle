@@ -40,3 +40,7 @@
 .signup-division .signup-full { color:var(--pause); font-weight:700; }
 .signup-mine { margin-bottom:20px; }
 .signup-mine li a { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; min-height:var(--tap); margin-bottom:8px; padding:8px 14px; border:1px solid var(--line); border-radius:var(--r); background:var(--surface); color:var(--ink); overflow-wrap:anywhere; }
+.signup-more { margin-bottom:10px; }
+.signup-more summary { display:flex; align-items:center; min-height:var(--tap); color:var(--ink-2); font-weight:700; cursor:pointer; }
+.signup-more summary::before { content:'+'; margin-right:8px; font-size:1.3em; }
+.signup-more[open] summary::before { content:'−'; }

@@ -271,7 +271,7 @@
     registrationMove:(id,status)=>request(`/api/registration-requests/${encodeURIComponent(id)}/status`,{method:"PATCH",body:JSON.stringify({status})}),
     registrationDelete:id=>request(`/api/registration-requests/${encodeURIComponent(id)}`,{method:"DELETE"}),
     registrationSettings:id=>request(`/api/tournaments/${encodeURIComponent(id)}/registration-settings`),
-    saveRegistrationNote:(id,registrationNote)=>request(`/api/tournaments/${encodeURIComponent(id)}/registration-settings`,{method:"PATCH",body:JSON.stringify({registrationNote})}),
+    saveRegistrationNote:(id,registrationNote,entryFee)=>request(`/api/tournaments/${encodeURIComponent(id)}/registration-settings`,{method:"PATCH",body:JSON.stringify({registrationNote,entryFee})}),
     saveDivisionRegistration:(id,payload)=>request(`/api/divisions/${encodeURIComponent(id)}/registration-settings`,{method:"PATCH",body:JSON.stringify(payload)}),
     publicRegistration:id=>request(`/api/public/tournaments/${encodeURIComponent(id)}/registration`),
     submitRegistration:(divisionId,payload)=>request(`/api/public/divisions/${encodeURIComponent(divisionId)}/register`,{method:"POST",body:JSON.stringify(payload)}),
