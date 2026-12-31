@@ -1,7 +1,7 @@
 (()=>{
   const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
   const setWins=(m,side)=>(m.sets||[]).filter(s=>side==="A"?s[0]>s[1]:s[1]>s[0]).length;
-  const match=(m,team,{admin=false,divisionId=""}={})=>{
+  const match=(m,team,{admin=false,divisionId="",over=false}={})=>{
     const known_=id=>Boolean(id)&&id!=="TBD",ready=known_(m.a)&&known_(m.b);
     const series=seriesOf(m),slot=slotOf(m),motionBase='bracket:'+divisionId+':'+series+':'+slot;
     const special=m.resultReason?'<small class="bracket-reason">'+esc(m.resultReason.replaceAll("_"," "))+'</small>':"";
@@ -9,7 +9,7 @@
     const paused=m.status==="paused"||(m.status==="live"&&m.courtState==="paused"),live=m.status==="live"&&!paused,finished=m.status==="done"||m.status==="completed";
     // A bye is a closed match with a single team: nothing was played, so no score and no "finished".
     const bye=finished&&known_(m.a)!==known_(m.b);
-    const statusLabel=live?"TRỰC TIẾP":paused?"TẠM DỪNG":bye?"SUẤT MIỄN":finished?"KẾT THÚC":"SẮP ĐẤU";
+    const statusLabel=live?"TRỰC TIẾP":paused?"TẠM DỪNG":bye?"SUẤT MIỄN":finished?"KẾT THÚC":over?"KHÔNG ĐẤU":"SẮP ĐẤU";
     const statusClass=live?"is-live":paused?"is-paused":finished?"is-done":"is-wait";
     // Running or paused: current game points (rolls on change via data-score-key). Finished: games won.
     const score=(side,i)=>live||paused?'<b data-score-key="'+esc('bracket:'+m.id+':'+(m.sets||[]).length+':'+side)+'">'+esc(Number(m.current?.[i]||0))+'</b>':'<b>'+(m.status==="done"&&!bye?setWins(m,side):"")+'</b>';
